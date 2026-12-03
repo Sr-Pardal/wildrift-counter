@@ -38,9 +38,9 @@
   </div>
 </div>
 
-<script src="camada_imagens.js?v=10"></script>
-<script src="camada_classes.js?v=8"></script>
-<script src="camada2_parser.js?v=8"></script>
+<script src="camada_imagens.js?v=12"></script>
+<script src="camada_classes.js?v=12"></script>
+<script src="camada2_parser.js?v=12"></script>
 <script>
 var LISTA_COMPLETA = [];
 var rotaAtiva = "ALL";
@@ -50,10 +50,6 @@ function carregarDados(texto) {
   LISTA_COMPLETA = window.parseCampeoes(texto);
   document.getElementById("contadorBase").textContent = LISTA_COMPLETA.length + " Campeões Carregados";
   document.getElementById("boxUploadLocal").style.display = "none";
-
-  if (window.CAMADA_IMAGENS && window.CAMADA_IMAGENS.coletarTodos) {
-    window.CAMADA_IMAGENS.coletarTodos(LISTA_COMPLETA);
-  }
 
   var params = new URLSearchParams(window.location.search);
   var champParam = params.get("champ");
@@ -132,11 +128,12 @@ function abrirFicha(c) {
   window.scrollTo(0, 0);
 
   var classeReal = window.CAMADA_CLASSES ? window.CAMADA_CLASSES.obter(c.nome, c.classe) : c.classe;
-  var pills = c.tags.map(function(t) { return "<span class='tag-pill'>#" + t + "</span>"; }).join("");
+  var tagsReais = (window.CAMADA_CLASSES && window.CAMADA_CLASSES.tags) ? window.CAMADA_CLASSES.tags(c.nome, c.tags) : c.tags;
+  var pills = tagsReais.map(function(t) { return "<span class='tag-pill'>#" + t + "</span>"; }).join("");
   var fotoUrl = window.CAMADA_IMAGENS.url(c.nome);
 
   document.getElementById("topoHeroi").innerHTML =
-    "<img data-champ='" + c.nome.replace(/'/g, "\\'") + "' src='" + fotoUrl + "' onerror=\"this.src='" + window.CAMADA_IMAGENS.fallback(c.nome) + "'\">" +
+    "<img src='" + fotoUrl + "' onerror=\"this.src='" + window.CAMADA_IMAGENS.fallback(c.nome) + "'\">" +
     "<div><h2 style='margin:0;text-transform:uppercase;'>" + c.nome + "</h2>" +
     "<p style='margin:4px 0 6px;color:#cbd5e1;'>" + c.titulo + " • Classe: <strong>" + classeReal + "</strong></p>" +
     "<div>" + pills + "</div></div>";
