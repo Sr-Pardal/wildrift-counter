@@ -1,5 +1,5 @@
 window.CAMADA_RUNAS = (function() {
-  var wikiHost = ["https://wiki", "leagueoflegends", "com"].join(".");
+  var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
 
   var sel = {
     essencial: "Ritmo Fatal",
@@ -41,32 +41,67 @@ window.CAMADA_RUNAS = (function() {
     }
   };
 
-  var RUNA_EN = {
-    "Eletrocutar": "Electrocute", "Colheita Sombria": "Dark_Harvest", "Fortalecimento": "Empowerment",
-    "Ritmo Fatal": "Lethal_Tempo", "Agilidade nos Pés": "Fleet_Footwork", "Conquistador": "Conqueror",
-    "Aperto dos Mortos-Vivos": "Grasp_of_the_Undying", "Guardião": "Guardian", "Invocar Aery": "Summon_Aery",
-    "Cometa Arcano": "Arcane_Comet", "Ímpeto Gradual": "Phase_Rush", "Primeiro Ataque": "First_Strike",
-    "Suserano do Gelo": "Ice_Overlord", "Brutal": "Brutal", "Triunfo": "Triumph", "Zelo de Combate": "Battle_Zeal",
-    "Até a Morte": "Last_Stand", "Dilacerar": "Cut_Down", "Golpe de Misericórdia": "Coup_de_Grace",
-    "Lenda: Espontaneidade": "Legend-_Alacrity", "Lenda: Aceleração": "Legend-_Haste", "Lenda: Linhagem": "Legend-_Bloodline",
-    "Golpe Desleal": "Cheap_Shot", "Impacto Repentino": "Sudden_Impact", "Ataque Fortalecido": "Empowered_Attack",
-    "Ataque em Sequência": "Chain_Assault", "Tirano": "Tyrant", "Húbris": "Hubris",
-    "Coleção de Olhos": "Eyeball_Collection", "Caça Incansável": "Relentless_Hunter", "Sentinela Zumbi": "Zombie_Ward",
-    "Demolir": "Demolish", "Fonte da Vida": "Font_of_Life", "Coragem do Colosso": "Courage_of_the_Colossus",
-    "Inabalável": "Unshakeable", "Ventos Revigorantes": "Second_Wind", "Orbe Anulador": "Nullifying_Orb",
-    "Osso Revestido": "Bone_Plating", "Crescimento Excessivo": "Overgrowth", "Revitalizar": "Revitalize",
-    "Perserverança": "Perseverance", "Arcanista do Axioma": "Axiom_Arcanist", "Faixa de Fluxo de Mana": "Manaflow_Band",
-    "Especialista em Botânica": "Botanist", "Flash Hextec": "Hexflash", "Transcendência": "Transcendence",
-    "Celeridade": "Celerity", "Foco Absoluto": "Absolute_Focus", "Chamuscar": "Scorch",
-    "Manto de Nimbus": "Nimbus_Cloak", "Tempestade Crescente": "Gathering_Storm", "Fertilizador Ixtalense": "Ixtali_Seedjar"
+  var ICONES_RIOT = {
+    "Eletrocutar": "Domination/Electrocute/Electrocute.png",
+    "Colheita Sombria": "Domination/DarkHarvest/DarkHarvest.png",
+    "Fortalecimento": "Precision/PressTheAttack/PressTheAttack.png",
+    "Ritmo Fatal": "Precision/LethalTempo/LethalTempoTemp.png",
+    "Agilidade nos Pés": "Precision/FleetFootwork/FleetFootwork.png",
+    "Conquistador": "Precision/Conqueror/Conqueror.png",
+    "Aperto dos Mortos-Vivos": "Resolve/GraspOfTheUndying/GraspOfTheUndying.png",
+    "Guardião": "Resolve/Guardian/Guardian.png",
+    "Invocar Aery": "Sorcery/SummonAery/SummonAery.png",
+    "Cometa Arcano": "Sorcery/ArcaneComet/ArcaneComet.png",
+    "Ímpeto Gradual": "Sorcery/PhaseRush/PhaseRush.png",
+    "Primeiro Ataque": "Inspiration/FirstStrike/FirstStrike.png",
+    "Suserano do Gelo": "Inspiration/GlacialAugment/GlacialAugment.png",
+    "Triunfo": "Precision/Triumph.png",
+    "Até a Morte": "Sorcery/LastStand/LastStand.png",
+    "Dilacerar": "Precision/CutDown/CutDown.png",
+    "Golpe de Misericórdia": "Precision/CoupDeGrace/CoupDeGrace.png",
+    "Lenda: Espontaneidade": "Precision/LegendAlacrity/LegendAlacrity.png",
+    "Lenda: Aceleração": "Precision/LegendHaste/LegendHaste.png",
+    "Lenda: Linhagem": "Precision/LegendBloodline/LegendBloodline.png",
+    "Golpe Desleal": "Domination/CheapShot/CheapShot.png",
+    "Impacto Repentino": "Domination/SuddenImpact/SuddenImpact.png",
+    "Caça Incansável": "Domination/RelentlessHunter/RelentlessHunter.png",
+    "Sentinela Zumbi": "Domination/ZombieWard/ZombieWard.png",
+    "Demolir": "Resolve/Demolish/Demolish.png",
+    "Fonte da Vida": "Resolve/FontOfLife/FontOfLife.png",
+    "Ventos Revigorantes": "Resolve/SecondWind/SecondWind.png",
+    "Osso Revestido": "Resolve/BonePlating/BonePlating.png",
+    "Crescimento Excessivo": "Resolve/Overgrowth/Overgrowth.png",
+    "Revitalizar": "Resolve/Revitalize/Revitalize.png",
+    "Faixa de Fluxo de Mana": "Sorcery/ManaflowBand/ManaflowBand.png",
+    "Flash Hextec": "Inspiration/HextechFlashtraption/HextechFlashtraption.png",
+    "Transcendência": "Sorcery/Transcendence/Transcendence.png",
+    "Celeridade": "Sorcery/Celerity/CelerityTemp.png",
+    "Foco Absoluto": "Sorcery/AbsoluteFocus/AbsoluteFocus.png",
+    "Chamuscar": "Sorcery/Scorch/Scorch.png",
+    "Manto de Nimbus": "Sorcery/NimbusCloak/6361.png",
+    "Tempestade Crescente": "Sorcery/GatheringStorm/GatheringStorm.png"
+  };
+
+  var SPELL_ICONS = {
+    "Flash": "SummonerFlash.png", "Barreira": "SummonerBarrier.png", "Purificar": "SummonerBoost.png",
+    "Exaustão": "SummonerExhaust.png", "Incendiar": "SummonerDot.png", "Curar": "SummonerHeal.png",
+    "Fantasma": "SummonerHaste.png", "Golpear": "SummonerSmite.png", "Teleporte": "SummonerTeleport.png"
   };
 
   var slotAtivo = "essencial";
+  var spellSlotAtivo = 1;
 
   function urlIconeRuna(nomePt) {
-    var en = RUNA_EN[nomePt];
-    if (!en) return fallbackRuna(nomePt);
-    return wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(en + "_rune_WR.png");
+    if (ICONES_RIOT[nomePt]) {
+      return ddragonHost + "/cdn/img/perk-images/Styles/" + ICONES_RIOT[nomePt];
+    }
+    return fallbackRuna(nomePt);
+  }
+
+  function urlSpell(nome) {
+    var ver = localStorage.getItem("rift_versao_riot") || "16.23.1";
+    var arq = SPELL_ICONS[nome] || "SummonerFlash.png";
+    return ddragonHost + "/cdn/" + ver + "/img/spell/" + arq;
   }
 
   function fallbackRuna(nome) {
@@ -76,7 +111,7 @@ window.CAMADA_RUNAS = (function() {
   }
 
   function buscarDescRuna(nomePt) {
-    if (!window.CAMADA_ITENS || !window.CAMADA_ITENS.arvoresRunas) return "Selecione uma runa para ver os detalhes.";
+    if (!window.CAMADA_ITENS || !window.CAMADA_ITENS.arvoresRunas) return "Selecione uma runa acima para ver os detalhes.";
     var arvs = window.CAMADA_ITENS.arvoresRunas();
     var limpa = nomePt.toLowerCase().trim();
     var achada = null;
@@ -92,10 +127,8 @@ window.CAMADA_RUNAS = (function() {
     var el = document.getElementById(containerId);
     if (!el) return;
 
-    var feiticosDb = (window.CAMADA_ITENS && window.CAMADA_ITENS.feiticos) ? window.CAMADA_ITENS.feiticos() : [];
     var temBurst = (tagsInimigas || []).indexOf("mobilidade_burst") !== -1;
     var temCC = (tagsInimigas || []).filter(function(x) { return x === "controle_grupo"; }).length >= 2;
-    var temCura = (tagsInimigas || []).indexOf("cura_alta") !== -1;
 
     var slotsVertical = [
       { id: "essencial", label: "Essencial (Keystone)", val: sel.essencial },
@@ -105,31 +138,23 @@ window.CAMADA_RUNAS = (function() {
       { id: "secundaria", label: "Secundária (" + sel.arvoreS + ")", val: sel.secundaria }
     ];
 
-    var colEsq = "<div style='width:225px;background:#09111e;border-right:1px solid #1e293b;padding:12px;display:flex;flex-direction:column;gap:7px;flex-shrink:0;'>" +
+    var colEsq = "<div style='background:#09111e;border-right:1px solid #1e293b;padding:12px;display:flex;flex-direction:column;gap:7px;'>" +
       slotsVertical.map(function(s) {
         var on = slotAtivo === s.id;
         return "<div data-runa-slot='" + s.id + "' style='background:" + (on?"#132238":"#0f1b33") + ";border:" + (on?"2px solid #f59e0b":"1px solid #1e293b") + ";border-radius:7px;padding:7px 9px;cursor:pointer;display:flex;align-items:center;gap:8px;'>" +
-          "<img data-fb-runa='" + s.val + "' src='" + urlIconeRuna(s.val) + "' style='width:32px;height:32px;border-radius:50%;flex-shrink:0;'>" +
+          "<img data-fb-runa='" + s.val + "' src='" + urlIconeRuna(s.val) + "' style='width:32px;height:32px;border-radius:50%;flex-shrink:0;background:#09111e;'>" +
           "<div style='overflow:hidden;'><div style='font-size:0.62rem;color:#94a3b8;text-transform:uppercase;font-weight:700;'>" + s.label + "</div>" +
           "<div style='font-size:0.78rem;color:#f59e0b;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + s.val + "</div></div></div>";
       }).join("") + "</div>";
 
-    var opcoes = [];
-    var titulo = "";
-    var subtitulo = "";
-
+    var opcoes = [], titulo = "", subtitulo = "";
     if (slotAtivo === "essencial") {
-      titulo = "ESSENCIAL (KEYSTONES)";
-      subtitulo = "Os efeitos mais fortes da sua build";
-      opcoes = ESSENCIAIS;
+      titulo = "ESSENCIAL (KEYSTONES)"; subtitulo = "Os efeitos mais fortes da sua build"; opcoes = ESSENCIAIS;
     } else if (slotAtivo === "secundaria") {
-      titulo = "RUNA SECUNDÁRIA — " + sel.arvoreS.toUpperCase();
-      subtitulo = ESTRUTURA_OFICIAL[sel.arvoreS].subtitulo;
-      var objS = ESTRUTURA_OFICIAL[sel.arvoreS];
-      opcoes = objS.slot1.concat(objS.slot2, objS.slot3);
+      titulo = "RUNA SECUNDÁRIA — " + sel.arvoreS.toUpperCase(); subtitulo = ESTRUTURA_OFICIAL[sel.arvoreS].subtitulo;
+      var objS = ESTRUTURA_OFICIAL[sel.arvoreS]; opcoes = objS.slot1.concat(objS.slot2, objS.slot3);
     } else {
-      titulo = sel.arvoreP.toUpperCase() + " — " + slotAtivo.toUpperCase();
-      subtitulo = ESTRUTURA_OFICIAL[sel.arvoreP].subtitulo;
+      titulo = sel.arvoreP.toUpperCase() + " — " + slotAtivo.toUpperCase(); subtitulo = ESTRUTURA_OFICIAL[sel.arvoreP].subtitulo;
       opcoes = ESTRUTURA_OFICIAL[sel.arvoreP][slotAtivo];
     }
 
@@ -139,43 +164,36 @@ window.CAMADA_RUNAS = (function() {
     }).join(" ");
 
     var runaAtualNome = sel[slotAtivo];
-    var descAtual = buscarDescRuna(runaAtualNome);
-
-    var colDir = "<div style='flex:1;padding:14px;background:#0c1726;color:#fff;display:flex;flex-direction:column;justify-content:space-between;'>" +
+    var colDir = "<div style='padding:14px;background:#0c1726;color:#fff;display:flex;flex-direction:column;justify-content:space-between;'>" +
       "<div><div style='margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;'>" +
         "<span style='font-size:0.72rem;color:#94a3b8;font-weight:800;'>CAMINHO:</span>" + arvoresBtns + "</div>" +
       "<div style='font-size:0.82rem;color:#f59e0b;font-weight:800;'>" + titulo + "</div>" +
       "<div style='font-size:0.72rem;color:#94a3b8;margin-bottom:10px;'>" + subtitulo + "</div>" +
-      "<div style='display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;'>" +
+      "<div style='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;'>" +
       opcoes.map(function(nomeOp) {
         var marcada = runaAtualNome === nomeOp;
         var rec = (nomeOp === "Osso Revestido" && temBurst) || (nomeOp === "Perserverança" && temCC);
-        return "<div data-runa-pick='" + nomeOp + "' style='width:92px;background:" + (marcada?"#1e293b":"#09111e") + ";border:" + (marcada?"2px solid #f59e0b":(rec?"2px solid #16a34a":"1px solid #1e293b")) + ";border-radius:8px;padding:8px 4px;text-align:center;cursor:pointer;position:relative;'>" +
-          (rec ? "<span style='position:absolute;top:-5px;right:4px;background:#16a34a;color:#fff;font-size:0.58rem;font-weight:800;padding:1px 4px;border-radius:3px;'>REC</span>" : "") +
-          "<img data-fb-runa='" + nomeOp + "' src='" + urlIconeRuna(nomeOp) + "' style='width:42px;height:42px;border-radius:50%;display:block;margin:0 auto 4px;'>" +
-          "<div style='font-size:0.7rem;font-weight:700;color:#fff;line-height:1.2;'>" + nomeOp + "</div></div>";
-      }).join("") + "</div></div>" +
-"" +
-"" + runaAtualNome + ": " + descAtual + "";
-var listaSp = feiticosDb.length ? feiticosDb : [
-{ nome: "Flash" }, { nome: "Barreira" }, { nome: "Purificar" }, { nome: "Exaustão" },
-{ nome: "Incendiar" }, { nome: "Curar" }, { nome: "Fantasma" }, { nome: "Golpear" }, { nome: "Teleporte" }
-];
-var spellsHtml = "" +
-"FEITIÇOS DE INVOCADOR (2):" +
-[1, 2].map(function(num) {
-var atual = num === 1 ? sel.spell1 : sel.spell2;
-var opts = listaSp.map(function(sp) {
-return "<option value='" + sp.nome + "'" + (sp.nome === atual ? " selected" : "") + ">" + sp.nome + "";
-}).join("");
 return "" +
-"F" + num + ":" +
-"" + opts + "";
+(rec ? "REC" : "") +
+"" +
+"" + nomeOp + "";
+}).join("") + "" +
+"" +
+"" + runaAtualNome + ": " + buscarDescRuna(runaAtualNome) + "";
+var todosSpells = Object.keys(SPELL_ICONS);
+var spellsHtml = "" +
+"FEITIÇOS (2):" +
+[1, 2].map(function(num) {
+var spNome = num === 1 ? sel.spell1 : sel.spell2;
+var ativo = spellSlotAtivo === num;
+return "" +
+"" +
+"" + spNome + "";
 }).join("") +
-(temCC ? "Sugestão: Purificar (CC Alto)" : "") +
-(temBurst ? "Sugestão: Exaustão / Barreira" : "") +
-(temCura ? "Sugestão: Incendiar (Corta-Cura)" : "") +
-"";
+"" +
+todosSpells.map(function(sp) {
+return "" + sp + "";
+}).join("") + "";
 el.innerHTML = "" +
 "" + colEsq + colDir + "" + spellsHtml + "";
 el.querySelectorAll("img[data-fb-runa]").forEach(function(img) {
@@ -187,36 +205,24 @@ b.onclick = function() { slotAtivo = this.getAttribute("data-runa-slot"); render
 el.querySelectorAll("[data-runa-arv]").forEach(function(b) {
 b.onclick = function() {
 var nova = this.getAttribute("data-runa-arv");
-if (slotAtivo === "secundaria") {
-sel.arvoreS = nova;
-sel.secundaria = ESTRUTURA_OFICIAL[nova].slot2[0];
-} else {
-sel.arvoreP = nova;
-sel.slot1 = ESTRUTURA_OFICIAL[nova].slot1[0];
-sel.slot2 = ESTRUTURA_OFICIAL[nova].slot2[0];
-sel.slot3 = ESTRUTURA_OFICIAL[nova].slot3[0];
-if (slotAtivo === "essencial") slotAtivo = "slot1";
-}
+if (slotAtivo === "secundaria") { sel.arvoreS = nova; sel.secundaria = ESTRUTURA_OFICIAL[nova].slot2[0]; }
+else { sel.arvoreP = nova; sel.slot1 = ESTRUTURA_OFICIAL[nova].slot1[0]; sel.slot2 = ESTRUTURA_OFICIAL[nova].slot2[0]; sel.slot3 = ESTRUTURA_OFICIAL[nova].slot3[0]; if (slotAtivo === "essencial") slotAtivo = "slot1"; }
 renderizar(containerId, tagsInimigas, campeaoAtual, onChangeCallback);
 };
 });
 el.querySelectorAll("[data-runa-pick]").forEach(function(b) {
-b.onclick = function() {
-sel[slotAtivo] = this.getAttribute("data-runa-pick");
-if (onChangeCallback) onChangeCallback();
-else renderizar(containerId, tagsInimigas, campeaoAtual, onChangeCallback);
-};
+b.onclick = function() { sel[slotAtivo] = this.getAttribute("data-runa-pick"); if (onChangeCallback) onChangeCallback(); else renderizar(containerId, tagsInimigas, campeaoAtual, onChangeCallback); };
 });
-el.querySelectorAll("[data-spell-slot]").forEach(function(s) {
-s.onchange = function() {
-if (this.getAttribute("data-spell-slot") === "1") sel.spell1 = this.value;
-else sel.spell2 = this.value;
-if (onChangeCallback) onChangeCallback();
+el.querySelectorAll("[data-sp-slot]").forEach(function(b) {
+b.onclick = function() { spellSlotAtivo = Number(this.getAttribute("data-sp-slot")); renderizar(containerId, tagsInimigas, campeaoAtual, onChangeCallback); };
+});
+el.querySelectorAll("[data-sp-pick]").forEach(function(b) {
+b.onclick = function() {
+if (spellSlotAtivo === 1) sel.spell1 = this.getAttribute("data-sp-pick");
+else sel.spell2 = this.getAttribute("data-sp-pick");
+if (onChangeCallback) onChangeCallback(); else renderizar(containerId, tagsInimigas, campeaoAtual, onChangeCallback);
 };
 });
 }
-return {
-renderizar: renderizar,
-estado: function() { return sel; }
-};
+return { renderizar: renderizar, estado: function() { return sel; } };
 })();
