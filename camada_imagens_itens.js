@@ -1,6 +1,6 @@
 window.CAMADA_IMAGENS_ITENS = (function() {
   var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
-  var wikiHost = ["https://wiki", "leagueoflegends", "com"].join(".");
+  var wikiBase = ["wiki", "leagueoflegends", "com"].join(".") + "/en-us/Special:FilePath/";
   var versaoRiot = localStorage.getItem("rift_versao_riot") || "16.23.1";
 
   var MAPA_RIOT = {};
@@ -77,9 +77,9 @@ window.CAMADA_IMAGENS_ITENS = (function() {
     "magnetron": "Magnetron_Enchant"
   };
 
-  var PRONTAS_WR = {};
-  var fila = [];
-  var rodando = 0;
+  function urlViaProxy(arquivoEn) {
+    return "https://wsrv.nl" + encodeURIComponent(wikiBase + arquivoEn);
+  }
 
   function gerarFallback(nome) {
     var ini = (nome || "?").slice(0, 2).toUpperCase();
@@ -87,49 +87,11 @@ window.CAMADA_IMAGENS_ITENS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  function aplicarNoDom(chave, url) {
-    document.querySelectorAll("img[data-item-key='" + chave.replace(/'/g, "\\'") + "']").forEach(function(el) {
-      el.referrerPolicy = "no-referrer";
-      el.onerror = function() {
-        this.onerror = null;
-        this.src = gerarFallback(this.getAttribute("data-fb-item") || chave);
-      };
-      el.src = url;
-    });
-  }
-
-  function processarFila() {
-    if (rodando >= 1 || fila.length === 0) return;
-    var item = fila.shift();
-    if (PRONTAS_WR[item.chave]) { aplicarNoDom(item.chave, PRONTAS_WR[item.chave]); return processarFila(); }
-
-    var en = WIKI_WR[item.chave];
-    if (!en) return processarFila();
-
-    rodando++;
-    var dest = wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(en + "_item.png");
-    var teste = new Image();
-    teste.referrerPolicy = "no-referrer";
-    teste.onload = function() {
-      PRONTAS_WR[item.chave] = dest;
-      aplicarNoDom(item.chave, dest);
-      rodando--;
-      setTimeout(processarFila, 350);
-    };
-    teste.onerror = function() {
-      rodando--;
-      setTimeout(processarFila, 450);
-    };
-    teste.src = dest;
-  }
-
   function pegarUrl(nome) {
     var chave = (nome || "").toLowerCase().trim();
-    if (PRONTAS_WR[chave]) return PRONTAS_WR[chave];
 
-    if (WIKI_WR[chave] && fila.every(function(x) { return x.chave !== chave; })) {
-      fila.push({ chave: chave });
-      setTimeout(processarFila, 100);
+    if (WIKI_WR[chave]) {
+      return urlViaProxy(WIKI_WR[chave] + "_item.png");
     }
 
     var buscaRiot = ALIAS_PT[chave] || chave;
