@@ -1,10 +1,6 @@
 window.CAMADA_RUNAS = (function() {
-  var CACHE_RUNAS_WR = "rift_cdn_runas_wr_v2";
   var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
   var wikiHost = ["https://wiki", "leagueoflegends", "com"].join(".");
-
-  var URLS_WR = {};
-  try { URLS_WR = JSON.parse(localStorage.getItem(CACHE_RUNAS_WR) || "{}"); } catch (e) {}
 
   var sel = {
     essencial: "Fortalecimento",
@@ -102,34 +98,11 @@ window.CAMADA_RUNAS = (function() {
     "Fantasma": "SummonerHaste.png", "Golpear": "SummonerSmite.png", "Teleporte": "SummonerTeleport.png"
   };
 
+  var PRONTAS_RUNAS = {};
+  var filaR = [];
+  var rodandoR = 0;
   var slotAtivo = "essencial";
   var spellAtivo = 1;
-  var pendentes = [];
-  var timerLote = null;
-
-  function buscarLoteRunas() {
-    if (pendentes.length === 0) return;
-    var lote = pendentes.splice(0, 15);
-    var titulos = lote.map(function(n) { return "File:" + WIKI_RUNES[n] + "_rune.png|File:" + WIKI_RUNES[n] + "_rune_WR.png"; }).join("|");
-    fetch(wikiHost + "/en-us/api.php?action=query&titles=" + encodeURIComponent(titulos) + "&prop=imageinfo&iiprop=url&format=json&origin=*")
-      .then(function(r) { return r.json(); })
-      .then(function(data) {
-        var pages = (data && data.query && data.query.pages) ? data.query.pages : {};
-        Object.keys(pages).forEach(function(pid) {
-          var pg = pages[pid];
-          if (pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].url) {
-            var norm = (pg.title || "").replace("File:", "").replace("_rune_WR.png", "").replace("_rune.png", "").replace(/ /g, "_").toLowerCase();
-            lote.forEach(function(nomePt) {
-              if ((WIKI_RUNES[nomePt] || "").toLowerCase() === norm && !URLS_WR[nomePt]) {
-                URLS_WR[nomePt] = pg.imageinfo[0].url;
-                document.querySelectorAll("img[data-r-name='" + nomePt.replace(/'/g, "\\'") + "']").forEach(function(el) { el.src = pg.imageinfo[0].url; });
-              }
-            });
-          }
-        });
-        try { localStorage.setItem(CACHE_RUNAS_WR, JSON.stringify(URLS_WR)); } catch (e) {}
-      }).catch(function() {});
-  }
 
   function fallback(nome) {
     var ini = (nome || "?").slice(0, 2).toUpperCase();
@@ -137,13 +110,32 @@ window.CAMADA_RUNAS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
+  function processarFilaRunas() {
+    if (rodandoR >= 2 || filaR.length === 0) return;
+    var nome = filaR.shift();
+    if (PRONTAS_RUNAS[nome]) return processarFilaRunas();
+    var en = WIKI_RUNES[nome];
+    if (!en) return processarFilaRunas();
+
+    rodandoR++;
+    var dest = wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(en + "_rune.png");
+    var img = new Image();
+    img.onload = function() {
+      PRONTAS_RUNAS[nome] = dest;
+      document.querySelectorAll("img[data-r-name='" + nome.replace(/'/g, "\\'") + "']").forEach(function(el) { el.src = dest; });
+      rodandoR--;
+      setTimeout(processarFilaRunas, 220);
+    };
+    img.onerror = function() { rodandoR--; setTimeout(processarFilaRunas, 300); };
+    img.src = dest;
+  }
+
   function urlRuna(nome) {
-    if (URLS_WR[nome]) return URLS_WR[nome];
+    if (PRONTAS_RUNAS[nome]) return PRONTAS_RUNAS[nome];
     if (ICONES[nome]) return ddragonHost + "/cdn/img/perk-images/Styles/" + ICONES[nome];
-    if (WIKI_RUNES[nome] && pendentes.indexOf(nome) === -1) {
-      pendentes.push(nome);
-      clearTimeout(timerLote);
-      timerLote = setTimeout(buscarLoteRunas, 100);
+    if (WIKI_RUNES[nome] && filaR.indexOf(nome) === -1) {
+      filaR.push(nome);
+      setTimeout(processarFilaRunas, 80);
     }
     return fallback(nome);
   }
