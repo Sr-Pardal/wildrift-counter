@@ -1,5 +1,10 @@
 window.CAMADA_RUNAS = (function() {
+  var CACHE_RUNAS_WR = "rift_cdn_runas_wr_v1";
   var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
+  var wikiHost = ["https://wiki", "leagueoflegends", "com"].join(".");
+
+  var URLS_WR = {};
+  try { URLS_WR = JSON.parse(localStorage.getItem(CACHE_RUNAS_WR) || "{}"); } catch (e) {}
 
   var sel = {
     essencial: "Fortalecimento",
@@ -82,6 +87,15 @@ window.CAMADA_RUNAS = (function() {
     "Tempestade Crescente": "Sorcery/GatheringStorm/GatheringStorm.png"
   };
 
+  var WIKI_RUNES = {
+    "Brutal": "Brutal", "Zelo de Combate": "Battle_Zeal", "Ataque Fortalecido": "Empowered_Attack",
+    "Ataque em Sequência": "Chain_Assault", "Tirano": "Tyrant", "Húbris": "Hubris",
+    "Coleção de Olhos": "Eyeball_Collection", "Coragem do Colosso": "Courage_of_the_Colossus",
+    "Inabalável": "Unshakeable", "Orbe Anulador": "Nullifying_Orb", "Perserverança": "Perseverance",
+    "Arcanista do Axioma": "Axiom_Arcanist", "Especialista em Botânica": "Botanist",
+    "Fertilizador Ixtalense": "Ixtali_Seedjar"
+  };
+
   var SPELLS = {
     "Flash": "SummonerFlash.png", "Barreira": "SummonerBarrier.png", "Purificar": "SummonerBoost.png",
     "Exaustão": "SummonerExhaust.png", "Incendiar": "SummonerDot.png", "Curar": "SummonerHeal.png",
@@ -90,6 +104,32 @@ window.CAMADA_RUNAS = (function() {
 
   var slotAtivo = "essencial";
   var spellAtivo = 1;
+  var pendentes = [];
+  var timerLote = null;
+
+  function buscarLoteRunas() {
+    if (pendentes.length === 0) return;
+    var lote = pendentes.splice(0, 20);
+    var titulos = lote.map(function(n) { return "File:" + WIKI_RUNES[n] + "_rune_WR.png"; }).join("|");
+    fetch(wikiHost + "/en-us/api.php?action=query&titles=" + encodeURIComponent(titulos) + "&prop=imageinfo&iiprop=url&format=json&origin=*")
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var pages = (data && data.query && data.query.pages) ? data.query.pages : {};
+        Object.keys(pages).forEach(function(pid) {
+          var pg = pages[pid];
+          if (pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].url) {
+            var norm = (pg.title || "").replace("File:", "").replace("_rune_WR.png", "").replace(/ /g, "_").toLowerCase();
+            lote.forEach(function(nomePt) {
+              if ((WIKI_RUNES[nomePt] || "").toLowerCase() === norm) {
+                URLS_WR[nomePt] = pg.imageinfo[0].url;
+                document.querySelectorAll("img[data-r-name='" + nomePt.replace(/'/g, "\\'") + "']").forEach(function(el) { el.src = pg.imageinfo[0].url; });
+              }
+            });
+          }
+        });
+        try { localStorage.setItem(CACHE_RUNAS_WR, JSON.stringify(URLS_WR)); } catch (e) {}
+      }).catch(function() {});
+  }
 
   function fallback(nome) {
     var ini = (nome || "?").slice(0, 2).toUpperCase();
@@ -98,7 +138,14 @@ window.CAMADA_RUNAS = (function() {
   }
 
   function urlRuna(nome) {
-    return ICONES[nome] ? (ddragonHost + "/cdn/img/perk-images/Styles/" + ICONES[nome]) : fallback(nome);
+    if (URLS_WR[nome]) return URLS_WR[nome];
+    if (ICONES[nome]) return ddragonHost + "/cdn/img/perk-images/Styles/" + ICONES[nome];
+    if (WIKI_RUNES[nome] && pendentes.indexOf(nome) === -1) {
+      pendentes.push(nome);
+      clearTimeout(timerLote);
+      timerLote = setTimeout(buscarLoteRunas, 100);
+    }
+    return fallback(nome);
   }
 
   function urlSpell(nome) {
@@ -142,7 +189,7 @@ window.CAMADA_RUNAS = (function() {
       slots.map(function(s) {
         var on = slotAtivo === s.id;
         return "<div data-r-slot='" + s.id + "' style='display:flex;align-items:center;gap:8px;padding:7px;border-radius:7px;margin-bottom:6px;cursor:pointer;background:" + (on?"#132238":"#0f1b33") + ";border:" + (on?"2px solid #f59e0b":"1px solid #1e293b") + ";'>" +
-          "<img src='" + urlRuna(s.val) + "' style='width:32px;height:32px;border-radius:50%;flex-shrink:0;'>" +
+          "<img data-r-name='" + s.val + "' alt='" + s.val + "' src='" + urlRuna(s.val) + "' style='width:32px;height:32px;border-radius:50%;flex-shrink:0;'>" +
           "<div><div style='font-size:0.62rem;color:#94a3b8;font-weight:700;'>" + s.label.toUpperCase() + "</div>" +
           "<div style='font-size:0.78rem;color:#f59e0b;font-weight:800;'>" + s.val + "</div></div></div>";
       }).join("") + "</div>";
@@ -160,7 +207,7 @@ window.CAMADA_RUNAS = (function() {
         var on = atualNome === op;
         var rec = (op === "Osso Revestido" && temBurst) || (op === "Perserverança" && temCC);
         return "<div data-r-pick='" + op + "' style='width:88px;padding:8px 4px;background:" + (on?"#1e293b":"#09111e") + ";border:" + (on?"2px solid #f59e0b":(rec?"2px solid #16a34a":"1px solid #1e293b")) + ";border-radius:8px;text-align:center;cursor:pointer;box-sizing:border-box;'>" +
-          "<img src='" + urlRuna(op) + "' style='width:38px;height:38px;border-radius:50%;display:block;margin:0 auto 4px;'>" +
+          "<img data-r-name='" + op + "' alt='" + op + "' src='" + urlRuna(op) + "' style='width:38px;height:38px;border-radius:50%;display:block;margin:0 auto 4px;'>" +
           "<div style='font-size:0.68rem;font-weight:700;color:#fff;line-height:1.2;'>" + op + "</div></div>";
       }).join("") + "</div>";
 
@@ -178,7 +225,7 @@ window.CAMADA_RUNAS = (function() {
         var nm = n === 1 ? sel.spell1 : sel.spell2;
         var on = spellAtivo === n;
         return "<div data-s-slot='" + n + "' style='display:inline-flex;align-items:center;gap:6px;background:#132238;padding:5px 10px;border-radius:6px;border:" + (on?"2px solid #f59e0b":"1px solid #334155") + ";cursor:pointer;color:#fff;font-weight:800;font-size:0.78rem;'>" +
-          "<img src='" + urlSpell(nm) + "' style='width:24px;height:24px;border-radius:4px;'><span>" + nm + "</span></div>";
+          "<img alt='" + nm + "' src='" + urlSpell(nm) + "' style='width:24px;height:24px;border-radius:4px;'><span>" + nm + "</span></div>";
       }).join("") +
       Object.keys(SPELLS).map(function(sp) {
         return "<button type='button' data-s-pick='" + sp + "' style='background:#0f1b33;color:#cbd5e1;border:1px solid #334155;padding:4px 8px;border-radius:4px;font-size:0.72rem;font-weight:700;cursor:pointer;'>" + sp + "</button>";
@@ -186,6 +233,10 @@ window.CAMADA_RUNAS = (function() {
 
     el.innerHTML = "<div style='border:1px solid #1e293b;border-radius:10px;overflow:hidden;background:#0c1726;margin-bottom:12px;'>" +
       "<div style='display:flex;flex-wrap:wrap;'>" + leftHtml + rightHtml + "</div>" + spHtml + "</div>";
+
+    el.querySelectorAll("img").forEach(function(img) {
+      img.onerror = function() { this.onerror = null; this.src = fallback(this.alt || "RN"); };
+    });
 
     el.querySelectorAll("[data-r-slot]").forEach(function(b) { b.onclick = function() { slotAtivo = this.getAttribute("data-r-slot"); renderizar(containerId, tagsInimigas, campeaoAtual, onChange); }; });
     el.querySelectorAll("[data-r-arv]").forEach(function(b) {
