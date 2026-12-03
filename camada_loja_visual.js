@@ -3,6 +3,7 @@ window.CAMADA_LOJA = (function() {
   var build = [];
   var catAtiva = "Atirador";
   var itemInspecionado = null;
+  var abaInsp = "desc";
   var filtroItem = "";
   var filtroInimigo = "";
 
@@ -75,59 +76,90 @@ window.CAMADA_LOJA = (function() {
       return !filtroItem || it.nome.toLowerCase().indexOf(filtroItem) !== -1 || it.desc.toLowerCase().indexOf(filtroItem) !== -1;
     };
 
-    var completos = itensDb.filter(function(x) {
-      return x.tier === "COMPLETO" && (filtroItem ? true : x.cats.indexOf(catAtiva) !== -1) && matchTxtFn(x);
-    });
+    var ativos = itensDb.filter(function(x) { return x.tier === "ATIVO" && matchTxtFn(x); });
+    var completos = itensDb.filter(function(x) { return x.tier === "COMPLETO" && (filtroItem ? true : x.cats.indexOf(catAtiva) !== -1) && matchTxtFn(x); });
     var medios = itensDb.filter(function(x) { return x.tier === "MEDIO" && matchTxtFn(x); });
     var basicos = itensDb.filter(function(x) { return x.tier === "BASICO" && matchTxtFn(x); });
 
-    var colCentroHtml = "<div style='flex:1;padding:12px;max-height:380px;overflow-y:auto;'>" +
+    var colCentroHtml = "<div style='flex:1;padding:12px;max-height:390px;overflow-y:auto;'>" +
       "<input type='text' id='inBuscaItemLoja' value='" + escHtml(filtroItem) + "' placeholder='Buscar item em todas as categorias...' style='width:100%;padding:7px 10px;background:#09111e;color:#fff;border:1px solid #334155;border-radius:5px;margin-bottom:12px;box-sizing:border-box;font-size:0.8rem;'>" +
-      blocoItensTier(catAtiva === "Botas" ? "APRIMORADO" : "ITENS COMPLETOS (" + catAtiva.toUpperCase() + ")", completos, tagsInim) +
+      (catAtiva === "Botas" ? blocoItensTier("ATIVO / ENCANTAMENTOS", ativos, tagsInim) : "") +
+      blocoItensTier(catAtiva === "Botas" ? "BOTAS APRIMORADAS" : "APRIMORADO(A) — " + catAtiva.toUpperCase(), completos, tagsInim) +
       blocoItensTier("TIER MÉDIO", medios, tagsInim) +
       blocoItensTier("BÁSICO / PREPARAÇÕES BÁSICAS", basicos, tagsInim) + "</div>";
 
-    var colDirHtml = "<div style='width:230px;background:#09111e;border-left:1px solid #1e293b;padding:12px;color:#cbd5e1;font-size:0.8rem;flex-shrink:0;display:flex;flex-direction:column;justify-content:space-between;'>";
+    var colDirHtml = "<div style='width:245px;background:#09111e;border-left:1px solid #1e293b;padding:12px;color:#cbd5e1;font-size:0.8rem;flex-shrink:0;display:flex;flex-direction:column;justify-content:space-between;'>";
     if (itemInspecionado) {
       var fotoInsp = window.CAMADA_IMAGENS_ITENS ? window.CAMADA_IMAGENS_ITENS.url(itemInspecionado.nome) : window.CAMADA_IMAGENS.fallback(itemInspecionado.nome);
-      colDirHtml += "<div><div style='display:flex;gap:10px;align-items:center;margin-bottom:8px;'>" +
-        "<img src='" + fotoInsp + "' data-fb-nome='" + escHtml(itemInspecionado.nome) + "' style='width:46px;height:46px;border-radius:6px;border:1px solid #f59e0b;'>" +
-        "<div><strong style='color:#fff;font-size:0.88rem;'>" + escHtml(itemInspecionado.nome) + "</strong><div style='color:#f59e0b;font-weight:800;'>" + escHtml(itemInspecionado.preco) + " ouro</div></div></div>" +
-        "<div style='font-size:0.76rem;line-height:1.45;color:#cbd5e1;max-height:220px;overflow-y:auto;'>" + escHtml(itemInspecionado.desc) + "</div></div>" +
-        "<button type='button' data-equip-insp='1' style='width:100%;background:#f59e0b;color:#000;border:none;padding:8px;border-radius:5px;font-weight:800;cursor:pointer;margin-top:10px;'>+ Colocar na Prévia</button>";
-    } else {
-      colDirHtml += "<div style='margin:auto;text-align:center;color:#64748b;'>Selecione 1 item à esquerda<br><small>(Clique 1x para inspecionar ou 2x para equipar)</small></div>";
-    }
-    colDirHtml += "</div>";
+      var abasDir = "<div style='display:flex;border-bottom:1px solid #1e293b;margin-bottom:10px;'>" +
+        "<button type='button' data-aba-insp='desc' style='flex:1;background:transparent;border:none;border-bottom:" + (abaInsp==="desc"?"2px solid #f59e0b":"2px solid transparent") + ";color:" + (abaInsp==="desc"?"#f59e0b":"#64748b") + ";padding:6px;font-weight:800;cursor:pointer;font-size:0.75rem;'>≡ Descrição</button>" +
+        "<button type='button' data-aba-insp='arvore' style='flex:1;background:transparent;border:none;border-bottom:" + (abaInsp==="arvore"?"2px solid #f59e0b":"2px solid transparent") + ";color:" + (abaInsp==="arvore"?"#f59e0b":"#64748b") + ";padding:6px;font-weight:800;cursor:pointer;font-size:0.75rem;'>⑃ Construção</button></div>";
 
-    var slotsHtml = "<div style='background:#08101c;border-top:1px solid #1e293b;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;'>" +
-      "<div style='font-size:0.72rem;font-weight:800;color:#94a3b8;width:85px;'>PRÉVIA DA ITEMIZAÇÃO</div>" +
-      "<div style='display:flex;gap:8px;flex:1;flex-wrap:wrap;'>";
-    for (var s = 0; s < 6; s++) {
-      var it = build[s];
-      if (it) {
-        var fotoS = window.CAMADA_IMAGENS_ITENS ? window.CAMADA_IMAGENS_ITENS.url(it.nome) : window.CAMADA_IMAGENS.fallback(it.nome);
-        slotsHtml += "<div data-rem-item='" + s + "' title='Clique para remover " + escHtml(it.nome) + "' style='width:52px;height:52px;background:#132238;border:2px solid #f59e0b;border-radius:6px;cursor:pointer;overflow:hidden;position:relative;'>" +
-          "<img src='" + fotoS + "' data-fb-nome='" + escHtml(it.nome) + "' style='width:100%;height:100%;object-fit:cover;'></div>";
+      var conteudoInsp = "";
+      if (abaInsp === "desc") {
+        conteudoInsp = "<div style='display:flex;gap:10px;align-items:center;margin-bottom:8px;'>" +
+          "<img src='" + fotoInsp + "' data-fb-nome='" + escHtml(itemInspecionado.nome) + "' style='width:46px;height:46px;border-radius:6px;border:1px solid #f59e0b;'>" +
+          "<div><strong style='color:#fff;font-size:0.88rem;'>" + escHtml(itemInspecionado.nome) + "</strong><div style='color:#f59e0b;font-weight:800;'>" + escHtml(itemInspecionado.preco) + " ouro</div></div></div>" +
+          "<div style='font-size:0.76rem;line-height:1.45;color:#cbd5e1;max-height:200px;overflow-y:auto;'>" + escHtml(itemInspecionado.desc) + "</div>";
       } else {
-        slotsHtml += "<div style='width:52px;height:52px;background:#0f1b33;border:1px solid #334155;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#334155;font-weight:800;font-size:0.8rem;'>" + (s + 1) + "</div>";
-      }
-    }
-    slotsHtml += "</div></div>";
+        var pecas = itemInspecionado.receita || [];
+        var arvoreHtml = pecas.length ? pecas.map(function(nomePeca) {
+          var objPeca = itensDb.find(function(x) { return x.nome.toLowerCase() === nomePeca.toLowerCase(); });
+          var fotoPeca = window.CAMADA_IMAGENS_ITENS ? window.CAMADA_IMAGENS_ITENS.url(nomePeca) : window.CAMADA_IMAGENS.fallback(nomePeca);
+          var subPecas = (objPeca && objPeca.receita && objPeca.receita.length)
+            ? "<div style='display:flex;gap:6px;justify-content:center;margin-top:4px;'>" + objPeca.receita.map(function(sub) {
+                var fSub = window.CAMADA_IMAGENS_ITENS ? window.CAMADA_IMAGENS_ITENS.url(sub) : window.CAMADA_IMAGENS.fallback(sub);
+                return "<div data-insp-item='" + escHtml(sub) + "' title='" + escHtml(sub) + "' style='text-align:center;cursor:pointer;'><img src='" + fSub + "' data-fb-nome='" + escHtml(sub) + "' style='width:28px;height:28px;border-radius:4px;border:1px solid #475569;'></div>";
+              }).join("") + "</div>"
+            : "";
 
-    var lojaCompletaHtml = "<div style='background:#0c1726;border:1px solid #1e293b;border-radius:10px;overflow:hidden;'>" +
-      "<div style='display:flex;flex-wrap:wrap;'>" + colEsqHtml + colCentroHtml + colDirHtml + "</div>" + slotsHtml + "</div>";
+          return "<div style='background:#0f1b33;border:1px solid #1e293b;border-radius:6px;padding:6px;text-align:center;flex:1;min-width:85px;'>" +
+            "<div data-insp-item='" + escHtml(nomePeca) + "' style='cursor:pointer;'>" +
+              "<img src='" + fotoPeca + "' data-fb-nome='" + escHtml(nomePeca) + "' style='width:38px;height:38px;border-radius:5px;border:1px solid #f59e0b;display:block;margin:0 auto 2px;'>" +
+              "<div style='font-size:0.68rem;color:#fff;font-weight:700;'>" + escHtml(nomePeca) + "</div>" +
+              (objPeca ? "<div style='font-size:0.65rem;color:#f59e0b;'>" + objPeca.preco + "g</div>" : "") +
+            "</div>" + subPecas + "</div>";
+        }).join("") : "<div style='color:#64748b;text-align:center;padding:12px;'>Item básico (sem componentes anteriores).</div>";
 
-    var barraInimigosHtml = "<div style='display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;'>";
-    for (var i = 0; i < 5; i++) {
-      var e = inimigos[i];
-      if (e) {
-        barraInimigosHtml += "<div style='width:90px;background:#0f1b33;border:2px solid #dc2626;border-radius:8px;padding:6px;text-align:center;color:#fff;'>" +
-          "<img data-rem-inim='" + i + "' src='" + fotoCampeao(e.champ.nome) + "' data-fb-nome='" + escHtml(e.champ.nome) + "' style='width:46px;height:46px;border-radius:6px;cursor:pointer;display:block;margin:0 auto 4px;'>" +
-          "<div style='font-size:0.7rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + escHtml(e.champ.nome) + "</div>" +
-          "<select data-est-inim='" + i + "' style='width:100%;margin-top:4px;font-size:0.66rem;background:#1e293b;color:#fff;border:none;border-radius:3px;'>" +
-            "<option value='normal'" + (e.state==="normal"?" selected":"") + ">Normal</option>" +
-            "<option value='fed'" + (e.state==="fed"?" selected":"") + ">🔥 Feedado</option>" +
+        conteudoInsp = "<div style='text-align:center;margin-bottom:8px;'>" +
+"" +
+"" + escHtml(itemInspecionado.nome) + "" +
+"ÁRVORE DE CONSTRUÇÃO:" +
+"" + arvoreHtml + "";
+}
+colDirHtml += "" + abasDir + conteudoInsp + "" +
+"+ Colocar na Prévia";
+} else {
+colDirHtml += "Selecione 1 item à esquerda
+(Clique 1x para inspecionar ou 2x para equipar)";
+}
+colDirHtml += "";
+var slotsHtml = "" +
+"PRÉVIA DA ITEMIZAÇÃO" +
+"";
+for (var s = 0; s < 6; s++) {
+var it = build[s];
+if (it) {
+var fotoS = window.CAMADA_IMAGENS_ITENS ? window.CAMADA_IMAGENS_ITENS.url(it.nome) : window.CAMADA_IMAGENS.fallback(it.nome);
+slotsHtml += "" +
+"";
+} else {
+slotsHtml += "" + (s + 1) + "";
+}
+}
+slotsHtml += "";
+var lojaCompletaHtml = "" +
+"" + colEsqHtml + colCentroHtml + colDirHtml + "" + slotsHtml + "";
+var barraInimigosHtml = "";
+for (var i = 0; i < 5; i++) {
+var e = inimigos[i];
+if (e) {
+barraInimigosHtml += "" +
+"" +
+"" + escHtml(e.champ.nome) + "" +
+"" +
+"<option value='normal'" + (e.state==="normal"?" selected":"") + ">Normal" +
+"<option value='fed'" + (e.state==="fed"?" selected":"") + ">🔥 Feedado" +
 "<option value='weak'" + (e.state==="weak"?" selected":"") + ">💤 Fraco" +
 "";
 } else {
@@ -158,11 +190,15 @@ box.innerHTML =
 "" +
 selecaoMiniHtml + "" +
 "Runas & Diagnóstico Tático" + diagHtml + "";
+if (window.CAMADA_RUNAS) window.CAMADA_RUNAS.renderizar("boxRunasCamada", tagsInim);
 vincularEventos(box, campeaoAtual, todosCampeoes);
 }
 function vincularEventos(box, campeaoAtual, todosCampeoes) {
 box.querySelectorAll("img[data-fb-nome]").forEach(function(img) {
 img.onerror = function() { this.onerror = null; this.src = window.CAMADA_IMAGENS.fallback(this.getAttribute("data-fb-nome")); };
+});
+box.querySelectorAll("[data-aba-insp]").forEach(function(el) {
+el.onclick = function() { abaInsp = this.getAttribute("data-aba-insp"); renderizar(campeaoAtual, todosCampeoes); };
 });
 box.querySelectorAll("[data-cat-loja]").forEach(function(el) {
 el.onclick = function() { catAtiva = this.getAttribute("data-cat-loja"); renderizar(campeaoAtual, todosCampeoes); };
@@ -170,7 +206,7 @@ el.onclick = function() { catAtiva = this.getAttribute("data-cat-loja"); renderi
 box.querySelectorAll("[data-insp-item]").forEach(function(el) {
 el.onclick = function() {
 var nome = this.getAttribute("data-insp-item");
-var it = window.CAMADA_ITENS.itens().find(function(x) { return x.nome === nome; });
+var it = window.CAMADA_ITENS.itens().find(function(x) { return x.nome.toLowerCase() === nome.toLowerCase(); });
 if (it) { itemInspecionado = it; renderizar(campeaoAtual, todosCampeoes); }
 };
 el.ondblclick = function() {
