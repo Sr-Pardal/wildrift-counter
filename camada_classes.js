@@ -1,5 +1,6 @@
 window.CAMADA_CLASSES = (function() {
   var MAPA_OFICIAL = {};
+  var MAPA_INFO = {};
   var dominio = ["https://ddragon", "leagueoflegends", "com"].join(".");
 
   var TRADUCAO = {
@@ -19,7 +20,6 @@ window.CAMADA_CLASSES = (function() {
     "Jarvan IV": "JarvanIV", "Wukong": "MonkeyKing", "Bardo": "Bard"
   };
 
-  // Busca as tags oficiais da Riot automaticamente e atualiza a tela
   fetch(dominio + "/api/versions.json")
     .then(function(r) { return r.json(); })
     .then(function(versoes) {
@@ -31,13 +31,22 @@ window.CAMADA_CLASSES = (function() {
       Object.keys(dados).forEach(function(k) {
         var c = dados[k];
         var tagsPt = (c.tags || []).map(function(t) { return TRADUCAO[t] || t; });
-        // Ajuste fino para suportes de escudo/cura (Lulu, Janna, Karma, Soraka, Nami, Yuumi, Milio)
+
         if (tagsPt[0] === "Suporte" && tagsPt[1] === "Mago") {
           MAPA_OFICIAL[k] = "Suporte Peel";
         } else {
           MAPA_OFICIAL[k] = tagsPt.join(" / ");
         }
+
+        // Extrai os atributos oficiais (0 a 10) de Ataque, Magia e Defesa
+        var info = c.info || {};
+        var tagsOficiais = [];
+        if (info.attack >= 7) tagsOficiais.push("dano_fisico");
+        if (info.magic >= 6) tagsOficiais.push("dano_magico");
+        if (info.defense >= 6) tagsOficiais.push("tanque_frontline");
+        MAPA_INFO[k] = tagsOficiais;
       });
+
       if (typeof window.atualizarClassesNaTela === "function") {
         window.atualizarClassesNaTela();
       }
@@ -50,5 +59,26 @@ window.CAMADA_CLASSES = (function() {
     return MAPA_OFICIAL[chave] || fallback || "Versátil";
   }
 
-  return { obter: obterClasse };
+  function obterTagsOficiais(nome, tagsTexto) {
+    if (nome === "Norra") return ["dano_magico", "escudo", "controle_grupo"];
+    var chave = EXCECOES_KEY[nome] || nome.replace(/[^a-zA-Z]/g, "");
+    var oficiais = MAPA_INFO[chave] || [];
+
+    // Combina os atributos oficiais da Riot com as mecanicas especificas do campeoes.txt
+    var combinadas = oficiais.slice();
+    var extrasPermitidos = ["critico", "dano_real", "dano_vida_max", "cura_alta", "escudo", "controle_grupo", "mobilidade_burst", "dano_magico_por_armadura", "ult_dano_magico", "rouba_status"];
+
+    (tagsTexto || []).forEach(function(t) {
+      if (extrasPermitidos.indexOf(t) !== -1 && combinadas.indexOf(t) === -1) {
+        combinadas.push(t);
+      }
+    });
+
+    return combinadas.length > 0 ? combinadas : (tagsTexto || []);
+  }
+
+  return {
+    obter: obterClasse,
+    tags: obterTagsOficiais
+  };
 })();
