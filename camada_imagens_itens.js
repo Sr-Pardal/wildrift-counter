@@ -7,6 +7,16 @@ window.CAMADA_IMAGENS_ITENS = (function() {
   try { MAPA_RIOT = JSON.parse(localStorage.getItem("rift_mapa_itens_v6") || "{}"); } catch (e) {}
 
   var WIKI_WR = {
+    "duplaguarda de amaranto": "Amaranth's_Twinguard",
+    "coroa calcinante": "Searing_Crown",
+    "manto da aurora": "Dawnshroud",
+    "manto da meia-noite": "Mantle_of_the_Twelfth_Hour",
+    "égide de fogo solar": "Sunfire_Aegis",
+    "virtude radiante": "Radiant_Virtue",
+    "resplendor vazio": "Hollow_Radiance",
+    "rookern lamúrico": "Kaenic_Rookern",
+    "desespero eterno": "Unending_Despair",
+    "armadura sangrenta do suserano": "Overlord's_Bloodmail",
     "proteção glacial": "Glacial_Shroud", "broquel glacial": "Glacial_Shroud",
     "eco harmônico": "Harmonic_Echo", "mandato imperial": "Imperial_Mandate",
     "cajado aquafluxo": "Staff_of_Flowing_Water", "cajado fluido": "Staff_of_Flowing_Water",
@@ -54,7 +64,6 @@ window.CAMADA_IMAGENS_ITENS = (function() {
   var fila = [];
   var rodando = 0;
 
-  // Atualiza dicionario Riot PC em segundo plano se necessario
   if (Object.keys(MAPA_RIOT).length === 0) {
     fetch(ddragonHost + "/cdn/" + versaoRiot + "/data/pt_BR/item.json")
       .then(function(r) { return r.json(); })
@@ -108,13 +117,11 @@ window.CAMADA_IMAGENS_ITENS = (function() {
     var chave = (nome || "").toLowerCase().trim();
     if (PRONTAS_WR[chave]) return PRONTAS_WR[chave];
 
-    // Agenda upgrade silencioso para Wild Rift Wiki
     if (WIKI_WR[chave] && fila.every(function(x) { return x.chave !== chave; })) {
       fila.push({ chave: chave });
       setTimeout(processarFila, 100);
     }
 
-    // Abre instantaneamente via Data Dragon (sem erro 429) e troca quando a Wiki responder
     if (MAPA_RIOT[chave]) {
       return ddragonHost + "/cdn/" + versaoRiot + "/img/item/" + MAPA_RIOT[chave];
     }
