@@ -1,20 +1,32 @@
 window.CAMADA_IMAGENS = (function() {
+  var versaoRiot = "15.24.1";
+  var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
   var wikiHost = ["https://wiki", "leagueoflegends", "com"].join(".");
-  var cdragonHost = ["https://raw", "communitydragon", "org"].join(".");
-  var EXCECOES = { "Bardo": "Bard", "Nunu e Willump": "Nunu" };
-  var IDS = {
-    "Wukong": 62, "Lee Sin": 64, "Master Yi": 11, "Miss Fortune": 21,
-    "Twisted Fate": 4, "Xin Zhao": 5, "Jarvan IV": 59, "Aurelion Sol": 136,
-    "Dr. Mundo": 36, "K'Sante": 897, "Kai'Sa": 145, "Kha'Zix": 121,
-    "Kog'Maw": 96, "Vel'Koz": 161, "Cho'Gath": 31
+
+  var EXCLUSIVOS_WR = ["Norra", "Yunara"];
+
+  var EXCECOES_RIOT = {
+    "K'Sante": "KSante", "Kai'Sa": "Kaisa", "Kha'Zix": "Khazix", "Kog'Maw": "KogMaw",
+    "Vel'Koz": "Velkoz", "Cho'Gath": "Chogath", "Dr. Mundo": "DrMundo", "Lee Sin": "LeeSin",
+    "Master Yi": "MasterYi", "Miss Fortune": "MissFortune", "Nunu e Willump": "Nunu",
+    "Twisted Fate": "TwistedFate", "Xin Zhao": "XinZhao", "Aurelion Sol": "AurelionSol",
+    "Jarvan IV": "JarvanIV", "Wukong": "MonkeyKing", "Bardo": "Bard"
   };
 
-  var fila = [];
-  var ativas = 0;
+  fetch(ddragonHost + "/api/versions.json")
+    .then(function(r) { return r.json(); })
+    .then(function(v) { if (v && v[0]) versaoRiot = v[0]; })
+    .catch(function() {});
 
   function urlWiki(nome) {
-    var base = (EXCECOES[nome] || nome).replace(/ /g, "_");
+    var base = nome.replace(/ /g, "_");
     return wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(base + "_OriginalSquare_WR.png");
+  }
+
+  function urlRiot(nome) {
+    if (EXCLUSIVOS_WR.indexOf(nome) !== -1) return urlWiki(nome);
+    var chave = EXCECOES_RIOT[nome] || nome.replace(/[^a-zA-Z]/g, "");
+    return ddragonHost + "/cdn/" + versaoRiot + "/img/champion/" + chave + ".png";
   }
 
   function gerarFallback(nome) {
@@ -23,46 +35,21 @@ window.CAMADA_IMAGENS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  function processarFila() {
-    if (ativas >= 3 || fila.length === 0) return;
-
-    var item = fila.shift();
-    ativas++;
-    var destino = urlWiki(item.nome) + (item.retry ? "?r=" + item.retry : "");
-
-    item.img.onload = function() {
-      ativas--;
-      setTimeout(processarFila, 220);
-    };
-
-    item.img.onerror = function() {
-      ativas--;
-      if (!item.retry) {
-        item.retry = 1;
-        setTimeout(function() {
-          fila.push(item);
-          processarFila();
-        }, 2000);
-      } else if (IDS[item.nome]) {
-        item.img.onerror = function() { item.img.src = gerarFallback(item.nome); };
-        item.img.src = cdragonHost + "/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/" + IDS[item.nome] + ".png";
-      } else {
-        item.img.src = gerarFallback(item.nome);
-      }
-      setTimeout(processarFila, 220);
-    };
-
-    item.img.src = destino;
-  }
-
   function enfileirar(img, nome) {
-    img.src = gerarFallback(nome);
-    fila.push({ img: img, nome: nome, retry: 0 });
-    processarFila();
+    img.src = urlRiot(nome);
+    img.onerror = function() {
+      if (img.src.indexOf("wiki.") === -1 && !img.dataset.tentouWiki) {
+        img.dataset.tentouWiki = "1";
+        img.src = urlWiki(nome);
+      } else {
+        img.onerror = null;
+        img.src = gerarFallback(nome);
+      }
+    };
   }
 
   return {
-    url: urlWiki,
+    url: urlRiot,
     fallback: gerarFallback,
     enfileirar: enfileirar,
     coletarTodos: function() {},
