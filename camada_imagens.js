@@ -9,10 +9,11 @@ window.CAMADA_IMAGENS = (function() {
     "Kog'Maw": 96, "Vel'Koz": 161, "Cho'Gath": 31
   };
 
+  var JA_CARREGADAS = {};
   var fila = [];
   var ativas = 0;
-  var MAX_SIMULTANEAS = 3;
-  var PAUSA_MS = 250;
+  var MAX_SIMULTANEAS = 4;
+  var PAUSA_MS = 100;
 
   function urlWiki(nome) {
     var base = (EXCECOES[nome] || nome).replace(/ /g, "_");
@@ -34,10 +35,17 @@ window.CAMADA_IMAGENS = (function() {
       return;
     }
 
+    if (JA_CARREGADAS[item.nome]) {
+      item.img.src = JA_CARREGADAS[item.nome];
+      processarFila();
+      return;
+    }
+
     ativas++;
     var destino = urlWiki(item.nome) + (item.retry ? "?r=" + item.retry : "");
 
     item.img.onload = function() {
+      JA_CARREGADAS[item.nome] = destino;
       ativas--;
       setTimeout(processarFila, PAUSA_MS);
     };
@@ -47,12 +55,14 @@ window.CAMADA_IMAGENS = (function() {
       if (!item.retry) {
         item.retry = 1;
         setTimeout(function() {
-          fila.push(item);
+          fila.unshift(item);
           processarFila();
-        }, 2000);
+        }, 1500);
       } else if (IDS[item.nome]) {
+        var urlAlt = cdragonHost + "/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/" + IDS[item.nome] + ".png";
+        item.img.onload = function() { JA_CARREGADAS[item.nome] = urlAlt; };
         item.img.onerror = function() { item.img.src = gerarFallback(item.nome); };
-        item.img.src = cdragonHost + "/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/" + IDS[item.nome] + ".png";
+        item.img.src = urlAlt;
       } else {
         item.img.src = gerarFallback(item.nome);
       }
@@ -63,6 +73,10 @@ window.CAMADA_IMAGENS = (function() {
   }
 
   function enfileirar(img, nome) {
+    if (JA_CARREGADAS[nome]) {
+      img.src = JA_CARREGADAS[nome];
+      return;
+    }
     img.src = gerarFallback(nome);
     fila.push({ img: img, nome: nome, retry: 0 });
     processarFila();
@@ -73,9 +87,10 @@ window.CAMADA_IMAGENS = (function() {
   }
 
   return {
-    url: urlWiki,
+    url: function(nome) { return JA_CARREGADAS[nome] || urlWiki(nome); },
     fallback: gerarFallback,
     enfileirar: enfileirar,
     limparFila: limparFila
   };
 })();
+
