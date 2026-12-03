@@ -1,79 +1,103 @@
 window.CAMADA_IMAGENS_ITENS = (function() {
-  var CACHE_KEY = "rift_mapa_itens_v5";
-  var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
+  var CACHE_WIKI_KEY = "rift_wiki_itens_oficiais_v1";
   var wikiHost = ["https://wiki", "leagueoflegends", "com"].join(".");
+  var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
   var versaoRiot = localStorage.getItem("rift_versao_riot") || "16.23.1";
 
-  var MAPA_RIOT = {};
-  try { MAPA_RIOT = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch (e) {}
+  var CATALOGO_WIKI = {};
+  try { CATALOGO_WIKI = JSON.parse(localStorage.getItem(CACHE_WIKI_KEY) || "{}"); } catch (e) {}
 
-  var MAPA_WIKI_EN = {
-    "adagas rápidas navori": "Navori_Quickblades", "muramana": "Muramana", "manamune": "Manamune",
-    "abraço de seraph": "Seraph's_Embrace", "cajado do arcanjo": "Archangel's_Staff",
-    "armadura de espinhos": "Thornmail", "bastão das eras": "Rod_of_Ages", "cajado do vazio": "Void_Staff",
-    "canhão fumegante": "Rapid_Firecannon", "coração congelado": "Frozen_Heart", "coração de aço": "Heartsteel",
-    "crepúsculo de draktharr": "Duskblade_of_Draktharr", "gume do infinito": "Infinity_Edge",
-    "limite da razão": "Wit's_End", "arco-escudo imortal": "Immortal_Shieldbow", "sinal de sterak": "Sterak's_Gage",
-    "dança da morte": "Death's_Dance", "lembrete mortal": "Mortal_Reminder", "morellonomicon": "Morellonomicon",
-    "flechatroz de yun tal": "Yun_Tal_Wildarrows", "sedenta por sangue": "Bloodthirster",
-    "rei destruído": "Blade_of_the_Ruined_King", "força da trindade": "Trinity_Force",
-    "cutelo negro": "Black_Cleaver", "ruptor divino": "Divine_Sunderer", "presságio de randuin": "Randuin's_Omen",
-    "semblante espiritual": "Spirit_Visage", "força da natureza": "Force_of_Nature",
-    "capuz da morte de rabadon": "Rabadon's_Deathcap", "tormento de liandry": "Liandry's_Torment",
-    "dente de na'shor": "Nashor's_Tooth", "perdição de lich": "Lich_Bane", "criafendas": "Riftmaker",
-    "presa da serpente": "Serpent's_Fang", "anjo guardião": "Guardian_Angel",
-    "mandíbula de malmortius": "Maw_of_Malmortius", "a coletora": "The_Collector",
-    "colhedor de essência": "Essence_Reaver", "furacão de runaan": "Runaan's_Hurricane",
-    "dançarina fantasma": "Phantom_Dancer", "faca de statikk": "Statikk_Shiv", "mata-cráquens": "Kraken_Slayer",
-    "chuva de canivete": "Stormrazor", "espada longa": "Long_Sword", "adaga": "Dagger",
-    "tomo amplificador": "Amplifying_Tome", "cristal de rubi": "Ruby_Crystal", "cristal de safira": "Sapphire_Crystal",
-    "couraça de pano": "Cloth_Armor", "manto anula-magia": "Null-Magic_Mantle",
-    "luvas da briga": "Brawler's_Gloves", "espada g. p. c.": "B._F._Sword", "picareta": "Pickaxe",
-    "arco recurvo": "Recurve_Bow", "capa da agilidade": "Cloak_of_Agility", "zelo": "Zeal",
-    "fago": "Phage", "fulgor": "Sheen", "cetro vampírico": "Vampiric_Scepter",
-    "último sussurro": "Last_Whisper", "chamado do carrasco": "Executioner's_Calling",
-    "orbe do oblívio": "Oblivion_Orb", "colete espinhoso": "Bramble_Vest",
-    "botas da velocidade": "Boots_of_Speed",
-    "botas galvanizadas de aço": "Plated_Steelcaps", "passos de mercúrio": "Mercury's_Treads",
-    "grevas vorazes": "Gluttonous_Greaves", "botas da rapidez": "Boots_of_Swiftness",
-    "botas ionianas da lucidez": "Ionian_Boots_of_Lucidity", "botas de mana": "Boots_of_Mana",
-    "grevas do berserker": "Berserker's_Greaves",
-    "estase": "Stasis_Enchant", "ampulheta de zhonya": "Stasis_Enchant",
-    "mercúrio": "Quicksilver_Enchant", "placa gargolítica": "Gargoyle_Enchant",
-    "protocentro": "Protobelt_Enchant", "redenção": "Redemption_Enchant",
-    "medalhão": "Locket_Enchant", "sombras gêmeas": "Shadows_Enchant",
-    "teleporte": "Teleport_Enchant", "glória íntegra": "Glorious_Enchant",
-    "véu": "Veil_Enchant", "repulsor": "Repulsor_Enchant", "magnetron": "Magnetron_Enchant"
+  var MAPA_RIOT = {};
+  try { MAPA_RIOT = JSON.parse(localStorage.getItem("rift_mapa_itens_v6") || "{}"); } catch (e) {}
+
+  // Dicionario PT-BR -> Nome oficial em Ingles no Wild Rift
+  var TRADUCAO_EN = {
+    "proteção glacial": "Glacial Shroud", "broquel glacial": "Glacial Shroud",
+    "eco harmônico": "Harmonic Echo", "mandato imperial": "Imperial Mandate",
+    "cajado fluido": "Staff of Flowing Water", "promessa do protetor": "Protector's Vow",
+    "convergência de zeke": "Zeke's Convergence", "turíbulo ardente": "Ardent Censer",
+    "sementário de ixtal": "Ixtali Seedjar", "hino bélico de shurelya": "Shurelya's Battlesong",
+    "foice espectral": "Spectral Sickle", "escudo relicário": "Relic Shield",
+    "moeda antiga": "Ancient Coin", "adagas rápidas navori": "Navori Quickblades",
+    "muramana": "Muramana", "manamune": "Manamune",
+    "abraço de seraph": "Seraph's Embrace", "cajado do arcanjo": "Archangel's Staff",
+    "armadura de espinhos": "Thornmail", "bastão das eras": "Rod of Ages",
+    "cajado do vazio": "Void Staff", "canhão fumegante": "Rapid Firecannon",
+    "coração congelado": "Frozen Heart", "coração de aço": "Heartsteel",
+    "crepúsculo de draktharr": "Duskblade of Draktharr", "gume do infinito": "Infinity Edge",
+    "limite da razão": "Wit's End", "arco-escudo imortal": "Immortal Shieldbow",
+    "sinal de sterak": "Sterak's Gage", "dança da morte": "Death's Dance",
+    "lembrete mortal": "Mortal Reminder", "morellonomicon": "Morellonomicon",
+    "flechatroz de yun tal": "Yun Tal Wildarrows", "sedenta por sangue": "Bloodthirster",
+    "rei destruído": "Blade of the Ruined King", "força da trindade": "Trinity Force",
+    "cutelo negro": "Black Cleaver", "ruptor divino": "Divine Sunderer",
+    "presságio de randuin": "Randuin's Omen", "semblante espiritual": "Spirit Visage",
+    "força da natureza": "Force of Nature", "capuz da morte de rabadon": "Rabadon's Deathcap",
+    "tormento de liandry": "Liandry's Torment", "dente de na'shor": "Nashor's Tooth",
+    "perdição de lich": "Lich Bane", "criafendas": "Riftmaker",
+    "presa da serpente": "Serpent's Fang", "anjo guardião": "Guardian Angel",
+    "mandíbula de malmortius": "Maw of Malmortius", "a coletora": "The Collector",
+    "colhedor de essência": "Essence Reaver", "furacão de runaan": "Runaan's Hurricane",
+    "dançarina fantasma": "Phantom Dancer", "faca de statikk": "Statikk Shiv",
+    "mata-cráquens": "Kraken Slayer", "chuva de canivete": "Stormrazor",
+    "hemossedento": "Goredrinker", "quebrapassos": "Stridebreaker",
+    "lança de shojin": "Spear of Shojin", "hidra raivosa": "Ravenous Hydra",
+    "hidra titânica": "Titanic Hydra", "céu dividido": "Sundered Sky",
+    "eclipse": "Eclipse", "oportunidade": "Opportunity",
+    "serrespada quimiopunk": "Chempunk Chainsword", "amuleto da fada": "Faerie Charm",
+    "placa gargolítica": "Gargoyle Enchant", "estase": "Stasis Enchant",
+    "mercúrio": "Quicksilver Enchant", "protocentro": "Protobelt Enchant",
+    "redenção": "Redemption Enchant", "medalhão": "Locket Enchant",
+    "sombras gêmeas": "Shadows Enchant", "teleporte": "Teleport Enchant",
+    "glória íntegra": "Glorious Enchant", "véu": "Veil Enchant",
+    "repulsor": "Repulsor Enchant", "magnetron": "Magnetron Enchant",
+    "botas da velocidade": "Boots of Speed",
+    "botas galvanizadas de aço": "Plated Steelcaps", "passos de mercúrio": "Mercury's Treads",
+    "grevas vorazes": "Gluttonous Greaves", "botas da rapidez": "Boots of Swiftness",
+    "botas ionianas da lucidez": "Ionian Boots of Lucidity", "botas de mana": "Boots of Mana",
+    "grevas do berserker": "Berserker's Greaves",
+    "espada longa": "Long Sword", "adaga": "Dagger", "tomo amplificador": "Amplifying Tome",
+    "cristal de rubi": "Ruby Crystal", "cristal de safira": "Sapphire Crystal",
+    "couraça de pano": "Cloth Armor", "manto anula-magia": "Null-Magic Mantle",
+    "luvas da briga": "Brawler's Gloves", "espada g. p. c.": "B. F. Sword",
+    "picareta": "Pickaxe", "arco recurvo": "Recurve Bow", "capa da agilidade": "Cloak of Agility",
+    "zelo": "Zeal", "fago": "Phage", "fulgor": "Sheen", "cetro vampírico": "Vampiric Scepter",
+    "último sussurro": "Last Whisper", "chamado do carrasco": "Executioner's Calling",
+    "orbe do oblívio": "Oblivion Orb", "colete espinhoso": "Bramble Vest",
+    "capuz do espectro": "Spectre's Cowl", "brasas de bami": "Bami's Cinder",
+    "cota de malha": "Chain Vest", "capa negatron": "Negatron Cloak",
+    "gema ardente": "Kindlegem", "códex demoníaco": "Fiendish Codex",
+    "capítulo perdido": "Lost Chapter", "lágrima da deusa": "Tear of the Goddess",
+    "punhal serrilhado": "Serrated Dirk", "martelo de guerra de caulfield": "Caulfield's Warhammer",
+    "hexdrinker": "Hexdrinker", "fagulha de kircheis": "Kircheis Shard",
+    "aljava vespertina": "Noonquiver", "ferrão": "Stinger", "cintilação etérea": "Aether Wisp",
+    "varinha explosiva": "Blasting Wand", "bastão desnecessariamente grande": "Needlessly Large Rod"
   };
 
-  var FOTOS_WR = {};
-  var fila = [];
-  var rodando = 0;
+  function normalizar(txt) {
+    return (txt || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
 
-  fetch(ddragonHost + "/api/versions.json")
-    .then(function(r) { return r.json(); })
-    .then(function(v) {
-      var vAtual = (v && v[0]) ? v[0] : versaoRiot;
-      if (Object.keys(MAPA_RIOT).length > 0 && vAtual === versaoRiot) return null;
-      versaoRiot = vAtual;
-      return fetch(ddragonHost + "/cdn/" + versaoRiot + "/data/pt_BR/item.json");
-    })
-    .then(function(r) { return r ? r.json() : null; })
-    .then(function(json) {
-      if (!json || !json.data) return;
-      var novo = {};
-      Object.keys(json.data).forEach(function(id) {
-        var n = (json.data[id].name || "").toLowerCase().trim();
-        if (n && !novo[n]) novo[n] = id + ".png";
-      });
-      MAPA_RIOT = novo;
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify(MAPA_RIOT)); } catch (e) {}
-      if (typeof window.atualizarPainelTatico === "function") window.atualizarPainelTatico();
-    }).catch(function() {});
-
-  function urlWiki(chave) {
-    var en = MAPA_WIKI_EN[chave];
-    return en ? (wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(en + "_item_WR.png")) : null;
+  // Consulta a API oficial da Wiki do Wild Rift para mapear todos os arquivos *_item_WR.png atualizados
+  if (Object.keys(CATALOGO_WIKI).length === 0) {
+    fetch(wikiHost + "/en-us/api.php?action=query&list=allimages&aiprefix=&ailimit=500&format=json&origin=*")
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var lista = (data && data.query && data.query.allimages) ? data.query.allimages : [];
+        var novo = {};
+        lista.forEach(function(arq) {
+          if (arq.name && arq.name.indexOf("_item_WR.png") !== -1) {
+            var base = arq.name.replace("_item_WR.png", "").replace(/_/g, " ");
+            novo[normalizar(base)] = arq.url;
+          }
+        });
+        if (Object.keys(novo).length > 0) {
+          CATALOGO_WIKI = novo;
+          try { localStorage.setItem(CACHE_WIKI_KEY, JSON.stringify(CATALOGO_WIKI)); } catch (e) {}
+          if (typeof window.atualizarPainelTatico === "function") window.atualizarPainelTatico();
+        }
+      })
+      .catch(function() {});
   }
 
   function gerarFallback(nome) {
@@ -82,33 +106,23 @@ window.CAMADA_IMAGENS_ITENS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  function processarFila() {
-    if (rodando >= 2 || fila.length === 0) return;
-    var item = fila.shift();
-    if (FOTOS_WR[item.chave]) { atualizarDom(item.chave, FOTOS_WR[item.chave]); return processarFila(); }
-    var dest = urlWiki(item.chave);
-    if (!dest) return processarFila();
-
-    rodando++;
-    var img = new Image();
-    img.onload = function() { FOTOS_WR[item.chave] = dest; atualizarDom(item.chave, dest); rodando--; setTimeout(processarFila, 350); };
-    img.onerror = function() { rodando--; setTimeout(processarFila, 500); };
-    img.src = dest;
-  }
-
-  function atualizarDom(chave, url) {
-    document.querySelectorAll("img[data-item-key='" + chave.replace(/'/g, "\\'") + "']").forEach(function(el) { el.src = url; });
-  }
-
   function pegarUrl(nome) {
     var chave = (nome || "").toLowerCase().trim();
-    if (FOTOS_WR[chave]) return FOTOS_WR[chave];
-    if (MAPA_WIKI_EN[chave] && fila.every(function(x) { return x.chave !== chave; })) {
-      fila.push({ chave: chave });
-      setTimeout(processarFila, 100);
+    var nomeEn = TRADUCAO_EN[chave] || nome;
+    var normEn = normalizar(nomeEn);
+
+    // 1. Prioridade maxima: URL direta oficial indexada da Wiki do Wild Rift
+    if (CATALOGO_WIKI[normEn]) return CATALOGO_WIKI[normEn];
+
+    // 2. Link direto padrao da Wiki do Wild Rift para o item
+    if (TRADUCAO_EN[chave]) {
+      var slug = TRADUCAO_EN[chave].replace(/ /g, "_");
+      return wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(slug + "_item_WR.png");
     }
+
+    // 3. Fallback secundario Riot PC ou emblema dourado
     if (MAPA_RIOT[chave]) return ddragonHost + "/cdn/" + versaoRiot + "/img/item/" + MAPA_RIOT[chave];
-    return urlWiki(chave) || gerarFallback(nome);
+    return gerarFallback(nome);
   }
 
   return { url: pegarUrl, fallback: gerarFallback };
