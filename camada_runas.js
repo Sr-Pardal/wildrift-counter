@@ -92,6 +92,15 @@ window.CAMADA_RUNAS = (function() {
     "Fertilizador Ixtalense": "Ixtali_Seedjar"
   };
 
+  var DESC_EXTRA = {
+    "ataque em sequência": "Atingir um Campeão inimigo com uma habilidade ou ataque fortalecido marca o alvo por 5s. Seu próximo ataque ou habilidade contra ele causa 20–45 (+10% de DdA adicional) (+5% de PdH) de Dano Adaptativo adicional.",
+    "tirano": "Causa 3% de dano adicional a Campeões inimigos que estejam com menos de 50% de Vida.",
+    "húbris": "Eliminar um Campeão inimigo concede 10 (+2 por acúmulo) de Dano de Ataque por 60s.",
+    "brutal": "Concede 12–19 de Dano Adaptativo adicional ao atingir Campeões com ataques básicos.",
+    "zelo de combate": "Causa até 5% a 11% de dano adicional contra Campeões conforme você permanece em combate.",
+    "arcanista do axioma": "Aumenta o dano, a cura e o escudo da sua Ultimate em 10% (ou 7% em área) e reduz o tempo de recarga restante dela em 7% ao eliminar inimigos."
+  };
+
   var SPELLS = {
     "Flash": "SummonerFlash.png", "Barreira": "SummonerBarrier.png", "Purificar": "SummonerBoost.png",
     "Exaustão": "SummonerExhaust.png", "Incendiar": "SummonerDot.png", "Curar": "SummonerHeal.png",
@@ -125,6 +134,7 @@ window.CAMADA_RUNAS = (function() {
       PRONTAS_RUNAS[nome] = dest;
       document.querySelectorAll("img[data-r-name='" + nome.replace(/'/g, "\\'") + "']").forEach(function(el) {
         el.referrerPolicy = "no-referrer";
+        el.onerror = function() { this.onerror = null; this.src = fallback(nome); };
         el.src = dest;
       });
       rodandoR--;
@@ -150,16 +160,18 @@ window.CAMADA_RUNAS = (function() {
   }
 
   function descRuna(nome) {
-    if (!window.CAMADA_ITENS || !window.CAMADA_ITENS.arvoresRunas) return "Selecione uma runa acima.";
-    var arvs = window.CAMADA_ITENS.arvoresRunas();
-    var limpa = nome.toLowerCase().trim();
-    var achada = null;
-    Object.keys(arvs).forEach(function(k) {
-      (arvs[k] || []).forEach(function(r) {
-        if (r.nome.toLowerCase().trim() === limpa) achada = r.desc;
+    var limpa = (nome || "").toLowerCase().trim();
+    if (window.CAMADA_ITENS && window.CAMADA_ITENS.arvoresRunas) {
+      var arvs = window.CAMADA_ITENS.arvoresRunas();
+      var achada = null;
+      Object.keys(arvs).forEach(function(k) {
+        (arvs[k] || []).forEach(function(r) {
+          if (r.nome.toLowerCase().trim() === limpa && r.desc) achada = r.desc;
+        });
       });
-    });
-    return achada || "Efeito ativo na partida.";
+      if (achada) return achada;
+    }
+    return DESC_EXTRA[limpa] || "Efeito ativo na partida conforme a árvore selecionada.";
   }
   function renderizar(containerId, tagsInimigas, campeaoAtual, onChange) {
     var el = document.getElementById(containerId);
