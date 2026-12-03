@@ -1,261 +1,306 @@
 <!DOCTYPE html>
-<html lang="pt-BR" translate="no">
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RiftTactics - Analisador de Build & Curva</title>
+<title>RiftTactics - Enciclopédia & Analisador Tático Wild Rift</title>
 <style>
   :root {
-    --bg: #0b0e14; --card: #151b26; --card-hover: #1e2736;
-    --border: #2a3548; --text: #e2e8f0; --muted: #94a3b8;
-    --gold: #eab308; --green: #22c55e; --red: #ef4444;
-    --yellow: #f59e0b; --blue: #3b82f6;
+    --bg: #090d16; --card: #111827; --card2: #1e293b; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8; --gold: #eab308; --green: #22c55e;
+    --red: #ef4444; --yellow: #f59e0b; --blue: #3b82f6;
   }
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
-  .container { max-width: 1150px; margin: 0 auto; }
-  header { border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-  h1 { margin: 0; font-size: 1.4rem; color: var(--gold); }
-  .subtitle { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
-  .preset-btn { background: #1e293b; color: var(--gold); border: 1px solid var(--gold); padding: 10px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; }
-  .preset-btn:hover { background: var(--gold); color: #000; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  @media (max-width: 850px) { .grid { grid-template-columns: 1fr; } }
-  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
-  .panel h2 { margin: 0 0 10px; font-size: 1.1rem; color: #fff; }
-  .hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
-  .champ-list, .item-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
-  .champ-btn, .item-btn { background: #1e293b; border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
-  .champ-btn:hover, .item-btn:hover { border-color: var(--gold); background: var(--card-hover); }
-  .champ-btn.selected { background: #334155; border-color: var(--gold); color: var(--gold); font-weight: bold; }
-  .selected-enemies { display: flex; flex-direction: column; gap: 8px; }
-  .enemy-row { display: flex; justify-content: space-between; align-items: center; background: #0f141d; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border); }
-  .enemy-tags { font-size: 0.78rem; color: var(--muted); }
-  .status-select { background: #1e293b; color: #fff; border: 1px solid var(--border); padding: 6px 8px; border-radius: 4px; }
-  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 15px; }
-  .slot { background: #0f141d; border: 1px dashed var(--border); border-radius: 6px; padding: 10px; min-height: 64px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; position: relative; }
-  .slot.filled { border-style: solid; border-color: var(--blue); background: #131c2e; }
-  .slot-num { font-size: 0.72rem; color: var(--gold); font-weight: bold; }
-  .slot-name { font-size: 0.88rem; font-weight: 600; margin-top: 3px; }
-  .slot-remove { position: absolute; top: 4px; right: 6px; font-size: 0.8rem; color: var(--red); }
-  .diagnosis { margin-top: 20px; }
-  .alert { padding: 12px 14px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid; font-size: 0.92rem; line-height: 1.45; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px; }
+  h1 { margin: 0; color: var(--gold); font-size: 1.5rem; }
+  .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 20px; }
+  .section h2 { margin: 0 0 12px; font-size: 1.15rem; color: #fff; border-left: 4px solid var(--gold); padding-left: 10px; }
+
+  input[type="text"] { width: 100%; padding: 10px 14px; background: #0f172a; border: 1px solid var(--border); color: #fff; border-radius: 6px; font-size: 0.95rem; margin-bottom: 12px; }
+  input[type="text"]:focus { outline: none; border-color: var(--gold); }
+
+  /* Grade de Campeões */
+  .champ-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; max-height: 260px; overflow-y: auto; padding-right: 4px; }
+  .champ-card { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; cursor: pointer; transition: 0.15s; }
+  .champ-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .champ-card.active { border-color: var(--gold); background: #2d3748; box-shadow: 0 0 10px rgba(234,179,8,0.25); }
+  .champ-card img { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: #0f172a; }
+  .champ-card span { display: block; font-size: 0.8rem; font-weight: 600; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Ficha do Campeão */
+  .hero-header { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+  .hero-header img { width: 64px; height: 64px; border-radius: 10px; border: 2px solid var(--gold); }
+  .tag-pill { display: inline-block; background: #1e293b; border: 1px solid var(--border); color: var(--gold); padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; margin: 2px; }
+  .skills-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .skill-item { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .skill-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .skill-key { background: var(--gold); color: #000; font-weight: bold; padding: 2px 7px; border-radius: 4px; font-size: 0.8rem; margin-right: 6px; }
+  .skill-cd { color: var(--blue); font-size: 0.82rem; font-weight: 600; }
+  .skill-desc { font-size: 0.85rem; color: #cbd5e1; line-height: 1.45; }
+
+  /* Inimigos Selecionados */
+  .enemy-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .enemy-chip { background: #1e293b; border: 1px solid var(--red); padding: 8px 12px; border-radius: 8px; display: flex; align-items: center; gap: 8px; }
+  .enemy-chip select { background: #0f172a; color: #fff; border: 1px solid var(--border); padding: 4px; border-radius: 4px; font-size: 0.8rem; }
+  .remove-x { color: var(--red); cursor: pointer; font-weight: bold; margin-left: 4px; }
+
+  /* Loja e Build */
+  .slots-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 16px; }
+  @media (max-width: 768px) { .slots-grid { grid-template-columns: repeat(3, 1fr); } }
+  .slot { background: #0f172a; border: 1px dashed var(--border); border-radius: 8px; padding: 10px; min-height: 70px; text-align: center; cursor: pointer; }
+  .slot.filled { border-style: solid; border-color: var(--blue); background: #172554; }
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .shop-item { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; cursor: pointer; position: relative; transition: 0.15s; }
+  .shop-item:hover { border-color: var(--blue); }
+  .shop-item.obrigatorio { border: 2px solid var(--gold); background: rgba(234, 179, 8, 0.08); }
+  .badge-obg { display: inline-block; background: var(--gold); color: #000; font-size: 0.7rem; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-bottom: 4px; }
+
+  /* Alertas */
+  .alert { padding: 12px 14px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid; font-size: 0.9rem; line-height: 1.45; }
   .alert-red { background: rgba(239, 68, 68, 0.14); border-color: var(--red); }
   .alert-yellow { background: rgba(245, 158, 11, 0.14); border-color: var(--yellow); }
   .alert-green { background: rgba(34, 197, 94, 0.14); border-color: var(--green); }
   .alert-blue { background: rgba(59, 130, 246, 0.14); border-color: var(--blue); }
-  .rune-box { background: #0f141d; border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 15px; }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <div>
-      <h1>⚔️ RiftTactics — Analisador de Build & Curva</h1>
-      <p class="subtitle">Simulador baseado em tags mecânicas, curva de compra e sinergia de runas</p>
-    </div>
-    <button type="button" class="preset-btn" onclick="window.carregarCenarioJinx()">⚡ Carregar Cenário: Jinx vs Ekko/Ashe/Jayce/Olaf/Vel'Koz</button>
+    <h1>⚔️ RiftTactics — Enciclopédia & Analisador Inteligente</h1>
+    <div class="sub">Base de dados real do Wild Rift + Motor automático de tags, curva de ouro e runas</div>
   </header>
 
-  <div class="grid">
-    <div class="panel">
-      <h2>1. Time Inimigo (Selecione até 5)</h2>
-      <p class="hint">Clique nos campeões abaixo para adicionar e ajuste quem está forte ou fraco.</p>
-      <div class="champ-list" id="champList"></div>
-      <div class="selected-enemies" id="selectedEnemies"></div>
-    </div>
-
-    <div class="panel">
-      <h2>2. Sua Ordem de Compra (Curva de Ouro)</h2>
-      <p class="hint">Clique nos itens abaixo na ordem em que você vai fechar (clique no slot para remover).</p>
-      <div class="slots" id="buildSlots"></div>
-      <div class="item-pool" id="itemPool"></div>
-    </div>
+  <!-- ETAPA 1: ESCOLHER SEU CAMPEÃO -->
+  <div class="section">
+    <h2>1. Escolha o Seu Campeão</h2>
+    <input type="text" id="searchAlly" placeholder="Pesquisar seu campeão (ex: Jinx, Sylas, Vayne, Rammus...)">
+    <div class="champ-grid" id="allyGrid"></div>
   </div>
 
-  <div class="panel diagnosis">
-    <h2>3. Leitura Tática da Partida (Runas + Itens + Armadilhas)</h2>
-    <div id="runeAdvice" class="rune-box">Carregando motor tático...</div>
-    <div id="alertsContainer"></div>
+  <!-- ETAPA 2: FICHA DE HABILIDADES DO CAMPEÃO ESCOLHIDO -->
+  <div class="section" id="heroSheet" style="display:none;">
+    <h2>2. Ficha Técnica, Skills, CDs e Tags Detectadas</h2>
+    <div class="hero-header" id="heroHeader"></div>
+    <div class="skills-list" id="skillsList"></div>
+  </div>
+
+  <!-- ETAPA 3: TIME INIMIGO -->
+  <div class="section">
+    <h2>3. Selecione os 5 Campeões Inimigos (Composição Adversária)</h2>
+    <div class="enemy-bar" id="selectedEnemiesBar"></div>
+    <input type="text" id="searchEnemy" placeholder="Pesquisar campeão inimigo para adicionar...">
+    <div class="champ-grid" id="enemyGrid"></div>
+  </div>
+
+  <!-- ETAPA 4: LOJA INTELIGENTE & ORDEM DE COMPRA -->
+  <div class="section">
+    <h2>4. Loja Inteligente & Sua Ordem de Compra (Curva)</h2>
+    <p style="font-size:0.85rem; color:var(--muted); margin-top:0;">Itens com borda dourada foram marcados automaticamente como <strong>Alta Prioridade / Obrigatórios</strong> cruzando seu campeão com as tags inimigas.</p>
+    <div class="slots-grid" id="buildSlots"></div>
+    <div class="shop-grid" id="shopGrid"></div>
+  </div>
+
+  <!-- ETAPA 5: RUNAS E DIAGNÓSTICO FINAL -->
+  <div class="section">
+    <h2>5. Runas Ideais & Diagnóstico Final da Partida</h2>
+    <div id="finalAnalysis"></div>
   </div>
 </div>
 
+<!-- Carrega o seu arquivo gigante de texto -->
+<script src="dados_brutos.js"></script>
+
 <script>
-(function() {
-  const CHAMPIONS = {
-    vayne: { name: "Vayne", tags: ["dano_real_continuo", "ataque_basico"], desc: "Dano real % vida máxima + invisibilidade" },
-    rammus: { name: "Rammus", tags: ["dano_magico_por_armadura", "armadura_extrema"], desc: "Reflete DANO MÁGICO baseado na armadura" },
-    ekko: { name: "Ekko", tags: ["explosao_magica", "mergulho_burst"], desc: "Assassino AP com combo rápido" },
-    ashe: { name: "Ashe", tags: ["controle_grupo", "ult_dano_magico"], desc: "Slow constante + Ult com Dano Mágico e stun" },
-    jayce: { name: "Jayce", tags: ["explosao_fisica", "poke_fisico", "mergulho_burst"], desc: "Poke à distância + salto explosivo" },
-    olaf: { name: "Olaf", tags: ["imune_cc", "cura_alta", "corrida_direta"], desc: "Imune a CC na ult + cura baixa vida" },
-    velkoz: { name: "Vel'Koz", tags: ["poke_magico", "dano_real_passiva"], desc: "Poke longo alcance + dano real" },
-    darius: { name: "Darius", tags: ["dano_real_explosivo", "cura_alta"], desc: "Execução com dano real nas 5 marcas" },
-    sett: { name: "Sett", tags: ["dano_real_explosivo", "vida_alta"], desc: "W com dano real massivo no centro" },
-    trundle: { name: "Trundle", tags: ["rouba_status_tanque", "cura_alta"], desc: "Ult rouba armadura/MR e transforma tanque em papel" }
+const RIOT_IMG = "https://leagueoflegends.com";
+
+// Mapeamento de nomes para imagem oficial
+function getChampImg(name) {
+  const map = {
+    "K'Sante": "KSante", "Kai'Sa": "Kaisa", "Kha'Zix": "Khazix", "Kog'Maw": "KogMaw",
+    "Vel'Koz": "Velkoz", "Cho'Gath": "Chogath", "Dr. Mundo": "DrMundo", "Lee Sin": "LeeSin",
+    "Master Yi": "MasterYi", "Miss Fortune": "MissFortune", "Nunu e Willump": "Nunu",
+    "Twisted Fate": "TwistedFate", "Xin Zhao": "XinZhao", "Aurelion Sol": "AurelionSol",
+    "Jarvan IV": "JarvanIV", "Wukong": "MonkeyKing", "Bardo": "Bard"
   };
+  const clean = map[name] || name.replace(/[^a-zA-Z]/g, "");
+  return RIOT_IMG + clean + ".png";
+}
 
-  const ITEMS = {
-    limite_razao: { name: "Limite da Razão", tags: ["resistencia_magica", "tenacidade", "velocidade_ataque", "dano_ao_contato"], desc: "+45 MR, +20% Tenacidade, +50% AS" },
-    flechatroz_yuntal: { name: "Flechatroz de Yun Tal", tags: ["critico", "velocidade_ataque", "dano_fisico"], desc: "Transição forte de crítico + AS" },
-    arco_escudo: { name: "Arco-escudo Imortal", tags: ["escudo_emergencia", "critico", "roubo_vida"], passiva: "salva_vidas", desc: "Escudo anti-burst + roubo de vida" },
-    gume_infinito: { name: "Gume do Infinito", tags: ["critico", "multiplicador_critico"], desc: "Multiplicador de crítico (melhor no 3º+ slot)" },
-    sterak: { name: "Sinal de Sterak", tags: ["escudo_emergencia", "tenacidade", "dano_fisico"], passiva: "salva_vidas", desc: "Escudo gigante absorve dano real + tenacidade" },
-    placa_gargolitica: { name: "Placa Gargolítica", tags: ["escudo_emergencia", "armadura", "resistencia_magica"], desc: "Item completo com ativa de escudo" },
-    danca_morte: { name: "Dança da Morte", tags: ["anti_burst_fisico", "armadura", "dano_fisico"], desc: "Ótimo contra explosão física, péssimo contra dano real" },
-    lembrete_mortal: { name: "Lembrete Mortal", tags: ["penetracao_armadura", "corta_cura", "critico"], desc: "Penetração % + corta cura" },
-    warmog: { name: "Armadura de Warmog", tags: ["vida_bruta"], desc: "Muita vida pura sem resistência" },
-    coracao_congelado: { name: "Coração Congelado", tags: ["armadura", "reduz_velocidade_ataque"], desc: "Reduz velocidade de ataque inimiga" }
-  };
+// Parser que lê o seu arquivo de texto e extrai campeões, skills e tags automaticamente
+function parseChampions(rawText) {
+  if (!rawText) return [];
+  const blocks = rawText.split("===").map(b => b.trim()).filter(Boolean);
+  const champs = [];
 
-  let enemies = [];
-  let build = [];
+  for (let i = 0; i < blocks.length; i += 2) {
+    const header = blocks[i];
+    const body = blocks[i + 1] || "";
+    const matchTitle = header.match(/^(.+?)\s*\((.+?)\)$/);
+    const name = matchTitle ? matchTitle[1].trim() : header;
+    const title = matchTitle ? matchTitle[2].trim() : "";
 
-  window.carregarCenarioJinx = function() {
-    enemies = [
-      { id: "ashe", state: "normal" },
-      { id: "velkoz", state: "weak" },
-      { id: "ekko", state: "fed" },
-      { id: "olaf", state: "normal" },
-      { id: "jayce", state: "normal" }
-    ];
-    build = ["limite_razao", "flechatroz_yuntal", "arco_escudo", "gume_infinito"];
-    render();
-  };
+    const lines = body.split("\n").map(l => l.trim()).filter(Boolean);
+    const skills = [];
+    const autoTags = new Set();
 
-  function toggleEnemy(id) {
-    const idx = enemies.findIndex(e => e.id === id);
-    if (idx > -1) enemies.splice(idx, 1);
-    else if (enemies.length < 5) enemies.push({ id, state: "normal" });
-    render();
-  }
+    lines.forEach(line => {
+      const m = line.match(/^\[(PASSIVE|Q|W|E|R)\]\s*(.+?):\s*(.+)$/);
+      if (m) {
+        const key = m[1];
+        const skillName = m[2];
+        const rest = m[3];
+        skills.push({ key, name: skillName, text: rest });
 
-  function addItem(id) {
-    if (build.length < 6) {
-      build.push(id);
-      render();
-    }
-  }
-
-  function removeItem(index) {
-    build.splice(index, 1);
-    render();
-  }
-
-  function render() {
-    const champList = document.getElementById("champList");
-    champList.innerHTML = "";
-    Object.entries(CHAMPIONS).forEach(([id, c]) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "champ-btn" + (enemies.some(e => e.id === id) ? " selected" : "");
-      btn.textContent = c.name;
-      btn.onclick = () => toggleEnemy(id);
-      champList.appendChild(btn);
+        // Detecção automática de tags táticas baseada no texto real das skills
+        const lower = rest.toLowerCase();
+        if (lower.includes("dano verdadeiro") || lower.includes("[verdadeiro]")) autoTags.add("dano_real");
+        if (lower.includes("vida máxima")) autoTags.add("dano_vida_maxima");
+        if (lower.includes("[cura]") || lower.includes("restaura") || lower.includes("vampirismo")) autoTags.add("cura_alta");
+        if (lower.includes("escudo")) autoTags.add("escudo");
+        if (lower.includes("atordoa") || lower.includes("enraíza") || lower.includes("arremessa ao ar") || lower.includes("suprim") || lower.includes("encanta")) autoTags.add("controle_grupo");
+        if (lower.includes("[mobilidade]") || lower.includes("[avanço]") || lower.includes("invisível") || lower.includes("camuflad")) autoTags.add("mobilidade_burst");
+        if (lower.includes("dano mágico")) autoTags.add("dano_magico");
+        if (lower.includes("dano físico")) autoTags.add("dano_fisico");
+      }
     });
 
-    const selDiv = document.getElementById("selectedEnemies");
-    selDiv.innerHTML = enemies.length === 0 ? '<span class="hint">Nenhum inimigo selecionado ainda.</span>' : "";
-    enemies.forEach(e => {
-      const c = CHAMPIONS[e.id];
-      const row = document.createElement("div");
-      row.className = "enemy-row";
-      row.innerHTML = `<div><strong>${c.name}</strong><div class="enemy-tags">${c.desc}</div></div>`;
-      const sel = document.createElement("select");
-      sel.className = "status-select";
-      sel.innerHTML = `
-        <option value="normal" ${e.state === 'normal' ? 'selected' : ''}>Normal</option>
-        <option value="fed" ${e.state === 'fed' ? 'selected' : ''}>🔥 Feedado (Perigo)</option>
-<option value="weak" ${e.state === 'weak' ? 'selected' : ''}>💤 Fraco / Trollando
-`;
-sel.onchange = (ev) => { e.state = ev.target.value; render(); };
-row.appendChild(sel);
-selDiv.appendChild(row);
+    // Ajustes finos conhecidos de meta
+    if (name === "Rammus") { autoTags.add("dano_magico_por_armadura"); autoTags.add("armadura_extrema"); }
+if (name === "Vayne" || name === "Fiora") autoTags.add("dano_real_vida_max");
+if (name === "Ashe") autoTags.add("ult_dano_magico");
+champs.push({ name, title, img: getChampImg(name), skills, tags: Array.from(autoTags) });
+}
+return champs;
+}
+const LOJA_ITENS = [
+{ id: "limite_razao", name: "Limite da Razão", tags: ["resistencia_magica", "tenacidade", "velocidade_ataque"], desc: "+45 MR, +20% Tenacidade, +50% AS (Patch 7.3)" },
+{ id: "flechatroz", name: "Flechatroz de Yun Tal", tags: ["critico", "velocidade_ataque", "dano_fisico"], desc: "Crítico + Velocidade de Ataque na curva" },
+{ id: "arco_escudo", name: "Arco-escudo Imortal", tags: ["escudo_emergencia", "critico", "roubo_vida"], passiva: "salva_vidas", desc: "Escudo anti-burst + Roubo de Vida" },
+{ id: "gume", name: "Gume do Infinito", tags: ["critico", "multiplicador_critico"], desc: "Multiplicador de crítico (3º+ slot)" },
+{ id: "sterak", name: "Sinal de Sterak", tags: ["escudo_emergencia", "tenacidade", "dano_fisico"], passiva: "salva_vidas", desc: "Escudo gigante absorve dano real + Tenacidade" },
+{ id: "gargolitica", name: "Placa Gargolítica", tags: ["escudo_emergencia", "armadura", "resistencia_magica"], desc: "Item completo com ativa de escudo" },
+{ id: "danca_morte", name: "Dança da Morte", tags: ["anti_burst_fisico", "armadura", "dano_fisico"], desc: "Ótimo contra explosão física, ruim contra dano real" },
+{ id: "lembrete", name: "Lembrete Mortal", tags: ["penetracao_armadura", "corta_cura", "critico"], desc: "Penetração % + Corta Cura (Feridas Dolorosas)" },
+{ id: "morello", name: "Morellonomicon", tags: ["dano_magico", "corta_cura"], desc: "Corta Cura para dano mágico" },
+{ id: "coracao_congelado", name: "Coração Congelado", tags: ["armadura", "reduz_as"], desc: "Reduz velocidade de ataque inimiga" }
+];
+let ALL_CHAMPS = [];
+let selectedAlly = null;
+let selectedEnemies = []; // { champ, state }
+let build = [];
+function startApp() {
+ALL_CHAMPS = parseChampions(window.TEXTO_CAMPEOES || "");
+if (ALL_CHAMPS.length === 0) {
+document.getElementById("finalAnalysis").innerHTML = <div class="alert alert-red"><strong>Arquivo dados_brutos.js não encontrado ou vazio!</strong>Crie o arquivo <code>dados_brutos.js</code> no GitHub com o seu texto dentro de <code>window.TEXTO_CAMPEOES = \ ... `;.`;
+}
+renderAll();
+}
+document.getElementById("searchAlly").addEventListener("input", renderAll);
+document.getElementById("searchEnemy").addEventListener("input", renderAll);
+function renderAll() {
+// 1. Grade Aliado
+const qAlly = document.getElementById("searchAlly").value.toLowerCase();
+const allyGrid = document.getElementById("allyGrid");
+allyGrid.innerHTML = "";
+ALL_CHAMPS.filter(c => c.name.toLowerCase().includes(qAlly)).forEach(c => {
+const div = document.createElement("div");
+div.className = "champ-card" + (selectedAlly && selectedAlly.name === c.name ? " active" : "");
+div.innerHTML = <img src="${c.img}" onerror="this.style.opacity=0.2"><span>${c.name}</span>;
+div.onclick = () => { selectedAlly = c; renderAll(); };
+allyGrid.appendChild(div);
 });
+// 2. Ficha do Campeão Escolhido
+const sheet = document.getElementById("heroSheet");
+if (selectedAlly) {
+sheet.style.display = "block";
+document.getElementById("heroHeader").innerHTML = <img src="${selectedAlly.img}"> <div> <h3 style="margin:0; color:var(--gold);">${selectedAlly.name} — ${selectedAlly.title}</h3> <div style="margin-top:6px;">${selectedAlly.tags.map(t =>#${t}).join("")}</div> </div> ;
+document.getElementById("skillsList").innerHTML = selectedAlly.skills.map(s => <div class="skill-item"> <div class="skill-top"> <div><span class="skill-key">${s.key}</span><strong>${s.name}</strong></div> </div> <div class="skill-desc">${s.text}</div> </div>).join("");
+}
+// 3. Time Inimigo
+const qEnemy = document.getElementById("searchEnemy").value.toLowerCase();
+const enemyGrid = document.getElementById("enemyGrid");
+enemyGrid.innerHTML = "";
+ALL_CHAMPS.filter(c => c.name.toLowerCase().includes(qEnemy)).forEach(c => {
+const isSel = selectedEnemies.some(e => e.champ.name === c.name);
+const div = document.createElement("div");
+div.className = "champ-card" + (isSel ? " active" : "");
+div.innerHTML = <img src="${c.img}" onerror="this.style.opacity=0.2"><span>${c.name}</span>;
+div.onclick = () => {
+const idx = selectedEnemies.findIndex(e => e.champ.name === c.name);
+if (idx > -1) selectedEnemies.splice(idx, 1);
+else if (selectedEnemies.length < 5) selectedEnemies.push({ champ: c, state: "normal" });
+renderAll();
+};
+enemyGrid.appendChild(div);
+});
+const bar = document.getElementById("selectedEnemiesBar");
+bar.innerHTML = selectedEnemies.map((e, idx) => <div class="enemy-chip"> <strong>${e.champ.name}</strong> <select onchange="window.changeEnemyState(${idx}, this.value)"> <option value="normal" ${e.state==='normal'?'selected':''}>Normal</option> <option value="fed" ${e.state==='fed'?'selected':''}>🔥 Feedado</option> <option value="weak" ${e.state==='weak'?'selected':''}>💤 Fraco</option> </select> <span class="remove-x" onclick="window.removeEnemy(${idx})">✕</span> </div>).join("");
+// 4. Cálculo de Tags Inimigas Ativas
+const activeEnemies = selectedEnemies.filter(e => e.state !== "weak");
+const enemyTags = activeEnemies.flatMap(e => e.champ.tags);
+const countTag = (t) => enemyTags.filter(x => x === t).length;
+// Slots da Build
 const slotsDiv = document.getElementById("buildSlots");
 slotsDiv.innerHTML = "";
 for (let i = 0; i < 6; i++) {
-const itemId = build[i];
-const slot = document.createElement("div");
-slot.className = "slot" + (itemId ? " filled" : "");
-if (itemId) {
-slot.innerHTML = <span class="slot-remove">✕</span><span class="slot-num">Slot ${i + 1}</span><span class="slot-name">${ITEMS[itemId].name}</span>;
-slot.onclick = () => removeItem(i);
-} else {
-slot.innerHTML = <span class="slot-num">Slot ${i + 1}</span><span class="hint" style="margin:0">Vazio</span>;
+const it = build[i];
+const d = document.createElement("div");
+d.className = "slot" + (it ? " filled" : "");
+d.innerHTML = it ? <small style="color:var(--gold)">Slot ${i+1}</small><br><strong>${it.name}</strong> : <small style="color:var(--muted)">Slot ${i+1}</small><br><span style="font-size:0.8rem;color:var(--muted)">Vazio</span>;
+if (it) d.onclick = () => { build.splice(i, 1); renderAll(); };
+slotsDiv.appendChild(d);
 }
-slotsDiv.appendChild(slot);
+// Loja com marcação automática de Obrigatório
+const shopGrid = document.getElementById("shopGrid");
+shopGrid.innerHTML = "";
+LOJA_ITENS.forEach(item => {
+let motivoObg = "";
+if (item.id === "limite_razao" && (countTag("dano_magico") >= 2 || enemyTags.includes("dano_magico_por_armadura"))) {
+motivoObg = "OBRIGATÓRIO: MR + Tenacidade + AS";
 }
-const itemPool = document.getElementById("itemPool");
-itemPool.innerHTML = "";
-Object.entries(ITEMS).forEach(([id, item]) => {
-const btn = document.createElement("button");
-btn.type = "button";
-btn.className = "item-btn";
-btn.textContent = "+ " + item.name;
-btn.title = item.desc;
-btn.onclick = () => addItem(id);
-itemPool.appendChild(btn);
+if (item.id === "arco_escudo" && countTag("mobilidade_burst") >= 2) {
+motivoObg = "RECOMENDADO: Escudo Anti-Burst";
+}
+if ((item.id === "lembrete" || item.id === "morello") && countTag("cura_alta") >= 1) {
+motivoObg = "COUNTER: Corta-Cura Necessário";
+}
+if (item.id === "sterak" && enemyTags.includes("dano_real")) {
+motivoObg = "COUNTER: Escudo vs Dano Real";
+}
+const card = document.createElement("div");
+card.className = "shop-item" + (motivoObg ? " obrigatorio" : "");
+card.innerHTML = ${motivoObg ?${motivoObg}: ""} <div><strong>${item.name}</strong></div> <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">${item.desc}</div>;
+card.onclick = () => { if (build.length < 6) { build.push(item); renderAll(); } };
+shopGrid.appendChild(card);
 });
-evaluateBuild();
-}
-function evaluateBuild() {
+// 5. Diagnóstico Final + Runas por Acúmulo de Tags
 const alerts = [];
-const activeEnemies = enemies.filter(e => e.state !== "weak");
-const activeTags = activeEnemies.flatMap(e => CHAMPIONS[e.id].tags);
-const buildItems = build.map(id => ({ id, ...ITEMS[id] }));
-const buildTags = buildItems.flatMap(i => i.tags);
-const runeBox = document.getElementById("runeAdvice");
-if (activeTags.includes("mergulho_burst") || activeTags.includes("explosao_magica") || activeTags.includes("explosao_fisica")) {
-runeBox.innerHTML = <strong style="color: var(--green);">🛡️ Runa Secundária Obrigatória: Osso Revestido</strong><br><span style="font-size:0.88rem;">Mesmo se sair atrás na rota, o Osso Revestido já está pago e mitiga os 3 primeiros hits do salto do assassino/lutador. Use o ícone de recarga como sinal de trânsito para avançar.</span>;
-} else if (activeTags.includes("poke_magico") || activeTags.includes("poke_fisico")) {
-runeBox.innerHTML = <strong style="color: var(--blue);">🌿 Runa Secundária Ideal: Ventos Revigorantes</strong><br><span style="font-size:0.88rem;">Evite Osso Revestido contra poke constante, pois uma habilidade de longe queima a runa antes da luta.</span>;
-} else {
-runeBox.innerHTML = <span class="hint">Selecione inimigos acima para o sistema calcular a runa secundária e a janela de troca.</span>;
+if (countTag("mobilidade_burst") >= 1) {
+alerts.push({ type: "green", title: "🛡️ Runa Ideal Detectada: Osso Revestido", msg: Inimigos com avanço/explosão detectados (${countTag("mobilidade_burst")}). A runa já está paga desde o início mesmo se sair atrás na rota. Jogue olhando o tempo de recarga dela. });
 }
-const salvavidasCount = buildItems.filter(i => i.passiva === "salva_vidas").length;
-if (salvavidasCount >= 2) {
-alerts.push({ type: "red", title: "⛔ Erro Crítico: Passiva Salva-Vidas Duplicada", msg: "Você colocou dois itens com passiva Salva-vidas. Eles NÃO acumulam o escudo." });
+if (countTag("controle_grupo") >= 2) {
+alerts.push({ type: "blue", title: "⛓️ Runa Secundária: Lenda: Tenacidade / Perseverança", msg: Alta quantidade de Controle de Grupo (${countTag("controle_grupo")} fontes) na composição inimiga. });
 }
-const escudoCount = buildItems.filter(i => i.tags.includes("escudo_emergencia")).length;
-if (escudoCount >= 2) {
-alerts.push({ type: "yellow", title: "⚠️ Redundância de Slot: Excesso de Escudo", msg: "Você ocupou 2 slots principais com escudos de emergência (ex: Sterak + Placa Gargolítica). O excesso do mesmo efeito atrasa seu dano ou utilidade." });
+if (build.filter(i => i.passiva === "salva_vidas").length >= 2) {
+alerts.push({ type: "red", title: "⛔ Erro Crítico: Passiva Salva-Vidas Duplicada", msg: "Dois itens com Salva-vidas não acumulam escudo." });
 }
-if (build[0] === "gume_infinito") {
-alerts.push({ type: "yellow", title: "📉 Compra Ruim na Curva: Gume do Infinito de 1º Item", msg: "O Gume é caro e precisa de outros itens de crítico para multiplicar o dano. Deixe-o para o 3º ou 4º slot." });
+if (build.filter(i => i.tags.includes("escudo_emergencia")).length >= 2) {
+alerts.push({ type: "yellow", title: "⚠️ Saturação de Escudo", msg: "Você colocou 2 itens completos de escudo de emergência. O excesso de mesmo efeito atrasa sua curva." });
 }
-if (activeEnemies.some(e => e.id === "rammus")) {
-const hasMR = buildTags.includes("resistencia_magica");
-const hasPen = buildTags.includes("penetracao_armadura");
-if (!hasMR) alerts.push({ type: "red", title: "🐢 Armadilha do Rammus: Falta Resistência Mágica!", msg: "O dano refletido do Rammus é MÁGICO e escala com a armadura dele. Faça Limite da Razão para não se matar batendo." });
-if (!hasPen && build.length >= 3) alerts.push({ type: "yellow", title: "🛡️ Rammus sem Penetração", msg: "Adicione Lembrete Mortal para quebrar a armadura que alimenta o dano dele." });
-if (hasMR && hasPen) alerts.push({ type: "green", title: "✅ Counter Perfeito contra Rammus", msg: "Você combinou Resistência Mágica (mitiga o reflexo) com Penetração (quebra a armadura dele)." });
+if (build[0] && build[0].id === "gume") {
+alerts.push({ type: "yellow", title: "📉 Curva Ruim: Gume do Infinito no Slot 1", msg: "Gume precisa de crítico acumulado para se pagar. Deixe para o 3º ou 4º slot." });
 }
-if (activeTags.includes("dano_real_continuo") || activeTags.includes("dano_real_explosivo")) {
-if (build.includes("danca_morte")) alerts.push({ type: "red", title: "💀 Armadilha: Dança da Morte contra Dano Real", msg: "A Dança da Morte NÃO reduz dano real (Vayne, Darius, Sett, Olaf). Troque por Sinal de Sterak ou Arco-escudo." });
-if (buildTags.includes("vida_bruta") && !buildTags.includes("escudo_emergencia")) alerts.push({ type: "red", title: "🩸 +HP vira -Sobrevivência contra Dano Real", msg: "Fazer vida pura sem escudo contra Vayne/Sett/Darius só aumenta o dano percentual que você recebe." });
-if (buildTags.includes("escudo_emergencia") && escudoCount === 1) alerts.push({ type: "green", title: "✅ Escudo Estratégico contra Dano Real", msg: "Excelente! Escudos absorvem dano real (onde armadura é ignorada) e garantem tempo para virar a luta." });
+if (enemyTags.includes("dano_real") && build.some(i => i.id === "danca_morte")) {
+alerts.push({ type: "red", title: "💀 Armadilha: Dança da Morte contra Dano Real", msg: "A Dança da Morte não mitiga dano real. Prefira escudo (Sterak ou Arco-escudo)." });
 }
-if (activeEnemies.some(e => e.id === "ashe") && activeEnemies.some(e => e.id === "ekko")) {
-if (build.includes("limite_razao") && (build[0] === "limite_razao" || build[1] === "limite_razao")) {
-alerts.push({ type: "green", title: "⚡ Curva Perfeita: Limite da Razão Cedo", msg: "Você resolveu 3 problemas em 1 slot: MR para a ult mágica da Ashe e o combo do Ekko, +20% Tenacidade e +50% AS." });
-} else if (!buildTags.includes("resistencia_magica") && build.length >= 2) {
-alerts.push({ type: "red", title: "❄️ Combo Mortal Ashe + Ekko sem MR", msg: "A ult da Ashe dá Dano Mágico e te paralisa para o Ekko finalizar. Fazer só dano aqui é derrota garantida." });
+document.getElementById("finalAnalysis").innerHTML = alerts.length
+? alerts.map(a => <div class="alert alert-${a.type}"><strong>${a.title}</strong><br>${a.msg}</div>).join("")
+: <div class="alert alert-blue"><strong>Selecione seu campeão e os inimigos acima</strong>O sistema vai ler todas as habilidades do seu arquivo e marcar os itens obrigatórios e runas.</div>;
 }
-}
-if (activeTags.includes("cura_alta") && !buildTags.includes("corta_cura") && build.length >= 4) {
-alerts.push({ type: "yellow", title: "🩹 Falta Corta-Cura na Build", msg: "Há campeões com cura alta (Olaf, Darius, Trundle). Considere encaixar Lembrete Mortal." });
-}
-if (activeEnemies.some(e => e.id === "trundle") && buildItems.filter(i => i.tags.includes("armadura")).length >= 2) {
-alerts.push({ type: "red", title: "👑 Inversão de Contexto contra Trundle", msg: "Muita armadura (+Armor) contra Trundle vira desvantagem (-), pois a ultimate dele rouba seus status." });
-}
-const container = document.getElementById("alertsContainer");
-if (alerts.length === 0) {
-container.innerHTML = <div class="alert alert-blue"><strong>Pronto para analisar</strong>Adicione inimigos e clique nos itens para ver os avisos táticos em tempo real.</div>;
-} else {
-container.innerHTML = alerts.map(a => <div class="alert alert-${a.type}"><strong>${a.title}</strong><br>${a.msg}</div>).join("");
-}
-}
-render();
-})();
+window.changeEnemyState = (idx, val) => { selectedEnemies[idx].state = val; renderAll(); };
+window.removeEnemy = (idx) => { selectedEnemies.splice(idx, 1); renderAll(); };
+startApp();
