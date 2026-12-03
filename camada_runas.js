@@ -1,5 +1,5 @@
 window.CAMADA_RUNAS = (function() {
-  var CACHE_RUNAS_WR = "rift_cdn_runas_wr_v1";
+  var CACHE_RUNAS_WR = "rift_cdn_runas_wr_v2";
   var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
   var wikiHost = ["https://wiki", "leagueoflegends", "com"].join(".");
 
@@ -109,8 +109,8 @@ window.CAMADA_RUNAS = (function() {
 
   function buscarLoteRunas() {
     if (pendentes.length === 0) return;
-    var lote = pendentes.splice(0, 20);
-    var titulos = lote.map(function(n) { return "File:" + WIKI_RUNES[n] + "_rune_WR.png"; }).join("|");
+    var lote = pendentes.splice(0, 15);
+    var titulos = lote.map(function(n) { return "File:" + WIKI_RUNES[n] + "_rune.png|File:" + WIKI_RUNES[n] + "_rune_WR.png"; }).join("|");
     fetch(wikiHost + "/en-us/api.php?action=query&titles=" + encodeURIComponent(titulos) + "&prop=imageinfo&iiprop=url&format=json&origin=*")
       .then(function(r) { return r.json(); })
       .then(function(data) {
@@ -118,9 +118,9 @@ window.CAMADA_RUNAS = (function() {
         Object.keys(pages).forEach(function(pid) {
           var pg = pages[pid];
           if (pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].url) {
-            var norm = (pg.title || "").replace("File:", "").replace("_rune_WR.png", "").replace(/ /g, "_").toLowerCase();
+            var norm = (pg.title || "").replace("File:", "").replace("_rune_WR.png", "").replace("_rune.png", "").replace(/ /g, "_").toLowerCase();
             lote.forEach(function(nomePt) {
-              if ((WIKI_RUNES[nomePt] || "").toLowerCase() === norm) {
+              if ((WIKI_RUNES[nomePt] || "").toLowerCase() === norm && !URLS_WR[nomePt]) {
                 URLS_WR[nomePt] = pg.imageinfo[0].url;
                 document.querySelectorAll("img[data-r-name='" + nomePt.replace(/'/g, "\\'") + "']").forEach(function(el) { el.src = pg.imageinfo[0].url; });
               }
@@ -272,8 +272,14 @@ window.CAMADA_RUNAS = (function() {
     el.querySelectorAll("[data-s-slot]").forEach(function(b) { b.onclick = function() { spellAtivo = Number(this.getAttribute("data-s-slot")); renderizar(containerId, tagsInimigas, campeaoAtual, onChange); }; });
     el.querySelectorAll("[data-s-pick]").forEach(function(b) {
       b.onclick = function() {
-        if (spellAtivo === 1) sel.spell1 = this.getAttribute("data-s-pick");
-        else sel.spell2 = this.getAttribute("data-s-pick");
+        var escolhido = this.getAttribute("data-s-pick");
+        if (spellAtivo === 1) {
+          if (sel.spell2 === escolhido) sel.spell2 = sel.spell1;
+          sel.spell1 = escolhido;
+        } else {
+          if (sel.spell1 === escolhido) sel.spell1 = sel.spell2;
+          sel.spell2 = escolhido;
+        }
         if (onChange) onChange(); else renderizar(containerId, tagsInimigas, campeaoAtual, onChange);
       };
     });
