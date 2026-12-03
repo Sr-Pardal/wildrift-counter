@@ -38,17 +38,22 @@
   </div>
 </div>
 
-<script src="camada_imagens.js?v=6"></script>
-<script src="camada_classes.js?v=5"></script>
-<script src="camada2_parser.js?v=5"></script>
+<script src="camada_imagens.js?v=8"></script>
+<script src="camada_classes.js?v=8"></script>
+<script src="camada2_parser.js?v=8"></script>
 <script>
 var LISTA_COMPLETA = [];
 var rotaAtiva = "ALL";
+var campeaoAbertoAtual = null;
 
 function carregarDados(texto) {
   LISTA_COMPLETA = window.parseCampeoes(texto);
   document.getElementById("contadorBase").textContent = LISTA_COMPLETA.length + " Campeões Carregados";
   document.getElementById("boxUploadLocal").style.display = "none";
+
+  if (window.CAMADA_IMAGENS && window.CAMADA_IMAGENS.coletarTodos) {
+    window.CAMADA_IMAGENS.coletarTodos(LISTA_COMPLETA);
+  }
 
   var params = new URLSearchParams(window.location.search);
   var champParam = params.get("champ");
@@ -79,10 +84,6 @@ function desenharHome() {
   var q = document.getElementById("buscaHome").value.toLowerCase();
   var grade = document.getElementById("gradeHome");
   grade.innerHTML = "";
-
-  if (window.CAMADA_IMAGENS && window.CAMADA_IMAGENS.limparFila) {
-    window.CAMADA_IMAGENS.limparFila();
-  }
 
   LISTA_COMPLETA.filter(function(c) {
     return c.nome.toLowerCase().indexOf(q) !== -1 && (rotaAtiva === "ALL" || c.rota === rotaAtiva);
@@ -117,9 +118,15 @@ function desenharHome() {
   });
 }
 
-window.atualizarClassesNaTela = desenharHome;
+window.atualizarClassesNaTela = function() {
+  desenharHome();
+  if (campeaoAbertoAtual) {
+    abrirFicha(campeaoAbertoAtual);
+  }
+};
 
 function abrirFicha(c) {
+  campeaoAbertoAtual = c;
   document.getElementById("telaHome").style.display = "none";
   document.getElementById("telaDetalhe").style.display = "block";
   window.scrollTo(0, 0);
@@ -129,7 +136,7 @@ function abrirFicha(c) {
   var fotoUrl = window.CAMADA_IMAGENS.url(c.nome);
 
   document.getElementById("topoHeroi").innerHTML =
-    "<img src='" + fotoUrl + "' onerror=\"this.src='" + window.CAMADA_IMAGENS.fallback(c.nome) + "'\">" +
+    "<img data-champ='" + c.nome.replace(/'/g, "\\'") + "' src='" + fotoUrl + "' onerror=\"this.src='" + window.CAMADA_IMAGENS.fallback(c.nome) + "'\">" +
     "<div><h2 style='margin:0;text-transform:uppercase;'>" + c.nome + "</h2>" +
     "<p style='margin:4px 0 6px;color:#cbd5e1;'>" + c.titulo + " • Classe: <strong>" + classeReal + "</strong></p>" +
     "<div>" + pills + "</div></div>";
@@ -141,6 +148,7 @@ function abrirFicha(c) {
 
 document.getElementById("buscaHome").oninput = desenharHome;
 document.getElementById("btnVoltar").onclick = function() {
+  campeaoAbertoAtual = null;
   if (window.location.search.indexOf("champ=") !== -1) {
     window.location.href = window.location.pathname;
   } else {
