@@ -38,9 +38,9 @@
   </div>
 </div>
 
-<script src="camada_imagens.js?v=4"></script>
-<script src="camada_classes.js?v=4"></script>
-<script src="camada2_parser.js?v=4"></script>
+<script src="camada_imagens.js?v=5"></script>
+<script src="camada_classes.js?v=5"></script>
+<script src="camada2_parser.js?v=5"></script>
 <script>
 var LISTA_COMPLETA = [];
 var rotaAtiva = "ALL";
@@ -80,6 +80,10 @@ function desenharHome() {
   var grade = document.getElementById("gradeHome");
   grade.innerHTML = "";
 
+  if (window.CAMADA_IMAGENS && window.CAMADA_IMAGENS.limparFila) {
+    window.CAMADA_IMAGENS.limparFila();
+  }
+
   LISTA_COMPLETA.filter(function(c) {
     return c.nome.toLowerCase().indexOf(q) !== -1 && (rotaAtiva === "ALL" || c.rota === rotaAtiva);
   }).forEach(function(c) {
@@ -87,12 +91,7 @@ function desenharHome() {
     card.className = "card";
 
     var img = document.createElement("img");
-    img.loading = "lazy";
-    img.src = window.CAMADA_IMAGENS.url(c.nome);
-    img.onerror = function() {
-      if (window.CAMADA_IMAGENS.tratarErro) window.CAMADA_IMAGENS.tratarErro(this, c.nome);
-      else this.src = window.CAMADA_IMAGENS.fallback(c.nome);
-    };
+    window.CAMADA_IMAGENS.enfileirar(img, c.nome);
 
     var nomeDiv = document.createElement("div");
     nomeDiv.className = "nome";
@@ -166,4 +165,3 @@ if ("serviceWorker" in navigator && window.location.protocol.indexOf("http") ===
 </script>
 </body>
 </html>
-
