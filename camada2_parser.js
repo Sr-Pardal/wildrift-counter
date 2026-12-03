@@ -6,17 +6,15 @@ window.RIFT_ROLES = {
   "Alistar":"SUPPORT","Bardo":"SUPPORT","Blitzcrank":"SUPPORT","Braum":"SUPPORT","Janna":"SUPPORT","Karma":"SUPPORT","Leona":"SUPPORT","Lulu":"SUPPORT","Milio":"SUPPORT","Morgana":"SUPPORT","Nami":"SUPPORT","Nautilus":"SUPPORT","Pyke":"SUPPORT","Rakan":"SUPPORT","Rell":"SUPPORT","Senna":"SUPPORT","Seraphine":"SUPPORT","Sona":"SUPPORT","Soraka":"SUPPORT","Thresh":"SUPPORT","Yuumi":"SUPPORT","Zilean":"SUPPORT"
 };
 
-window.pegarFotoRiot = function(nome) {
-  var map = {
-    "K'Sante":"KSante","Kai'Sa":"Kaisa","Kha'Zix":"Khazix","Kog'Maw":"KogMaw",
-    "Vel'Koz":"Velkoz","Cho'Gath":"Chogath","Dr. Mundo":"DrMundo","Lee Sin":"LeeSin",
-    "Master Yi":"MasterYi","Miss Fortune":"MissFortune","Nunu e Willump":"Nunu",
-    "Twisted Fate":"TwistedFate","Xin Zhao":"XinZhao","Aurelion Sol":"AurelionSol",
-    "Jarvan IV":"JarvanIV","Wukong":"MonkeyKing","Bardo":"Bard"
-  };
-  var clean = map[nome] || nome.replace(/[^a-zA-Z]/g, "");
-  return "https://ddragon" + "://" + clean + ".png";
-};
+function definirClasse(rota, tags, nome) {
+  if (nome === "Rammus" || nome === "Ornn" || nome === "Sion" || nome === "Malphite" || nome === "Braum" || nome === "Leona" || nome === "Alistar" || nome === "Nautilus" || nome === "Shen") return "Tanque";
+  if (rota === "DUO" && nome !== "Senna") return "Atirador";
+  if (rota === "SUPPORT") return tags.indexOf("cura_alta") !== -1 ? "Suporte Cura" : "Suporte Utilidade";
+  if (tags.indexOf("mobilidade_burst") !== -1 && tags.indexOf("dano_magico") !== -1) return "Assassino AP";
+  if (tags.indexOf("mobilidade_burst") !== -1) return "Assassino AD";
+  if (rota === "MID") return "Mago";
+  return "Lutador";
+}
 
 window.parseCampeoes = function(textoBruto) {
   if (!textoBruto) return [];
@@ -29,14 +27,12 @@ window.parseCampeoes = function(textoBruto) {
     var match = cabecalho.match(/^(.+?)\s*\((.+?)\)$/);
     var nome = match ? match[1].trim() : cabecalho;
     var titulo = match ? match[2].trim() : "";
-
     var linhas = corpo.split("\n");
     var skills = [];
     var tags = [];
 
     for (var j = 0; j < linhas.length; j++) {
       var linha = linhas[j].trim();
-      if (!linha) continue;
       var sm = linha.match(/^\[(PASSIVE|Q|W|E|R)\]\s*(.+?):\s*(.+)$/);
       if (sm) {
         skills.push({ tecla: sm[1], nome: sm[2], descricao: sm[3] });
@@ -55,11 +51,13 @@ window.parseCampeoes = function(textoBruto) {
     if (nome === "Ashe") tags.push("ult_dano_magico");
     if (nome === "Trundle") tags.push("rouba_status");
 
+    var rota = window.RIFT_ROLES[nome] || "MID";
     if (skills.length > 0) {
       lista.push({
         nome: nome,
         titulo: titulo,
-        rota: window.RIFT_ROLES[nome] || "MID",
+        rota: rota,
+        classe: definirClasse(rota, tags, nome),
         tags: tags,
         skills: skills
       });
