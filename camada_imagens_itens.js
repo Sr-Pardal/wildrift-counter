@@ -1,5 +1,5 @@
 window.CAMADA_IMAGENS_ITENS = (function() {
-  var CACHE_WIKI = "rift_cdn_itens_wr_v1";
+  var CACHE_WIKI = "rift_cdn_itens_wr_v2";
   var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
   var wikiHost = ["https://wiki", "leagueoflegends", "com"].join(".");
   var versaoRiot = localStorage.getItem("rift_versao_riot") || "16.23.1";
@@ -11,16 +11,26 @@ window.CAMADA_IMAGENS_ITENS = (function() {
   try { URLS_WR = JSON.parse(localStorage.getItem(CACHE_WIKI) || "{}"); } catch (e) {}
 
   var WIKI_WR = {
-    "orbe do infinito": "Infinity_Orb",
-    "ladrão de almas desperto": "Awakened_Soulstealer",
+    "anel da revelação": "Glowing_Mote",
+    "botas do dinamismo": "Boots_of_Dynamism",
+    "botas de mana": "Boots_of_Mana",
+    "passos imortais": "Immortal_Treads",
+    "botas esmaga-armaduras": "Armor_Boots",
     "tridente da oceânide": "Oceanid's_Trident",
+    "manto da aurora": "Dawnshroud",
+    "eco harmônico": "Harmonic_Echo",
+    "armadilha de yordle": "Yordle_Trap",
+    "faísca cintilante": "Glowing_Ember",
+    "punho de jaurim": "Jaurim's_Fist",
+    "manto da meia-noite": "Mantle_of_the_Twelfth_Hour",
+    "duplaguarda de amaranto": "Amaranth's_Twinguard",
+    "coroa calcinante": "Searing_Crown",
+    "garra de na'shor": "Nashor's_Talon",
+    "ametista do vazio": "Void_Amethyst",
+    "orbe do infinito": "Infinity_Orb",
     "adagas rápidas navori": "Navori_Quickblades",
     "hexótica c44": "Magnetic_Blaster",
     "dardos de caça-demônios": "Demonhunter_Darts",
-    "duplaguarda de amaranto": "Amaranth's_Twinguard",
-    "coroa calcinante": "Searing_Crown",
-    "manto da aurora": "Dawnshroud",
-    "manto da meia-noite": "Mantle_of_the_Twelfth_Hour",
     "égide de fogo solar": "Sunfire_Aegis",
     "virtude radiante": "Radiant_Virtue",
     "resplendor vazio": "Hollow_Radiance",
@@ -28,7 +38,6 @@ window.CAMADA_IMAGENS_ITENS = (function() {
     "desespero eterno": "Unending_Despair",
     "armadura sangrenta do suserano": "Overlord's_Bloodmail",
     "proteção glacial": "Glacial_Shroud",
-    "eco harmônico": "Harmonic_Echo",
     "mandato imperial": "Imperial_Mandate",
     "cajado aquafluxo": "Staff_of_Flowing_Water",
     "juramento do cavaleiro": "Knight's_Vow",
@@ -41,7 +50,6 @@ window.CAMADA_IMAGENS_ITENS = (function() {
     "bastião da montanha": "Bulwark_of_the_Mountain",
     "tiara sussurrante": "Whispering_Circlet",
     "diadema de canções": "Diadem_of_Songs",
-    "armadilha de yordle": "Yordle_Trap",
     "ecos de helia": "Echoes_of_Helia",
     "bênção de mikael": "Mikael's_Blessing",
     "medalhão dos solari de ferro": "Locket_Enchant",
@@ -132,26 +140,20 @@ window.CAMADA_IMAGENS_ITENS = (function() {
     "passos de mercúrio": "Mercury's_Treads",
     "grevas vorazes": "Gluttonous_Greaves",
     "botas ionianas da lucidez": "Ionian_Boots_of_Lucidity",
-    "botas de mana": "Boots_of_Mana",
-    "botas do dinamismo": "Boots_of_Dynamism",
     "grevas do berserker": "Berserker's_Greaves",
-    "botas esmaga-armaduras": "Armor_Boots",
-    "esmagadores acorrentados": "Chained_Crushers",
     "grevas bélicas": "War_Greaves",
     "mobilização blindada": "Armored_Advance",
     "sapatos enfeitiçados": "Spellslinger's_Shoes",
-    "lucidez escarlate": "Crimson_Lucidity",
-    "passos imortais": "Immortal_Treads"
+    "lucidez escarlate": "Crimson_Lucidity"
   };
 
   var pendentesApi = [];
   var timerApi = null;
 
-  // Busca as URLs reais direto da CDN da Wiki em lotes de 20 arquivos (1 unica requisicao HTTP)
   function buscarLoteWiki() {
     if (pendentesApi.length === 0) return;
     var lote = pendentesApi.splice(0, 20);
-    var titulos = lote.map(function(x) { return "File:" + x.en + "_item_WR.png"; }).join("|");
+    var titulos = lote.map(function(x) { return "File:" + x.en + "_item_WR.png|File:" + x.en + "_item.png"; }).join("|");
 
     fetch(wikiHost + "/en-us/api.php?action=query&titles=" + encodeURIComponent(titulos) + "&prop=imageinfo&iiprop=url&format=json&origin=*")
       .then(function(r) { return r.json(); })
@@ -160,9 +162,9 @@ window.CAMADA_IMAGENS_ITENS = (function() {
         Object.keys(pages).forEach(function(pid) {
           var pg = pages[pid];
           if (pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].url) {
-            var fileNorm = (pg.title || "").replace("File:", "").replace("_item_WR.png", "").replace(/ /g, "_").toLowerCase();
+            var fileNorm = (pg.title || "").replace("File:", "").replace("_item_WR.png", "").replace("_item.png", "").replace(/ /g, "_").toLowerCase();
             lote.forEach(function(item) {
-              if (item.en.toLowerCase() === fileNorm) {
+              if (item.en.toLowerCase() === fileNorm && !URLS_WR[item.chave]) {
                 URLS_WR[item.chave] = pg.imageinfo[0].url;
                 document.querySelectorAll("img[data-item-key='" + item.chave.replace(/'/g, "\\'") + "']").forEach(function(el) {
                   el.src = pg.imageinfo[0].url;
@@ -172,7 +174,7 @@ window.CAMADA_IMAGENS_ITENS = (function() {
           }
         });
         try { localStorage.setItem(CACHE_WIKI, JSON.stringify(URLS_WR)); } catch (e) {}
-        if (pendentesApi.length > 0) setTimeout(buscarLoteWiki, 300);
+        if (pendentesApi.length > 0) setTimeout(buscarLoteWiki, 250);
       })
       .catch(function() {});
   }
@@ -190,7 +192,7 @@ window.CAMADA_IMAGENS_ITENS = (function() {
     if (WIKI_WR[chave] && pendentesApi.every(function(x) { return x.chave !== chave; })) {
       pendentesApi.push({ chave: chave, en: WIKI_WR[chave] });
       clearTimeout(timerApi);
-      timerApi = setTimeout(buscarLoteWiki, 120);
+      timerApi = setTimeout(buscarLoteWiki, 100);
     }
 
     if (MAPA_RIOT[chave]) {
@@ -201,4 +203,3 @@ window.CAMADA_IMAGENS_ITENS = (function() {
 
   return { url: pegarUrl, fallback: gerarFallback };
 })();
-
