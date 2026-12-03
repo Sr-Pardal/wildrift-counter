@@ -1,3 +1,5 @@
+window.TEXTO_CAMPEOES = `
+
 === Sylas (o Abjugado) ===
 [PASSIVE] Explosão de Petricita: [Passivo], [Mágico] | Depois de usar uma Habilidade, recebe uma carga (máximo de 3 cargas). O próximo Ataque consumirá uma carga para girar as correntes, causando os efeitos abaixo: - Causa 81 de Dano Mágico (130% + 30% ) ao alvo primário. - Causa 25 de Dano Mágico (40% + 20% ) a outros inimigos próximos. - Receberá 125% de Velocidade de Ataque enquanto tiver pelo menos 1 carga. | Causa 100% de dano a monstros. | Executa tropas com menos de 25 de Vida quando são alvos secundários. Só o dano ao alvo primário pode causar Acerto Crítico.
 [Q] Correntes-Chicote: [Mágico] 9/8/7/6s | Chicoteia com as correntes, que se cruzam no local-alvo e causam os efeitos abaixo: - Causa 40 de Dano Mágico (40 + 40% ). - Causa 15% de Lentidão por 1,5s. - Após 0,6s, o local onde as correntes se cruzaram explode com energia mágica, causando mais 80 de Dano Mágico (80 + 80% ). | A explosão causa 35% de dano a tropas.
@@ -998,3 +1000,4 @@
 [W] Crescimento Desenfreado: [Fortalecimento] | 18/16/14/12s Cospe-Espinhos próximos ficam enfurecidos, redefinindo a própria duração e recebendo 35% de Vida adicional, além de 50% de Velocidade de Ataque.
 [E] Pântano das Raízes: [Controle], [Mágico] | 12s | Zyra lança vinhas imobilizadoras à frente, Enraizando os inimigos atingidos por 1s e causando 60 de Dano Mágico (60 + 40% ). | Um Cospe-Espinhos surge assim que a habilidade termina ou quando atinge um Campeão inimigo pela primeira vez (monstros grandes e épicos são tratados como Campeões).
 [R] Espinhos Sufocantes: [Mágico], [Controle] | 80/70/60s | Zyra invoca a fúria da natureza e faz surgir uma grande raiz retorcida, causando 150 de Dano Mágico (150 + 50% ) a inimigos. Depois de 2s, a raiz rebate para cima, Arremessando ao Ar inimigos por 1s. | Um Cospe-Espinhos adicional surge para cada Campeão inimigo, monstro grande ou monstro épico atingido.
+`;
