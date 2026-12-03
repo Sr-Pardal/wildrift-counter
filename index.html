@@ -1,71 +1,51 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" translate="no">
 <head>
 <meta charset="UTF-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RiftTactics - Analisador Inteligente de Build & Draft</title>
+<title>RiftTactics - Analisador de Build & Curva</title>
 <style>
   :root {
-    --bg: #0b0e14;
-    --card: #151b26;
-    --card-hover: #1e2736;
-    --border: #2a3548;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-    --gold: #eab308;
-    --green: #22c55e;
-    --red: #ef4444;
-    --yellow: #f59e0b;
-    --blue: #3b82f6;
+    --bg: #0b0e14; --card: #151b26; --card-hover: #1e2736;
+    --border: #2a3548; --text: #e2e8f0; --muted: #94a3b8;
+    --gold: #eab308; --green: #22c55e; --red: #ef4444;
+    --yellow: #f59e0b; --blue: #3b82f6;
   }
-  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
   body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
   .container { max-width: 1150px; margin: 0 auto; }
   header { border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-  h1 { margin: 0; font-size: 1.5rem; color: var(--gold); letter-spacing: 0.5px; }
+  h1 { margin: 0; font-size: 1.4rem; color: var(--gold); }
   .subtitle { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
-  .preset-btn { background: #1e293b; color: var(--gold); border: 1px solid var(--gold); padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+  .preset-btn { background: #1e293b; color: var(--gold); border: 1px solid var(--gold); padding: 10px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; }
   .preset-btn:hover { background: var(--gold); color: #000; }
-
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   @media (max-width: 850px) { .grid { grid-template-columns: 1fr; } }
-
   .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
-  .panel h2 { margin: 0 0 12px; font-size: 1.1rem; color: #fff; display: flex; align-items: center; gap: 8px; }
-  .hint { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
-
-  /* Campeões Inimigos */
-  .champ-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
-  .champ-btn { background: #1e293b; border: 1px solid var(--border); color: var(--text); padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: 0.15s; }
-  .champ-btn:hover { border-color: var(--gold); }
+  .panel h2 { margin: 0 0 10px; font-size: 1.1rem; color: #fff; }
+  .hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+  .champ-list, .item-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+  .champ-btn, .item-btn { background: #1e293b; border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+  .champ-btn:hover, .item-btn:hover { border-color: var(--gold); background: var(--card-hover); }
   .champ-btn.selected { background: #334155; border-color: var(--gold); color: var(--gold); font-weight: bold; }
-
   .selected-enemies { display: flex; flex-direction: column; gap: 8px; }
-  .enemy-row { display: flex; justify-content: space-between; align-items: center; background: #0f141d; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); }
-  .enemy-tags { font-size: 0.75rem; color: var(--muted); }
-  .status-select { background: #1e293b; color: #fff; border: 1px solid var(--border); padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; }
-
-  /* Slots da Build */
+  .enemy-row { display: flex; justify-content: space-between; align-items: center; background: #0f141d; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border); }
+  .enemy-tags { font-size: 0.78rem; color: var(--muted); }
+  .status-select { background: #1e293b; color: #fff; border: 1px solid var(--border); padding: 6px 8px; border-radius: 4px; }
   .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 15px; }
-  .slot { background: #0f141d; border: 1px dashed var(--border); border-radius: 6px; padding: 10px; min-height: 62px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; position: relative; }
+  .slot { background: #0f141d; border: 1px dashed var(--border); border-radius: 6px; padding: 10px; min-height: 64px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; position: relative; }
   .slot.filled { border-style: solid; border-color: var(--blue); background: #131c2e; }
-  .slot-num { font-size: 0.7rem; color: var(--gold); font-weight: bold; text-transform: uppercase; }
-  .slot-name { font-size: 0.85rem; font-weight: 600; margin-top: 2px; }
-  .slot-remove { position: absolute; top: 4px; right: 6px; font-size: 0.75rem; color: var(--red); }
-
-  .item-pool { display: flex; flex-wrap: wrap; gap: 6px; }
-  .item-btn { background: #1e293b; border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
-  .item-btn:hover { background: var(--card-hover); border-color: var(--blue); }
-
-  /* Diagnóstico */
+  .slot-num { font-size: 0.72rem; color: var(--gold); font-weight: bold; }
+  .slot-name { font-size: 0.88rem; font-weight: 600; margin-top: 3px; }
+  .slot-remove { position: absolute; top: 4px; right: 6px; font-size: 0.8rem; color: var(--red); }
   .diagnosis { margin-top: 20px; }
-  .alert { padding: 12px 14px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid; font-size: 0.9rem; line-height: 1.45; }
-  .alert-red { background: rgba(239, 68, 68, 0.12); border-color: var(--red); }
-  .alert-yellow { background: rgba(245, 158, 11, 0.12); border-color: var(--yellow); }
-  .alert-green { background: rgba(34, 197, 94, 0.12); border-color: var(--green); }
-  .alert-blue { background: rgba(59, 130, 246, 0.12); border-color: var(--blue); }
-  .alert strong { display: block; margin-bottom: 3px; }
-  .rune-box { background: #0f141d; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 15px; }
+  .alert { padding: 12px 14px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid; font-size: 0.92rem; line-height: 1.45; }
+  .alert-red { background: rgba(239, 68, 68, 0.14); border-color: var(--red); }
+  .alert-yellow { background: rgba(245, 158, 11, 0.14); border-color: var(--yellow); }
+  .alert-green { background: rgba(34, 197, 94, 0.14); border-color: var(--green); }
+  .alert-blue { background: rgba(59, 130, 246, 0.14); border-color: var(--blue); }
+  .rune-box { background: #0f141d; border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 15px; }
 </style>
 </head>
 <body>
@@ -75,145 +55,124 @@
       <h1>⚔️ RiftTactics — Analisador de Build & Curva</h1>
       <p class="subtitle">Simulador baseado em tags mecânicas, curva de compra e sinergia de runas</p>
     </div>
-    <button class="preset-btn" onclick="loadJinxScenario()">⚡ Carregar Cenário: Jinx vs Ekko/Ashe/Jayce/Olaf/Vel'Koz</button>
+    <button type="button" class="preset-btn" onclick="window.carregarCenarioJinx()">⚡ Carregar Cenário: Jinx vs Ekko/Ashe/Jayce/Olaf/Vel'Koz</button>
   </header>
 
   <div class="grid">
-    <!-- PAINEL 1: TIME INIMIGO -->
     <div class="panel">
       <h2>1. Time Inimigo (Selecione até 5)</h2>
-      <p class="hint">Clique para adicionar e ajuste quem está forte ou fraco na partida ao vivo.</p>
+      <p class="hint">Clique nos campeões abaixo para adicionar e ajuste quem está forte ou fraco.</p>
       <div class="champ-list" id="champList"></div>
       <div class="selected-enemies" id="selectedEnemies"></div>
     </div>
 
-    <!-- PAINEL 2: SUA BUILD NA CURVA -->
     <div class="panel">
       <h2>2. Sua Ordem de Compra (Curva de Ouro)</h2>
-      <p class="hint">Clique nos itens na ordem em que você vai fechar (clique no slot para remover).</p>
+      <p class="hint">Clique nos itens abaixo na ordem em que você vai fechar (clique no slot para remover).</p>
       <div class="slots" id="buildSlots"></div>
       <div class="item-pool" id="itemPool"></div>
     </div>
   </div>
 
-  <!-- PAINEL 3: DIAGNÓSTICO DO MOTOR DE REGRAS -->
   <div class="panel diagnosis">
     <h2>3. Leitura Tática da Partida (Runas + Itens + Armadilhas)</h2>
-    <div id="runeAdvice" class="rune-box"></div>
+    <div id="runeAdvice" class="rune-box">Carregando motor tático...</div>
     <div id="alertsContainer"></div>
   </div>
 </div>
 
 <script>
-const CHAMPIONS = {
-  vayne: { name: "Vayne", tags: ["dano_real_continuo", "ataque_basico"], desc: "Dano real % vida máxima + invisibilidade" },
-  rammus: { name: "Rammus", tags: ["dano_magico_por_armadura", "armadura_extrema"], desc: "Reflete DANO MÁGICO baseado na armadura" },
-  ekko: { name: "Ekko", tags: ["explosao_magica", "mergulho_burst"], desc: "Assassino AP com combo rápido" },
-  ashe: { name: "Ashe", tags: ["controle_grupo", "ult_dano_magico"], desc: "Slow constante + Ult com Dano Mágico e stun" },
-  jayce: { name: "Jayce", tags: ["explosao_fisica", "poke_fisico", "mergulho_burst"], desc: "Poke à distância + salto explosivo" },
-  olaf: { name: "Olaf", tags: ["imune_cc", "cura_alta", "corrida_direta"], desc: "Imune a CC na ult + cura baixa vida" },
-  velkoz: { name: "Vel'Koz", tags: ["poke_magico", "dano_real_passiva"], desc: "Poke longo alcance + dano real" },
-  darius: { name: "Darius", tags: ["dano_real_explosivo", "cura_alta"], desc: "Execução com dano real nas 5 marcas" },
-  sett: { name: "Sett", tags: ["dano_real_explosivo", "vida_alta"], desc: "W com dano real massivo no centro" },
-  trundle: { name: "Trundle", tags: ["rouba_status_tanque", "cura_alta"], desc: "Ult rouba armadura/MR e transforma tanque em papel" }
-};
+(function() {
+  const CHAMPIONS = {
+    vayne: { name: "Vayne", tags: ["dano_real_continuo", "ataque_basico"], desc: "Dano real % vida máxima + invisibilidade" },
+    rammus: { name: "Rammus", tags: ["dano_magico_por_armadura", "armadura_extrema"], desc: "Reflete DANO MÁGICO baseado na armadura" },
+    ekko: { name: "Ekko", tags: ["explosao_magica", "mergulho_burst"], desc: "Assassino AP com combo rápido" },
+    ashe: { name: "Ashe", tags: ["controle_grupo", "ult_dano_magico"], desc: "Slow constante + Ult com Dano Mágico e stun" },
+    jayce: { name: "Jayce", tags: ["explosao_fisica", "poke_fisico", "mergulho_burst"], desc: "Poke à distância + salto explosivo" },
+    olaf: { name: "Olaf", tags: ["imune_cc", "cura_alta", "corrida_direta"], desc: "Imune a CC na ult + cura baixa vida" },
+    velkoz: { name: "Vel'Koz", tags: ["poke_magico", "dano_real_passiva"], desc: "Poke longo alcance + dano real" },
+    darius: { name: "Darius", tags: ["dano_real_explosivo", "cura_alta"], desc: "Execução com dano real nas 5 marcas" },
+    sett: { name: "Sett", tags: ["dano_real_explosivo", "vida_alta"], desc: "W com dano real massivo no centro" },
+    trundle: { name: "Trundle", tags: ["rouba_status_tanque", "cura_alta"], desc: "Ult rouba armadura/MR e transforma tanque em papel" }
+  };
 
-const ITEMS = {
-  limite_razao: { name: "Limite da Razão", tags: ["resistencia_magica", "tenacidade", "velocidade_ataque", "dano_ao_contato"], desc: "+45 MR, +20% Tenacidade, +50% AS" },
-  flechatroz_yuntal: { name: "Flechatroz de Yun Tal", tags: ["critico", "velocidade_ataque", "dano_fisico"], desc: "Transição forte de crítico + AS" },
-  arco_escudo: { name: "Arco-escudo Imortal", tags: ["escudo_emergencia", "critico", "roubo_vida"], passiva: "salva_vidas", desc: "Escudo anti-burst + roubo de vida" },
-  gume_infinito: { name: "Gume do Infinito", tags: ["critico", "multiplicador_critico"], desc: "Multiplicador de crítico (melhor no 3º+ slot)" },
-  sterak: { name: "Sinal de Sterak", tags: ["escudo_emergencia", "tenacidade", "dano_fisico"], passiva: "salva_vidas", desc: "Escudo gigante absorve dano real + tenacidade" },
-  placa_gargolitica: { name: "Placa Gargolítica", tags: ["escudo_emergencia", "armadura", "resistencia_magica"], desc: "Item completo com ativa de escudo" },
-  danca_morte: { name: "Dança da Morte", tags: ["anti_burst_fisico", "armadura", "dano_fisico"], fraco_contra: ["dano_real_continuo", "dano_real_explosivo"], desc: "Ótimo contra explosão física, péssimo contra dano real" },
-  lembrete_mortal: { name: "Lembrete Mortal", tags: ["penetracao_armadura", "corta_cura", "critico"], desc: "Penetração % + corta cura" },
-  warmog: { name: "Armadura de Warmog", tags: ["vida_bruta"], desc: "Muita vida pura sem resistência" },
-  coracao_congelado: { name: "Coração Congelado", tags: ["armadura", "reduz_velocidade_ataque"], desc: "Reduz velocidade de ataque inimiga" }
-};
+  const ITEMS = {
+    limite_razao: { name: "Limite da Razão", tags: ["resistencia_magica", "tenacidade", "velocidade_ataque", "dano_ao_contato"], desc: "+45 MR, +20% Tenacidade, +50% AS" },
+    flechatroz_yuntal: { name: "Flechatroz de Yun Tal", tags: ["critico", "velocidade_ataque", "dano_fisico"], desc: "Transição forte de crítico + AS" },
+    arco_escudo: { name: "Arco-escudo Imortal", tags: ["escudo_emergencia", "critico", "roubo_vida"], passiva: "salva_vidas", desc: "Escudo anti-burst + roubo de vida" },
+    gume_infinito: { name: "Gume do Infinito", tags: ["critico", "multiplicador_critico"], desc: "Multiplicador de crítico (melhor no 3º+ slot)" },
+    sterak: { name: "Sinal de Sterak", tags: ["escudo_emergencia", "tenacidade", "dano_fisico"], passiva: "salva_vidas", desc: "Escudo gigante absorve dano real + tenacidade" },
+    placa_gargolitica: { name: "Placa Gargolítica", tags: ["escudo_emergencia", "armadura", "resistencia_magica"], desc: "Item completo com ativa de escudo" },
+    danca_morte: { name: "Dança da Morte", tags: ["anti_burst_fisico", "armadura", "dano_fisico"], desc: "Ótimo contra explosão física, péssimo contra dano real" },
+    lembrete_mortal: { name: "Lembrete Mortal", tags: ["penetracao_armadura", "corta_cura", "critico"], desc: "Penetração % + corta cura" },
+    warmog: { name: "Armadura de Warmog", tags: ["vida_bruta"], desc: "Muita vida pura sem resistência" },
+    coracao_congelado: { name: "Coração Congelado", tags: ["armadura", "reduz_velocidade_ataque"], desc: "Reduz velocidade de ataque inimiga" }
+  };
 
-let enemies = []; // { id, state: 'normal' | 'fed' | 'weak' }
-let build = [];   // array of item ids (max 6)
+  let enemies = [];
+  let build = [];
 
-function init() {
-  const champList = document.getElementById("champList");
-  Object.entries(CHAMPIONS).forEach(([id, c]) => {
-    const btn = document.createElement("button");
-    btn.className = "champ-btn";
-    btn.id = "btn-champ-" + id;
-    btn.textContent = c.name;
-    btn.onclick = () => toggleEnemy(id);
-    champList.appendChild(btn);
-  });
+  window.carregarCenarioJinx = function() {
+    enemies = [
+      { id: "ashe", state: "normal" },
+      { id: "velkoz", state: "weak" },
+      { id: "ekko", state: "fed" },
+      { id: "olaf", state: "normal" },
+      { id: "jayce", state: "normal" }
+    ];
+    build = ["limite_razao", "flechatroz_yuntal", "arco_escudo", "gume_infinito"];
+    render();
+  };
 
-  const itemPool = document.getElementById("itemPool");
-  Object.entries(ITEMS).forEach(([id, item]) => {
-    const btn = document.createElement("button");
-    btn.className = "item-btn";
-    btn.textContent = "+ " + item.name;
-    btn.title = item.desc;
-    btn.onclick = () => addItem(id);
-    itemPool.appendChild(btn);
-  });
-
-  render();
-}
-
-function toggleEnemy(id) {
-  const idx = enemies.findIndex(e => e.id === id);
-  if (idx > -1) {
-    enemies.splice(idx, 1);
-  } else if (enemies.length < 5) {
-    enemies.push({ id, state: "normal" });
-  }
-  render();
-}
-
-function setEnemyState(id, state) {
-  const enemy = enemies.find(e => e.id === id);
-  if (enemy) enemy.state = state;
-  render();
-}
-
-function addItem(id) {
-  if (build.length < 6) {
-    build.push(id);
+  function toggleEnemy(id) {
+    const idx = enemies.findIndex(e => e.id === id);
+    if (idx > -1) enemies.splice(idx, 1);
+    else if (enemies.length < 5) enemies.push({ id, state: "normal" });
     render();
   }
-}
 
-function removeItem(index) {
-  build.splice(index, 1);
-  render();
-}
+  function addItem(id) {
+    if (build.length < 6) {
+      build.push(id);
+      render();
+    }
+  }
 
-function loadJinxScenario() {
-  enemies = [
-    { id: "ashe", state: "normal" },
-    { id: "velkoz", state: "weak" },
-{ id: "ekko", state: "fed" },
-{ id: "olaf", state: "normal" },
-{ id: "jayce", state: "normal" }
-];
-build = ["limite_razao", "flechatroz_yuntal", "arco_escudo", "gume_infinito"];
-render();
-}
-function render() {
-// Atualiza botões de campeões
-Object.keys(CHAMPIONS).forEach(id => {
-const btn = document.getElementById("btn-champ-" + id);
-btn.classList.toggle("selected", enemies.some(e => e.id === id));
-});
-// Renderiza inimigos selecionados
-const selDiv = document.getElementById("selectedEnemies");
-selDiv.innerHTML = enemies.length === 0 ? 'Nenhum inimigo selecionado ainda.' : "";
-enemies.forEach(e => {
-const c = CHAMPIONS[e.id];
-const row = document.createElement("div");
-row.className = "enemy-row";
-row.innerHTML = <div> <strong>${c.name}</strong> <div class="enemy-tags">${c.desc}</div> </div> <select class="status-select" onchange="setEnemyState('${e.id}', this.value)"> <option value="normal" ${e.state === 'normal' ? 'selected' : ''}>Normal</option> <option value="fed" ${e.state === 'fed' ? 'selected' : ''}>🔥 Feedado (Perigo)</option> <option value="weak" ${e.state === 'weak' ? 'selected' : ''}>💤 Fraco / Trollando</option> </select>;
+  function removeItem(index) {
+    build.splice(index, 1);
+    render();
+  }
+
+  function render() {
+    const champList = document.getElementById("champList");
+    champList.innerHTML = "";
+    Object.entries(CHAMPIONS).forEach(([id, c]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "champ-btn" + (enemies.some(e => e.id === id) ? " selected" : "");
+      btn.textContent = c.name;
+      btn.onclick = () => toggleEnemy(id);
+      champList.appendChild(btn);
+    });
+
+    const selDiv = document.getElementById("selectedEnemies");
+    selDiv.innerHTML = enemies.length === 0 ? '<span class="hint">Nenhum inimigo selecionado ainda.</span>' : "";
+    enemies.forEach(e => {
+      const c = CHAMPIONS[e.id];
+      const row = document.createElement("div");
+      row.className = "enemy-row";
+      row.innerHTML = `<div><strong>${c.name}</strong><div class="enemy-tags">${c.desc}</div></div>`;
+      const sel = document.createElement("select");
+      sel.className = "status-select";
+      sel.innerHTML = `
+        <option value="normal" ${e.state === 'normal' ? 'selected' : ''}>Normal</option>
+        <option value="fed" ${e.state === 'fed' ? 'selected' : ''}>🔥 Feedado (Perigo)</option>
+<option value="weak" ${e.state === 'weak' ? 'selected' : ''}>💤 Fraco / Trollando
+`;
+sel.onchange = (ev) => { e.state = ev.target.value; render(); };
+row.appendChild(sel);
 selDiv.appendChild(row);
 });
-// Renderiza 6 slots da build
 const slotsDiv = document.getElementById("buildSlots");
 slotsDiv.innerHTML = "";
 for (let i = 0; i < 6; i++) {
@@ -221,13 +180,24 @@ const itemId = build[i];
 const slot = document.createElement("div");
 slot.className = "slot" + (itemId ? " filled" : "");
 if (itemId) {
-slot.innerHTML = <span class="slot-remove">✕</span> <span class="slot-num">Slot ${i + 1} ${i === 0 ? '(Early)' : i === 2 ? '(Pico)' : ''}</span> <span class="slot-name">${ITEMS[itemId].name}</span>;
+slot.innerHTML = <span class="slot-remove">✕</span><span class="slot-num">Slot ${i + 1}</span><span class="slot-name">${ITEMS[itemId].name}</span>;
 slot.onclick = () => removeItem(i);
 } else {
 slot.innerHTML = <span class="slot-num">Slot ${i + 1}</span><span class="hint" style="margin:0">Vazio</span>;
 }
 slotsDiv.appendChild(slot);
 }
+const itemPool = document.getElementById("itemPool");
+itemPool.innerHTML = "";
+Object.entries(ITEMS).forEach(([id, item]) => {
+const btn = document.createElement("button");
+btn.type = "button";
+btn.className = "item-btn";
+btn.textContent = "+ " + item.name;
+btn.title = item.desc;
+btn.onclick = () => addItem(id);
+itemPool.appendChild(btn);
+});
 evaluateBuild();
 }
 function evaluateBuild() {
@@ -236,56 +206,40 @@ const activeEnemies = enemies.filter(e => e.state !== "weak");
 const activeTags = activeEnemies.flatMap(e => CHAMPIONS[e.id].tags);
 const buildItems = build.map(id => ({ id, ...ITEMS[id] }));
 const buildTags = buildItems.flatMap(i => i.tags);
-// 1. RECOMENDAÇÃO DE RUNA REATIVA
 const runeBox = document.getElementById("runeAdvice");
 if (activeTags.includes("mergulho_burst") || activeTags.includes("explosao_magica") || activeTags.includes("explosao_fisica")) {
-runeBox.innerHTML = <strong style="color: var(--green);">🛡️ Runa Secundária Obrigatória: Osso Revestido</strong> <span style="font-size:0.88rem; color: var(--text);"> Mesmo se sair atrás na rota, o Osso Revestido já está pago e mitiga os 3 primeiros hits do salto do assassino/lutador.  <br><em>Dica de janela:</em> Olhe o ícone de recarga na tela — só avance para farmar ou trocar quando a runa estiver ativa. </span>;
+runeBox.innerHTML = <strong style="color: var(--green);">🛡️ Runa Secundária Obrigatória: Osso Revestido</strong><br><span style="font-size:0.88rem;">Mesmo se sair atrás na rota, o Osso Revestido já está pago e mitiga os 3 primeiros hits do salto do assassino/lutador. Use o ícone de recarga como sinal de trânsito para avançar.</span>;
 } else if (activeTags.includes("poke_magico") || activeTags.includes("poke_fisico")) {
-runeBox.innerHTML = <strong style="color: var(--blue);">🌿 Runa Secundária Ideal: Ventos Revigorantes</strong> <span style="font-size:0.88rem; color: var(--text);"> Evite Osso Revestido contra poke constante, pois uma habilidade de longe queima a runa antes da luta. </span>;
+runeBox.innerHTML = <strong style="color: var(--blue);">🌿 Runa Secundária Ideal: Ventos Revigorantes</strong><br><span style="font-size:0.88rem;">Evite Osso Revestido contra poke constante, pois uma habilidade de longe queima a runa antes da luta.</span>;
 } else {
 runeBox.innerHTML = <span class="hint">Selecione inimigos acima para o sistema calcular a runa secundária e a janela de troca.</span>;
 }
-// 2. REGRAS DE SATURAÇÃO E PASSIVA ÚNICA (BUILD VS BUILD)
 const salvavidasCount = buildItems.filter(i => i.passiva === "salva_vidas").length;
 if (salvavidasCount >= 2) {
-alerts.push({ type: "red", title: "⛔ Erro Crítico: Passiva Salva-Vidas Duplicada", msg: "Você colocou dois itens com passiva Salva-vidas. Eles NÃO acumulam o escudo. Troque um deles imediatamente." });
+alerts.push({ type: "red", title: "⛔ Erro Crítico: Passiva Salva-Vidas Duplicada", msg: "Você colocou dois itens com passiva Salva-vidas. Eles NÃO acumulam o escudo." });
 }
 const escudoCount = buildItems.filter(i => i.tags.includes("escudo_emergencia")).length;
 if (escudoCount >= 2) {
-alerts.push({ type: "yellow", title: "⚠️ Redundância de Slot: Excesso de Escudo", msg: "Você ocupou 2 slots principais com escudos de emergência (ex: Sterak + Placa Gargolítica). O excesso do mesmo efeito atrasa seu dano ou utilidade. Mantenha apenas 1." });
+alerts.push({ type: "yellow", title: "⚠️ Redundância de Slot: Excesso de Escudo", msg: "Você ocupou 2 slots principais com escudos de emergência (ex: Sterak + Placa Gargolítica). O excesso do mesmo efeito atrasa seu dano ou utilidade." });
 }
-// 3. REGRAS DE CURVA DE OURO
 if (build[0] === "gume_infinito") {
 alerts.push({ type: "yellow", title: "📉 Compra Ruim na Curva: Gume do Infinito de 1º Item", msg: "O Gume é caro e precisa de outros itens de crítico para multiplicar o dano. Deixe-o para o 3º ou 4º slot." });
 }
-// 4. REGRAS CONTRA INIMIGOS ESPECÍFICOS
 if (activeEnemies.some(e => e.id === "rammus")) {
 const hasMR = buildTags.includes("resistencia_magica");
 const hasPen = buildTags.includes("penetracao_armadura");
-if (!hasMR) {
-alerts.push({ type: "red", title: "🐢 Armadilha do Rammus: Falta Resistência Mágica!", msg: "O dano refletido do Rammus é MÁGICO e escala com a armadura dele. Faça Limite da Razão para não se matar batendo." });
-}
-if (!hasPen && build.length >= 3) {
-alerts.push({ type: "yellow", title: "🛡️ Rammus sem Penetração", msg: "Adicione Lembrete Mortal para quebrar a armadura que alimenta o dano dele." });
-}
-if (hasMR && hasPen) {
-alerts.push({ type: "green", title: "✅ Counter Perfeito contra Rammus", msg: "Você combinou Resistência Mágica (mitiga o reflexo) com Penetração (quebra a armadura dele)." });
-}
+if (!hasMR) alerts.push({ type: "red", title: "🐢 Armadilha do Rammus: Falta Resistência Mágica!", msg: "O dano refletido do Rammus é MÁGICO e escala com a armadura dele. Faça Limite da Razão para não se matar batendo." });
+if (!hasPen && build.length >= 3) alerts.push({ type: "yellow", title: "🛡️ Rammus sem Penetração", msg: "Adicione Lembrete Mortal para quebrar a armadura que alimenta o dano dele." });
+if (hasMR && hasPen) alerts.push({ type: "green", title: "✅ Counter Perfeito contra Rammus", msg: "Você combinou Resistência Mágica (mitiga o reflexo) com Penetração (quebra a armadura dele)." });
 }
 if (activeTags.includes("dano_real_continuo") || activeTags.includes("dano_real_explosivo")) {
-if (build.includes("danca_morte")) {
-alerts.push({ type: "red", title: "💀 Armadilha: Dança da Morte contra Dano Real", msg: "A Dança da Morte NÃO reduz dano real (Vayne, Darius, Sett, Olaf). Troque por Sinal de Sterak ou Arco-escudo, pois escudo absorve dano real." });
-}
-if (buildTags.includes("vida_bruta") && !buildTags.includes("escudo_emergencia")) {
-alerts.push({ type: "red", title: "🩸 +HP vira -Sobrevivência contra Dano Real", msg: "Fazer vida pura sem escudo contra Vayne/Sett/Darius só aumenta o dano percentual que você recebe." });
-}
-if (buildTags.includes("escudo_emergencia") && escudoCount === 1) {
-alerts.push({ type: "green", title: "✅ Escudo Estratégico contra Dano Real", msg: "Excelente! Escudos absorvem dano real (onde armadura é ignorada) e garantem tempo para virar a luta." });
-}
+if (build.includes("danca_morte")) alerts.push({ type: "red", title: "💀 Armadilha: Dança da Morte contra Dano Real", msg: "A Dança da Morte NÃO reduz dano real (Vayne, Darius, Sett, Olaf). Troque por Sinal de Sterak ou Arco-escudo." });
+if (buildTags.includes("vida_bruta") && !buildTags.includes("escudo_emergencia")) alerts.push({ type: "red", title: "🩸 +HP vira -Sobrevivência contra Dano Real", msg: "Fazer vida pura sem escudo contra Vayne/Sett/Darius só aumenta o dano percentual que você recebe." });
+if (buildTags.includes("escudo_emergencia") && escudoCount === 1) alerts.push({ type: "green", title: "✅ Escudo Estratégico contra Dano Real", msg: "Excelente! Escudos absorvem dano real (onde armadura é ignorada) e garantem tempo para virar a luta." });
 }
 if (activeEnemies.some(e => e.id === "ashe") && activeEnemies.some(e => e.id === "ekko")) {
 if (build.includes("limite_razao") && (build[0] === "limite_razao" || build[1] === "limite_razao")) {
-alerts.push({ type: "green", title: "⚡ Curva Perfeita: Limite da Razão Cedo", msg: "Você resolveu 3 problemas em 1 slot: MR para a ult mágica da Ashe e o combo do Ekko, +20% Tenacidade para sair do stun e +50% AS para manter o farm e DPS." });
+alerts.push({ type: "green", title: "⚡ Curva Perfeita: Limite da Razão Cedo", msg: "Você resolveu 3 problemas em 1 slot: MR para a ult mágica da Ashe e o combo do Ekko, +20% Tenacidade e +50% AS." });
 } else if (!buildTags.includes("resistencia_magica") && build.length >= 2) {
 alerts.push({ type: "red", title: "❄️ Combo Mortal Ashe + Ekko sem MR", msg: "A ult da Ashe dá Dano Mágico e te paralisa para o Ekko finalizar. Fazer só dano aqui é derrota garantida." });
 }
@@ -294,16 +248,14 @@ if (activeTags.includes("cura_alta") && !buildTags.includes("corta_cura") && bui
 alerts.push({ type: "yellow", title: "🩹 Falta Corta-Cura na Build", msg: "Há campeões com cura alta (Olaf, Darius, Trundle). Considere encaixar Lembrete Mortal." });
 }
 if (activeEnemies.some(e => e.id === "trundle") && buildItems.filter(i => i.tags.includes("armadura")).length >= 2) {
-alerts.push({ type: "red", title: "👑 Inversão de Contexto contra Trundle", msg: "Muita armadura (+Armor) contra Trundle vira desvantagem (-), pois a ultimate dele rouba seus status e te deixa negativo." });
+alerts.push({ type: "red", title: "👑 Inversão de Contexto contra Trundle", msg: "Muita armadura (+Armor) contra Trundle vira desvantagem (-), pois a ultimate dele rouba seus status." });
 }
 const container = document.getElementById("alertsContainer");
 if (alerts.length === 0) {
 container.innerHTML = <div class="alert alert-blue"><strong>Pronto para analisar</strong>Adicione inimigos e clique nos itens para ver os avisos táticos em tempo real.</div>;
 } else {
-container.innerHTML = alerts.map(a => <div class="alert alert-${a.type}"> <strong>${a.title}</strong> ${a.msg} </div>).join("");
+container.innerHTML = alerts.map(a => <div class="alert alert-${a.type}"><strong>${a.title}</strong><br>${a.msg}</div>).join("");
 }
 }
-init();
-</script>
-</body>
-</html>
+render();
+})();
