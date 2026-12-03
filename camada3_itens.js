@@ -1,5 +1,5 @@
 window.CAMADA_ITENS = (function() {
-  var CACHE_KEY = "rift_itens_txt_v5";
+  var CACHE_KEY = "rift_itens_txt_v6";
   var LISTA_ITENS = [];
   var ARVORES_RUNAS = {};
   var LISTA_FEITICOS = [];
@@ -27,6 +27,8 @@ window.CAMADA_ITENS = (function() {
       });
 
       if (!nome || cats === "-") return;
+      var nomeLow = nome.toLowerCase();
+      if (nomeLow.indexOf("removido") !== -1 || nomeLow === "escamas emergentes" || nomeLow === "ladrão de almas desperto") return;
 
       var tier = "COMPLETO";
       if (cats.indexOf("Tier Base") !== -1) tier = "BASICO";
