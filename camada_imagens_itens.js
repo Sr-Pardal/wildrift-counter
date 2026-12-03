@@ -1,5 +1,4 @@
 window.CAMADA_IMAGENS_ITENS = (function() {
-  var CACHE_WIKI = "rift_cdn_itens_wr_v2";
   var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
   var wikiHost = ["https://wiki", "leagueoflegends", "com"].join(".");
   var versaoRiot = localStorage.getItem("rift_versao_riot") || "16.23.1";
@@ -7,10 +6,7 @@ window.CAMADA_IMAGENS_ITENS = (function() {
   var MAPA_RIOT = {};
   try { MAPA_RIOT = JSON.parse(localStorage.getItem("rift_mapa_itens_v6") || "{}"); } catch (e) {}
 
-  var URLS_WR = {};
-  try { URLS_WR = JSON.parse(localStorage.getItem(CACHE_WIKI) || "{}"); } catch (e) {}
-
-  var WIKI_WR = {
+  var WIKI_EN = {
     "anel da revelação": "Glowing_Mote",
     "botas do dinamismo": "Boots_of_Dynamism",
     "botas de mana": "Boots_of_Mana",
@@ -147,37 +143,9 @@ window.CAMADA_IMAGENS_ITENS = (function() {
     "lucidez escarlate": "Crimson_Lucidity"
   };
 
-  var pendentesApi = [];
-  var timerApi = null;
-
-  function buscarLoteWiki() {
-    if (pendentesApi.length === 0) return;
-    var lote = pendentesApi.splice(0, 20);
-    var titulos = lote.map(function(x) { return "File:" + x.en + "_item_WR.png|File:" + x.en + "_item.png"; }).join("|");
-
-    fetch(wikiHost + "/en-us/api.php?action=query&titles=" + encodeURIComponent(titulos) + "&prop=imageinfo&iiprop=url&format=json&origin=*")
-      .then(function(r) { return r.json(); })
-      .then(function(data) {
-        var pages = (data && data.query && data.query.pages) ? data.query.pages : {};
-        Object.keys(pages).forEach(function(pid) {
-          var pg = pages[pid];
-          if (pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].url) {
-            var fileNorm = (pg.title || "").replace("File:", "").replace("_item_WR.png", "").replace("_item.png", "").replace(/ /g, "_").toLowerCase();
-            lote.forEach(function(item) {
-              if (item.en.toLowerCase() === fileNorm && !URLS_WR[item.chave]) {
-                URLS_WR[item.chave] = pg.imageinfo[0].url;
-                document.querySelectorAll("img[data-item-key='" + item.chave.replace(/'/g, "\\'") + "']").forEach(function(el) {
-                  el.src = pg.imageinfo[0].url;
-                });
-              }
-            });
-          }
-        });
-        try { localStorage.setItem(CACHE_WIKI, JSON.stringify(URLS_WR)); } catch (e) {}
-        if (pendentesApi.length > 0) setTimeout(buscarLoteWiki, 250);
-      })
-      .catch(function() {});
-  }
+  var PRONTAS_WIKI = {};
+  var fila = [];
+  var rodando = 0;
 
   function gerarFallback(nome) {
     var ini = (nome || "?").slice(0, 2).toUpperCase();
@@ -185,19 +153,55 @@ window.CAMADA_IMAGENS_ITENS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
+  function atualizarDom(chave, url) {
+    document.querySelectorAll("img[data-item-key='" + chave.replace(/'/g, "\\'") + "']").forEach(function(el) { el.src = url; });
+  }
+
+  // Carrega via tag Image (sem bloqueio CORS) usando o padrao oficial *_item.png
+  function processarFila() {
+    if (rodando >= 2 || fila.length === 0) return;
+    var item = fila.shift();
+    if (PRONTAS_WIKI[item.chave]) { atualizarDom(item.chave, PRONTAS_WIKI[item.chave]); return processarFila(); }
+
+    var en = WIKI_EN[item.chave];
+    if (!en) return processarFila();
+
+    rodando++;
+    var url1 = wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(en + "_item.png");
+    var img = new Image();
+    img.onload = function() {
+      PRONTAS_WIKI[item.chave] = url1;
+      atualizarDom(item.chave, url1);
+      rodando--;
+      setTimeout(processarFila, 220);
+    };
+    img.onerror = function() {
+      var url2 = wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(en + "_item_WR.png");
+      var img2 = new Image();
+      img2.onload = function() {
+        PRONTAS_WIKI[item.chave] = url2;
+        atualizarDom(item.chave, url2);
+        rodando--;
+        setTimeout(processarFila, 220);
+      };
+      img2.onerror = function() { rodando--; setTimeout(processarFila, 300); };
+      img2.src = url2;
+    };
+    img.src = url1;
+  }
+
   function pegarUrl(nome) {
     var chave = (nome || "").toLowerCase().trim();
-    if (URLS_WR[chave]) return URLS_WR[chave];
+    if (PRONTAS_WIKI[chave]) return PRONTAS_WIKI[chave];
 
-    if (WIKI_WR[chave] && pendentesApi.every(function(x) { return x.chave !== chave; })) {
-      pendentesApi.push({ chave: chave, en: WIKI_WR[chave] });
-      clearTimeout(timerApi);
-      timerApi = setTimeout(buscarLoteWiki, 100);
+    var temNoRiot = Boolean(MAPA_RIOT[chave]);
+    if (WIKI_EN[chave] && fila.every(function(x) { return x.chave !== chave; })) {
+      if (!temNoRiot) fila.unshift({ chave: chave });
+      else fila.push({ chave: chave });
+      setTimeout(processarFila, 80);
     }
 
-    if (MAPA_RIOT[chave]) {
-      return ddragonHost + "/cdn/" + versaoRiot + "/img/item/" + MAPA_RIOT[chave];
-    }
+    if (temNoRiot) return ddragonHost + "/cdn/" + versaoRiot + "/img/item/" + MAPA_RIOT[chave];
     return gerarFallback(nome);
   }
 
