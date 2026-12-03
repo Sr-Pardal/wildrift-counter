@@ -12,9 +12,18 @@ window.CAMADA_LOJA = (function() {
   }
 
   function fotoCampeao(nome) {
-    var cardHome = document.querySelector("#gradeHome img[data-champ='" + nome.replace(/'/g, "\\'") + "']");
-    if (cardHome && cardHome.src && cardHome.src.indexOf("data:image") === -1) return cardHome.src;
-    return window.CAMADA_IMAGENS.url(nome);
+    var ddragon = ["https://ddragon", "leagueoflegends", "com"].join(".");
+    var ver = localStorage.getItem("rift_versao_riot") || "16.23.1";
+    var exc = {
+      "K'Sante": "KSante", "Kai'Sa": "Kaisa", "Kha'Zix": "Khazix", "Kog'Maw": "KogMaw",
+      "Vel'Koz": "Velkoz", "Cho'Gath": "Chogath", "Dr. Mundo": "DrMundo", "Lee Sin": "LeeSin",
+      "Master Yi": "MasterYi", "Miss Fortune": "MissFortune", "Nunu e Willump": "Nunu",
+      "Twisted Fate": "TwistedFate", "Xin Zhao": "XinZhao", "Aurelion Sol": "AurelionSol",
+      "Jarvan IV": "JarvanIV", "Wukong": "MonkeyKing", "Bardo": "Bard"
+    };
+    if (nome === "Norra" || nome === "Yunara") return window.CAMADA_IMAGENS.url(nome);
+    var chave = exc[nome] || nome.replace(/[^a-zA-Z]/g, "");
+    return ddragon + "/cdn/" + ver + "/img/champion/" + chave + ".png";
   }
 
   function obterTagsInimigas() {
