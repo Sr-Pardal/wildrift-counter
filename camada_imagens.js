@@ -1,19 +1,23 @@
 window.CAMADA_IMAGENS = (function() {
   var wikiHost = ["https://wiki", "leagueoflegends", "com"].join(".");
-  var cdragonHost = ["https://raw", "communitydragon", "org"].join(".");
   var EXCECOES = { "Bardo": "Bard", "Nunu e Willump": "Nunu" };
-  var IDS = {
-    "Wukong": 62, "Lee Sin": 64, "Master Yi": 11, "Miss Fortune": 21,
-    "Twisted Fate": 4, "Xin Zhao": 5, "Jarvan IV": 59, "Aurelion Sol": 136,
-    "Dr. Mundo": 36, "K'Sante": 897, "Kai'Sa": 145, "Kha'Zix": 121,
-    "Kog'Maw": 96, "Vel'Koz": 161, "Cho'Gath": 31
-  };
+  var DB_NAME = "RiftTacticsImagensDB";
+  var STORE_NAME = "fotos";
+  var db = null;
+  var CACHE_MEMORIA = {};
+  var filaColeta = [];
+  var coletando = 0;
 
-  var JA_CARREGADAS = {};
-  var fila = [];
-  var ativas = 0;
-  var MAX_SIMULTANEAS = 4;
-  var PAUSA_MS = 100;
+  // Abre o banco de dados local do navegador
+  var req = indexedDB.open(DB_NAME, 1);
+  req.onupgradeneeded = function(e) {
+    e.target.result.createObjectStore(STORE_NAME);
+  };
+  req.onsuccess = function(e) {
+    db = e.target.result;
+    // Se ja houver imagens na tela esperando, processa agora
+    iniciarColeta();
+  };
 
   function urlWiki(nome) {
     var base = (EXCECOES[nome] || nome).replace(/ /g, "_");
@@ -26,71 +30,104 @@ window.CAMADA_IMAGENS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  function processarFila() {
-    if (ativas >= MAX_SIMULTANEAS || fila.length === 0) return;
+  function salvarNoBanco(nome, blob) {
+    var blobUrl = URL.createObjectURL(blob);
+    CACHE_MEMORIA[nome] = blobUrl;
+    atualizarImagensNaTela(nome, blobUrl);
 
-    var item = fila.shift();
-    if (!document.body.contains(item.img)) {
-      processarFila();
+    if (!db) return;
+    try {
+      var tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put(blob, nome);
+    } catch (e) {}
+  }
+
+  function atualizarImagensNaTela(nome, url) {
+    var imgs = document.querySelectorAll("img[data-champ='" + nome.replace(/'/g, "\\'") + "']");
+    for (var i = 0; i < imgs.length; i++) {
+      imgs[i].src = url;
+    }
+  }
+
+  function iniciarColeta() {
+    if (coletando >= 2 || filaColeta.length === 0) return;
+
+    var nome = filaColeta.shift();
+    if (CACHE_MEMORIA[nome]) {
+      iniciarColeta();
       return;
     }
 
-    if (JA_CARREGADAS[item.nome]) {
-      item.img.src = JA_CARREGADAS[item.nome];
-      processarFila();
-      return;
+    // Verifica primeiro se ja existe salvo no IndexedDB
+    if (db) {
+      var tx = db.transaction(STORE_NAME, "readonly");
+      var getReq = tx.objectStore(STORE_NAME).get(nome);
+      getReq.onsuccess = function() {
+        if (getReq.result) {
+          var blobUrl = URL.createObjectURL(getReq.result);
+          CACHE_MEMORIA[nome] = blobUrl;
+          atualizarImagensNaTela(nome, blobUrl);
+          iniciarColeta();
+        } else {
+          baixarDaRede(nome);
+        }
+      };
+      getReq.onerror = function() { baixarDaRede(nome); };
+    } else {
+      baixarDaRede(nome);
     }
+  }
 
-    ativas++;
-    var destino = urlWiki(item.nome) + (item.retry ? "?r=" + item.retry : "");
-
-    item.img.onload = function() {
-      JA_CARREGADAS[item.nome] = destino;
-      ativas--;
-      setTimeout(processarFila, PAUSA_MS);
-    };
-
-    item.img.onerror = function() {
-      ativas--;
-      if (!item.retry) {
-        item.retry = 1;
-        setTimeout(function() {
-          fila.unshift(item);
-          processarFila();
-        }, 1500);
-      } else if (IDS[item.nome]) {
-        var urlAlt = cdragonHost + "/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/" + IDS[item.nome] + ".png";
-        item.img.onload = function() { JA_CARREGADAS[item.nome] = urlAlt; };
-        item.img.onerror = function() { item.img.src = gerarFallback(item.nome); };
-        item.img.src = urlAlt;
-      } else {
-        item.img.src = gerarFallback(item.nome);
-      }
-      setTimeout(processarFila, PAUSA_MS);
-    };
-
-    item.img.src = destino;
+  function baixarDaRede(nome) {
+    coletando++;
+    fetch(urlWiki(nome))
+      .then(function(r) {
+        if (!r.ok) throw new Error("429");
+        return r.blob();
+      })
+      .then(function(blob) {
+        salvarNoBanco(nome, blob);
+        coletando--;
+        setTimeout(iniciarColeta, 350);
+      })
+      .catch(function() {
+        coletando--;
+        // Se deu 429, devolve para o fim da fila e aguarda 2s
+        filaColeta.push(nome);
+        setTimeout(iniciarColeta, 2000);
+      });
   }
 
   function enfileirar(img, nome) {
-    if (JA_CARREGADAS[nome]) {
-      img.src = JA_CARREGADAS[nome];
+    img.setAttribute("data-champ", nome);
+    if (CACHE_MEMORIA[nome]) {
+      img.src = CACHE_MEMORIA[nome];
       return;
     }
     img.src = gerarFallback(nome);
-    fila.push({ img: img, nome: nome, retry: 0 });
-    processarFila();
+    if (filaColeta.indexOf(nome) === -1) {
+      // Coloca os visiveis no inicio da fila (prioridade)
+      filaColeta.unshift(nome);
+    }
+    iniciarColeta();
   }
 
-  function limparFila() {
-    fila = [];
+  function coletarTodosEmSegundoPlano(listaCampeoes) {
+    listaCampeoes.forEach(function(c) {
+      if (!CACHE_MEMORIA[c.nome] && filaColeta.indexOf(c.nome) === -1) {
+        filaColeta.push(c.nome);
+      }
+    });
+    iniciarColeta();
   }
 
   return {
-    url: function(nome) { return JA_CARREGADAS[nome] || urlWiki(nome); },
+    url: function(nome) { return CACHE_MEMORIA[nome] || urlWiki(nome); },
     fallback: gerarFallback,
     enfileirar: enfileirar,
-    limparFila: limparFila
+    coletarTodos: coletarTodosEmSegundoPlano,
+    limparFila: function() {}
   };
 })();
+
 
