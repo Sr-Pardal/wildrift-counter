@@ -138,9 +138,9 @@
 </div>
 
 <script>
-const RIOT_CDN = "https://leagueoflegends.com";
+var RIOT_CDN = "https://leagueoflegends.com";
 function getChampPhoto(name) {
-  const map = {
+  var map = {
     "K'Sante":"KSante","Kai'Sa":"Kaisa","Kha'Zix":"Khazix","Kog'Maw":"KogMaw",
     "Vel'Koz":"Velkoz","Cho'Gath":"Chogath","Dr. Mundo":"DrMundo","Lee Sin":"LeeSin",
     "Master Yi":"MasterYi","Miss Fortune":"MissFortune","Nunu e Willump":"Nunu",
@@ -149,14 +149,14 @@ function getChampPhoto(name) {
 };
 return RIOT_CDN + (map[name] || name.replace(/[^a-zA-Z]/g, "")) + ".png";
 }
-const ROLES_MAP = {
+var ROLES_MAP = {
 "Aatrox":"BARON","Camille":"BARON","Darius":"BARON","Fiora":"BARON","Garen":"BARON","Gnar":"BARON","Gwen":"BARON","Irelia":"BARON","Jax":"BARON","Jayce":"BARON","K'Sante":"BARON","Kayle":"BARON","Malphite":"BARON","Maokai":"BARON","Mordekaiser":"BARON","Nasus":"BARON","Olaf":"BARON","Ornn":"BARON","Pantheon":"BARON","Poppy":"BARON","Renekton":"BARON","Riven":"BARON","Rumble":"BARON","Sett":"BARON","Shen":"BARON","Singed":"BARON","Sion":"BARON","Teemo":"BARON","Tryndamere":"BARON","Urgot":"BARON","Vladimir":"BARON","Volibear":"BARON","Wukong":"BARON","Yone":"BARON",
 "Amumu":"JUNGLE","Ekko":"JUNGLE","Evelynn":"JUNGLE","Fiddlesticks":"JUNGLE","Gragas":"JUNGLE","Graves":"JUNGLE","Hecarim":"JUNGLE","Jarvan IV":"JUNGLE","Kayn":"JUNGLE","Kha'Zix":"JUNGLE","Kindred":"JUNGLE","Lee Sin":"JUNGLE","Lillia":"JUNGLE","Master Yi":"JUNGLE","Nidalee":"JUNGLE","Nocturne":"JUNGLE","Nunu e Willump":"JUNGLE","Rammus":"JUNGLE","Rengar":"JUNGLE","Shyvana":"JUNGLE","Skarner":"JUNGLE","Vi":"JUNGLE","Viego":"JUNGLE","Warwick":"JUNGLE","Xin Zhao":"JUNGLE",
 "Ahri":"MID","Akali":"MID","Akshan":"MID","Annie":"MID","Aurelion Sol":"MID","Aurora":"MID","Brand":"MID","Corki":"MID","Diana":"MID","Fizz":"MID","Galio":"MID","Heimerdinger":"MID","Hwei":"MID","Kassadin":"MID","Katarina":"MID","Kennen":"MID","Lissandra":"MID","Lux":"MID","Mel":"MID","Norra":"MID","Orianna":"MID","Ryze":"MID","Swain":"MID","Sylas":"MID","Syndra":"MID","Talon":"MID","Twisted Fate":"MID","Veigar":"MID","Vel'Koz":"MID","Vex":"MID","Viktor":"MID","Yasuo":"MID","Zed":"MID","Ziggs":"MID","Zoe":"MID","Zyra":"MID",
 "Ashe":"DUO","Caitlyn":"DUO","Draven":"DUO","Ezreal":"DUO","Jhin":"DUO","Jinx":"DUO","Kai'Sa":"DUO","Kalista":"DUO","Kog'Maw":"DUO","Lucian":"DUO","Miss Fortune":"DUO","Nilah":"DUO","Samira":"DUO","Sivir":"DUO","Smolder":"DUO","Tristana":"DUO","Twitch":"DUO","Varus":"DUO","Vayne":"DUO","Xayah":"DUO","Yunara":"DUO","Zeri":"DUO",
 "Alistar":"SUPPORT","Bardo":"SUPPORT","Blitzcrank":"SUPPORT","Braum":"SUPPORT","Janna":"SUPPORT","Karma":"SUPPORT","Leona":"SUPPORT","Lulu":"SUPPORT","Milio":"SUPPORT","Morgana":"SUPPORT","Nami":"SUPPORT","Nautilus":"SUPPORT","Pyke":"SUPPORT","Rakan":"SUPPORT","Rell":"SUPPORT","Senna":"SUPPORT","Seraphine":"SUPPORT","Sona":"SUPPORT","Soraka":"SUPPORT","Thresh":"SUPPORT","Yuumi":"SUPPORT","Zilean":"SUPPORT"
 };
-let CHAMPS = [
+var CHAMPS = [
 { name: "Soraka", title: "a Filha das Estrelas", role: "SUPPORT", tags: ["cura_alta", "dano_magico"], skills: [
 { key: "PASSIVE", name: "Salvação", text: "Ganha +100% de Velocidade de Movimento em direção a aliados com menos de 35% de Vida." },
 { key: "Q", name: "Chamado Estelar", text: "7/6/5/4s | Causa Dano Mágico, lentidão e regenera a vida de Soraka." },
@@ -196,7 +196,7 @@ let CHAMPS = [
 { key: "W", name: "Casca-Grossa", text: "Escudo gigante e Dano Verdadeiro no centro." }
 ]}
 ];
-let ITEMS = [
+var ITEMS = [
 { name: "Limite da Razão", price: "2800", tags: ["mr", "tenacidade", "as"], text: "+45 Resistência Mágica, +20% Tenacidade, +50% Velocidade de Ataque." },
 { name: "Flechatroz de Yun Tal", price: "3000", tags: ["critico", "as"], text: "+50 Dano de Ataque, +35% Velocidade de Ataque, acumula até 25% Crítico." },
 { name: "Arco-escudo Imortal", price: "3000", tags: ["escudo", "salva_vidas", "critico"], text: "Salva-vidas: gera escudo anti-burst abaixo de 35% de vida." },
@@ -208,97 +208,97 @@ let ITEMS = [
 { name: "Morellonomicon", price: "2650", tags: ["corta_cura", "ap"], text: "+75 Poder de Habilidade + aplica 50% Feridas Dolorosas (Corta-Cura)." },
 { name: "Coração Congelado", price: "2550", tags: ["armadura", "reduz_as"], text: "+80 Armadura e reduz Velocidade de Ataque inimiga em 25%." }
 ];
-let currentRole = "ALL";
-let activeHero = null;
-let enemies = [];
-let build = [];
+var currentRole = "ALL";
+var activeHero = null;
+var enemies = [];
+var build = [];
 Promise.all([
-fetch("campeoes.txt").then(r => r.ok ? r.text() : null).catch(() => null),
-fetch("itens.txt").then(r => r.ok ? r.text() : null).catch(() => null)
-]).then(([txtC, txtI]) => {
+fetch("campeoes.txt").then(function(r) { return r.ok ? r.text() : null; }).catch(function() { return null; }),
+fetch("itens.txt").then(function(r) { return r.ok ? r.text() : null; }).catch(function() { return null; })
+]).then(function(res) {
+var txtC = res[0], txtI = res[1];
 if (txtC) {
-const parts = txtC.split("===").map(s => s.trim()).filter(Boolean);
-const list = [];
-for (let i = 0; i < parts.length; i += 2) {
-const m = parts[i].match(/^(.+?)\s*\((.+?)\)$/);
-const name = m ? m[1].trim() : parts[i];
-const title = m ? m[2].trim() : "";
-const body = parts[i + 1] || "";
-const skills = [];
-const tags = new Set();
-body.split("\n").map(l => l.trim()).filter(Boolean).forEach(line => {
-const sm = line.match(/^\((PASSIVE|Q|W|E|R)\)\s*(.+?):\s*(.+)$/);
+var parts = txtC.split("===").map(function(s) { return s.trim(); }).filter(Boolean);
+var list = [];
+for (var i = 0; i < parts.length; i += 2) {
+var m = parts[i].match(/^(.+?)\s*\((.+?)\)$/);
+var name = m ? m[1].trim() : parts[i];
+var title = m ? m[2].trim() : "";
+var body = parts[i + 1] || "";
+var skills = [];
+var tags = [];
+body.split("\n").map(function(l) { return l.trim(); }).filter(Boolean).forEach(function(line) {
+var sm = line.match(/^\((PASSIVE|Q|W|E|R)\)\s*(.+?):\s*(.+)$/);
 if (sm) {
 skills.push({ key: sm[1], name: sm[2], text: sm[3] });
-const low = sm[3].toLowerCase();
-if (low.includes("dano verdadeiro")) tags.add("dano_real");
-if (low.includes("vida máxima")) tags.add("dano_real_vida_max");
-if (low.includes("[cura]") || low.includes("restaura")) tags.add("cura_alta");
-if (low.includes("atordoa") || low.includes("enraíza") || low.includes("arremessa ao ar")) tags.add("controle_grupo");
-if (low.includes("[mobilidade]") || low.includes("[avanço]") || low.includes("invisível")) tags.add("mobilidade_burst");
-if (low.includes("dano mágico")) tags.add("dano_magico");
+var low = sm[3].toLowerCase();
+if (low.indexOf("dano verdadeiro") !== -1 && tags.indexOf("dano_real") === -1) tags.push("dano_real");
+if (low.indexOf("vida máxima") !== -1 && tags.indexOf("dano_real_vida_max") === -1) tags.push("dano_real_vida_max");
+if ((low.indexOf("[cura]") !== -1 || low.indexOf("restaura") !== -1) && tags.indexOf("cura_alta") === -1) tags.push("cura_alta");
+if ((low.indexOf("atordoa") !== -1 || low.indexOf("enraíza") !== -1 || low.indexOf("arremessa ao ar") !== -1) && tags.indexOf("controle_grupo") === -1) tags.push("controle_grupo");
+if ((low.indexOf("[mobilidade]") !== -1 || low.indexOf("[avanço]") !== -1 || low.indexOf("invisível") !== -1) && tags.indexOf("mobilidade_burst") === -1) tags.push("mobilidade_burst");
+if (low.indexOf("dano mágico") !== -1 && tags.indexOf("dano_magico") === -1) tags.push("dano_magico");
 }
 });
-if (name === "Rammus") tags.add("dano_magico_por_armadura");
-if (name === "Ashe") tags.add("ult_dano_magico");
-if (skills.length > 0) list.push({ name, title, role: ROLES_MAP[name] || "MID", tags: Array.from(tags), skills });
+if (name === "Rammus") tags.push("dano_magico_por_armadura");
+if (name === "Ashe") tags.push("ult_dano_magico");
+if (skills.length > 0) list.push({ name: name, title: title, role: ROLES_MAP[name] || "MID", tags: tags, skills: skills });
 }
-if (list.length > 0) CHAMPS = list.sort((a,b) => a.name.localeCompare(b.name));
+if (list.length > 0) CHAMPS = list.sort(function(a, b) { return a.name.localeCompare(b.name); });
 }
 if (txtI) {
-const p2 = txtI.split("PARTE 2 - FICHA COMPLETA DOS ITENS")[1] || "";
-const secI = p2.split("PARTE 3 - RUNAS")[0] || "";
-const listI = [];
-secI.split("### ").slice(1).forEach(b => {
-const lines = b.split("\n").map(l => l.trim()).filter(Boolean);
-const name = lines[0];
-let price = "", cats = "", desc = [];
-lines.slice(1).forEach(l => {
-if (l.startsWith("Preço:")) price = l.replace("Preço:", "").replace("ouro","").trim();
-else if (l.startsWith("Categorias:")) cats = l.replace("Categorias:", "").trim();
-else if (!l.startsWith("Receita:") && !l.startsWith("Aprimora") && !l.startsWith("Usado em:") && !l.startsWith("Descrição:")) desc.push(l);
+var p2 = txtI.split("PARTE 2 - FICHA COMPLETA DOS ITENS")[1] || "";
+var secI = p2.split("PARTE 3 - RUNAS")[0] || "";
+var listI = [];
+secI.split("### ").slice(1).forEach(function(b) {
+var lines = b.split("\n").map(function(l) { return l.trim(); }).filter(Boolean);
+var name = lines[0];
+var price = "", cats = "", desc = [];
+lines.slice(1).forEach(function(l) {
+if (l.indexOf("Preço:") === 0) price = l.replace("Preço:", "").replace("ouro", "").trim();
+else if (l.indexOf("Categorias:") === 0) cats = l.replace("Categorias:", "").trim();
+else if (l.indexOf("Receita:") !== 0 && l.indexOf("Aprimora") !== 0 && l.indexOf("Usado em:") !== 0 && l.indexOf("Descrição:") !== 0) desc.push(l);
 });
-if (cats.includes("Tier Base") || cats.includes("Tier Médio") || cats === "-") return;
-const text = desc.join(" | ");
-const low = text.toLowerCase();
-const tags = [];
-if (low.includes("salva-vidas")) tags.push("salva_vidas");
-if (low.includes("escudo")) tags.push("escudo");
-if (low.includes("feridas dolorosas")) tags.push("corta_cura");
-if (low.includes("resistência mágica") || low.includes("resistencia magica")) tags.push("mr");
-if (low.includes("armadura")) tags.push("armadura");
+if (cats.indexOf("Tier Base") !== -1 || cats.indexOf("Tier Médio") !== -1 || cats === "-") return;
+var text = desc.join(" | ");
+var low = text.toLowerCase();
+var tags = [];
+if (low.indexOf("salva-vidas") !== -1) tags.push("salva_vidas");
+if (low.indexOf("escudo") !== -1) tags.push("escudo");
+if (low.indexOf("feridas dolorosas") !== -1) tags.push("corta_cura");
+if (low.indexOf("resistência mágica") !== -1 || low.indexOf("resistencia magica") !== -1) tags.push("mr");
+if (low.indexOf("armadura") !== -1) tags.push("armadura");
 if (name === "Gume do Infinito") tags.push("gume");
 if (name === "Dança da Morte") tags.push("danca_morte");
-listI.push({ name, price, tags, text });
+listI.push({ name: name, price: price, tags: tags, text: text });
 });
 if (listI.length > 0) ITEMS = listI;
 }
 renderHome();
 });
 document.getElementById("homeSearch").addEventListener("input", renderHome);
-document.querySelectorAll(".role-btn").forEach(btn => {
-btn.addEventListener("click", () => {
-document.querySelectorAll(".role-btn").forEach(b => b.classList.remove("active"));
-btn.classList.add("active");
-currentRole = btn.getAttribute("data-role");
+var roleBtns = document.querySelectorAll(".role-btn");
+for (var r = 0; r < roleBtns.length; r++) {
+roleBtns[r].addEventListener("click", function() {
+for (var j = 0; j < roleBtns.length; j++) roleBtns[j].classList.remove("active");
+this.classList.add("active");
+currentRole = this.getAttribute("data-role");
 renderHome();
 });
-});
+}
 function renderHome() {
-const q = document.getElementById("homeSearch").value.toLowerCase();
-const grid = document.getElementById("cardsGrid");
+var q = document.getElementById("homeSearch").value.toLowerCase();
+var grid = document.getElementById("cardsGrid");
 grid.innerHTML = "";
-const filtered = CHAMPS.filter(c => {
-const matchName = c.name.toLowerCase().includes(q);
-const matchRole = currentRole === "ALL" || c.role === currentRole;
-return matchName && matchRole;
+var filtered = CHAMPS.filter(function(c) {
+return c.name.toLowerCase().indexOf(q) !== -1 && (currentRole === "ALL" || c.role === currentRole);
 });
-filtered.forEach(c => {
-const card = document.createElement("div");
+filtered.forEach(function(c) {
+var card = document.createElement("div");
 card.className = "champ-card";
-const mainTag = c.tags[0] ? c.tags[0].replace("_", " ").toUpperCase() : "VERSÁTIL";
-card.innerHTML = <img src="${getChampPhoto(c.name)}" alt="${c.name}" onerror="this.style.opacity=0.2"><div class="card-body"><div class="card-name">${c.name}</div><div class="card-role">${c.role}</div><div class="card-tags">${mainTag}</div></div>;
-card.onclick = () => openChampionPage(c);
+var mainTag = c.tags[0] ? c.tags[0].replace("_", " ").toUpperCase() : "VERSATIL";
+card.innerHTML = '' + c.name + '' + c.role + '' + mainTag + '';
+card.onclick = function() { openChampionPage(c); };
 grid.appendChild(card);
 });
 }
@@ -309,7 +309,7 @@ document.getElementById("detailView").style.display = "block";
 window.scrollTo(0, 0);
 renderDetailPage();
 }
-document.getElementById("btnBack").onclick = () => {
+document.getElementById("btnBack").onclick = function() {
 document.getElementById("detailView").style.display = "none";
 document.getElementById("homeView").style.display = "block";
 };
@@ -317,92 +317,102 @@ document.getElementById("enemySearch").addEventListener("input", renderDetailPag
 document.getElementById("itemSearch").addEventListener("input", renderDetailPage);
 function renderDetailPage() {
 if (!activeHero) return;
-document.getElementById("heroHeader").innerHTML = <img src="${getChampPhoto(activeHero.name)}"><div><h1>${activeHero.name}</h1><p>${activeHero.title} • Rota Principal: <strong>${activeHero.role}</strong></p><div>${activeHero.tags.map(t => #${t}).join("")}</div></div>;
-document.getElementById("skillsGrid").innerHTML = activeHero.skills.map(s => <div class="skill-row"><div><span class="skill-key">${s.key}</span><strong>${s.name}</strong></div><div class="skill-text">${s.text}</div></div>).join("");
-const eSlots = document.getElementById("enemySlots");
+var pillsHtml = activeHero.tags.map(function(t) { return '#' + t + ''; }).join("");
+document.getElementById("heroHeader").innerHTML = '' + activeHero.name + '' + activeHero.title + ' • Rota: ' + activeHero.role + '' + pillsHtml + '';
+document.getElementById("skillsGrid").innerHTML = activeHero.skills.map(function(s) {
+return '' + s.key + '' + s.name + '' + s.text + '';
+}).join("");
+var eSlots = document.getElementById("enemySlots");
 eSlots.innerHTML = "";
-for (let i = 0; i < 5; i++) {
-const e = enemies[i];
-const div = document.createElement("div");
+for (var i = 0; i < 5; i++) {
+(function(idx) {
+var e = enemies[idx];
+var div = document.createElement("div");
 div.className = "e-slot" + (e ? " filled" : "");
 if (e) {
-div.innerHTML = <img src="${getChampPhoto(e.champ.name)}"><strong style="cursor:pointer" onclick="window.removeEnemy(${i})">${e.champ.name} ✕</strong>;
-const sel = document.createElement("select");
-sel.innerHTML = <option value="normal" ${e.state==='normal'?'selected':''}>Normal</option><option value="fed" ${e.state==='fed'?'selected':''}>🔥 Feedado</option><option value="weak" ${e.state==='weak'?'selected':''}>💤 Fraco</option>;
-sel.onchange = ev => { e.state = ev.target.value; renderDetailPage(); };
+div.innerHTML = '' + e.champ.name + ' ✕';
+div.querySelector("strong").onclick = function() { enemies.splice(idx, 1); renderDetailPage(); };
+var sel = document.createElement("select");
+sel.innerHTML = '<option value="normal"' + (e.state === "normal" ? " selected" : "") + '>Normal<option value="fed"' + (e.state === "fed" ? " selected" : "") + '>🔥 Feedado<option value="weak"' + (e.state === "weak" ? " selected" : "") + '>💤 Fraco';
+sel.onchange = function(ev) { e.state = ev.target.value; renderDetailPage(); };
 div.appendChild(sel);
 } else {
-div.textContent = Inimigo ${i + 1};
+div.textContent = "Inimigo " + (idx + 1);
 }
 eSlots.appendChild(div);
+})(i);
 }
-const qE = document.getElementById("enemySearch").value.toLowerCase();
-const miniList = document.getElementById("miniChampList");
+var qE = document.getElementById("enemySearch").value.toLowerCase();
+var miniList = document.getElementById("miniChampList");
 miniList.innerHTML = "";
-CHAMPS.filter(c => c.name.toLowerCase().includes(qE)).forEach(c => {
-const isSel = enemies.some(x => x.champ.name === c.name);
-const btn = document.createElement("button");
+CHAMPS.filter(function(c) { return c.name.toLowerCase().indexOf(qE) !== -1; }).forEach(function(c) {
+var isSel = enemies.some(function(x) { return x.champ.name === c.name; });
+var btn = document.createElement("button");
 btn.type = "button";
 btn.className = "mini-btn" + (isSel ? " selected" : "");
-btn.innerHTML = <img src="${getChampPhoto(c.name)}"> ${c.name};
-btn.onclick = () => {
-const idx = enemies.findIndex(x => x.champ.name === c.name);
+btn.innerHTML = ' ' + c.name;
+btn.onclick = function() {
+var idx = enemies.findIndex(function(x) { return x.champ.name === c.name; });
 if (idx > -1) enemies.splice(idx, 1);
 else if (enemies.length < 5) enemies.push({ champ: c, state: "normal" });
 renderDetailPage();
 };
 miniList.appendChild(btn);
 });
-const bSlots = document.getElementById("buildSlots");
+var bSlots = document.getElementById("buildSlots");
 bSlots.innerHTML = "";
-for (let i = 0; i < 6; i++) {
-const it = build[i];
-const d = document.createElement("div");
+for (var k = 0; k < 6; k++) {
+(function(idx) {
+var it = build[idx];
+var d = document.createElement("div");
 d.className = "b-slot" + (it ? " filled" : "");
-d.innerHTML = it ? <small style="color:var(--blue);font-weight:800">SLOT ${i+1}</small><strong>${it.name}</strong> : Slot ${i+1};
-if (it) d.onclick = () => { build.splice(i, 1); renderDetailPage(); };
+d.innerHTML = it ? 'SLOT ' + (idx + 1) + '' + it.name + '' : 'Slot ' + (idx + 1);
+if (it) d.onclick = function() { build.splice(idx, 1); renderDetailPage(); };
 bSlots.appendChild(d);
+})(k);
 }
-const activeE = enemies.filter(x => x.state !== "weak");
-const eTags = activeE.flatMap(x => x.champ.tags);
-const countT = t => eTags.filter(x => x === t).length;
-const qI = document.getElementById("itemSearch").value.toLowerCase();
-const shop = document.getElementById("shopList");
+var activeE = enemies.filter(function(x) { return x.state !== "weak"; });
+var eTags = [];
+activeE.forEach(function(x) { eTags = eTags.concat(x.champ.tags); });
+var countT = function(t) { return eTags.filter(function(x) { return x === t; }).length; };
+var qI = document.getElementById("itemSearch").value.toLowerCase();
+var shop = document.getElementById("shopList");
 shop.innerHTML = "";
-ITEMS.filter(it => it.name.toLowerCase().includes(qI) || it.text.toLowerCase().includes(qI)).forEach(it => {
-let obg = "";
-if (it.tags.includes("corta_cura") && countT("cura_alta") >= 1) obg = "Obrigatório: Corta-Cura";
-if (it.name === "Limite da Razão" && (countT("dano_magico") >= 2 || eTags.includes("dano_magico_por_armadura") || (eTags.includes("ult_dano_magico") && countT("mobilidade_burst") >= 1))) obg = "Alta Prioridade: MR + AS";
-if (it.tags.includes("salva_vidas") && (countT("mobilidade_burst") >= 1 || eTags.includes("dano_real"))) obg = "Sobrevivência Anti-Burst";
-const card = document.createElement("div");
+ITEMS.filter(function(it) { return it.name.toLowerCase().indexOf(qI) !== -1 || it.text.toLowerCase().indexOf(qI) !== -1; }).forEach(function(it) {
+var obg = "";
+if (it.tags.indexOf("corta_cura") !== -1 && countT("cura_alta") >= 1) obg = "Obrigatório: Corta-Cura";
+if (it.name === "Limite da Razão" && (countT("dano_magico") >= 2 || eTags.indexOf("dano_magico_por_armadura") !== -1 || (eTags.indexOf("ult_dano_magico") !== -1 && countT("mobilidade_burst") >= 1))) obg = "Alta Prioridade: MR + AS";
+if (it.tags.indexOf("salva_vidas") !== -1 && (countT("mobilidade_burst") >= 1 || eTags.indexOf("dano_real") !== -1)) obg = "Sobrevivência Anti-Burst";
+var card = document.createElement("div");
 card.className = "item-tile" + (obg ? " obg" : "");
-card.innerHTML = ${obg ? ${obg}
- : ""}<strong>${it.name}</strong> <span style="float:right;color:var(--gold);font-weight:700;font-size:0.78rem">${it.price}g</span><div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">${it.text.slice(0, 85)}...</div>;
-card.onclick = () => { if (build.length < 6) { build.push(it); renderDetailPage(); } };
+card.innerHTML = (obg ? '' + obg + '
+' : '') + '' + it.name + ' ' + it.price + 'g' + it.text.slice(0, 85) + '...';
+card.onclick = function() { if (build.length < 6) { build.push(it); renderDetailPage(); } };
 shop.appendChild(card);
 });
-const msgs = [];
+var msgs = [];
 if (countT("mobilidade_burst") >= 1) {
 msgs.push({ t: "green", h: "🛡️ Runa Secundária Recomendada: Osso Revestido", b: "Segura o burst inicial mesmo se sair atrás na rota. Use o tempo de recarga dela como janela para avançar." });
 }
-if (build.filter(x => x.tags.includes("salva_vidas")).length >= 2) {
+if (build.filter(function(x) { return x.tags.indexOf("salva_vidas") !== -1; }).length >= 2) {
 msgs.push({ t: "red", h: "⛔ Erro: Passiva Salva-Vidas Duplicada", b: "Dois itens com Salva-Vidas não acumulam escudo." });
 }
-if (build.filter(x => x.tags.includes("escudo")).length >= 2) {
+if (build.filter(function(x) { return x.tags.indexOf("escudo") !== -1; }).length >= 2) {
 msgs.push({ t: "gold", h: "⚠️ Excesso de Escudo", b: "Dois itens completos de escudo atrasam seu pico de dano." });
 }
-if (build[0] && build[0].tags.includes("gume")) {
+if (build[0] && build[0].tags.indexOf("gume") !== -1) {
 msgs.push({ t: "gold", h: "📉 Curva Ruim: Gume de 1º Item", b: "Gume precisa de taxa de crítico acumulada. Deixe para o 3º ou 4º slot." });
 }
-if (eTags.includes("dano_real") && build.some(x => x.tags.includes("danca_morte"))) {
+if (eTags.indexOf("dano_real") !== -1 && build.some(function(x) { return x.tags.indexOf("danca_morte") !== -1; })) {
 msgs.push({ t: "red", h: "💀 Armadilha: Dança da Morte vs Dano Real", b: "Dança da Morte não mitiga dano real. Prefira escudo (Sterak ou Arco-escudo)." });
 }
-if (eTags.includes("dano_magico_por_armadura") && !build.some(x => x.tags.includes("mr"))) {
+if (eTags.indexOf("dano_magico_por_armadura") !== -1 && !build.some(function(x) { return x.tags.indexOf("mr") !== -1; })) {
 msgs.push({ t: "red", h: "🐢 Armadilha Rammus: Sem Resistência Mágica", b: "O dano refletido do Rammus é MÁGICO e escala com a armadura dele." });
 }
 document.getElementById("diagnosisFeed").innerHTML = msgs.length
-? msgs.map(m => <div class="alert alert-${m.t}"><strong>${m.h}</strong><br>${m.b}</div>).join("")
-: <div class="alert alert-blue"><strong>Pronto para montar a partida de ${activeHero.name}!</strong><br>Selecione os inimigos acima e clique nos itens da loja para ver os counters e runas.</div>;
+? msgs.map(function(m) { return '' + m.h + '
+' + m.b + ''; }).join("")
+: 'Pronto para montar a partida de ' + activeHero.name + '!
+Selecione os inimigos acima e clique nos itens da loja para ver os counters e runas.';
 }
-window.removeEnemy = idx => { enemies.splice(idx, 1); renderDetailPage(); };
 renderHome();
