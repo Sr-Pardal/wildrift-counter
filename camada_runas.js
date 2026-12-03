@@ -111,7 +111,7 @@ window.CAMADA_RUNAS = (function() {
   }
 
   function processarFilaRunas() {
-    if (rodandoR >= 2 || filaR.length === 0) return;
+    if (rodandoR >= 1 || filaR.length === 0) return;
     var nome = filaR.shift();
     if (PRONTAS_RUNAS[nome]) return processarFilaRunas();
     var en = WIKI_RUNES[nome];
@@ -120,13 +120,17 @@ window.CAMADA_RUNAS = (function() {
     rodandoR++;
     var dest = wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(en + "_rune.png");
     var img = new Image();
+    img.referrerPolicy = "no-referrer";
     img.onload = function() {
       PRONTAS_RUNAS[nome] = dest;
-      document.querySelectorAll("img[data-r-name='" + nome.replace(/'/g, "\\'") + "']").forEach(function(el) { el.src = dest; });
+      document.querySelectorAll("img[data-r-name='" + nome.replace(/'/g, "\\'") + "']").forEach(function(el) {
+        el.referrerPolicy = "no-referrer";
+        el.src = dest;
+      });
       rodandoR--;
-      setTimeout(processarFilaRunas, 220);
+      setTimeout(processarFilaRunas, 350);
     };
-    img.onerror = function() { rodandoR--; setTimeout(processarFilaRunas, 300); };
+    img.onerror = function() { rodandoR--; setTimeout(processarFilaRunas, 450); };
     img.src = dest;
   }
 
@@ -227,6 +231,7 @@ window.CAMADA_RUNAS = (function() {
       "<div style='display:flex;flex-wrap:wrap;'>" + leftHtml + rightHtml + "</div>" + spHtml + "</div>";
 
     el.querySelectorAll("img").forEach(function(img) {
+      img.referrerPolicy = "no-referrer";
       img.onerror = function() { this.onerror = null; this.src = fallback(this.alt || "RN"); };
     });
 
