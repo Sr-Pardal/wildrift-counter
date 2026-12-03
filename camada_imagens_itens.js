@@ -1,5 +1,5 @@
 window.CAMADA_IMAGENS_ITENS = (function() {
-  var CACHE_KEY = "rift_mapa_itens_v2";
+  var CACHE_KEY = "rift_mapa_itens_v3";
   var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
   var wikiHost = ["https://wiki", "leagueoflegends", "com"].join(".");
   var versaoRiot = localStorage.getItem("rift_versao_riot") || "16.23.1";
@@ -7,50 +7,38 @@ window.CAMADA_IMAGENS_ITENS = (function() {
   var MAPA_RIOT = {};
   try { MAPA_RIOT = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch (e) {}
 
-  // Mapa PT -> EN para puxar a arte oficial exclusiva do Wild Rift na Wiki
   var MAPA_WIKI_EN = {
-    "gume do infinito": "Infinity_Edge",
-    "limite da razão": "Wit's_End",
-    "arco-escudo imortal": "Immortal_Shieldbow",
-    "sinal de sterak": "Sterak's_Gage",
-    "dança da morte": "Death's_Dance",
-    "lembrete mortal": "Mortal_Reminder",
-    "morellonomicon": "Morellonomicon",
-    "coração congelado": "Frozen_Heart",
-    "placa gargolítica": "Gargoyle_Enchant",
-    "flechatroz de yun tal": "Yun_Tal_Wildarrows",
-    "sedenta por sangue": "Bloodthirster",
-    "rei destruído": "Blade_of_the_Ruined_King",
-    "força da trindade": "Trinity_Force",
-    "cutelo negro": "Black_Cleaver",
-    "ruptor divino": "Divine_Sunderer",
-    "coração de aço": "Heartsteel",
-    "armadura de espinhos": "Thornmail",
-    "presságio de randuin": "Randuin's_Omen",
-    "semblante espiritual": "Spirit_Visage",
-    "força da natureza": "Force_of_Nature",
-    "capuz da morte de rabadon": "Rabadon's_Deathcap",
-    "cajado do vazio": "Void_Staff",
-    "ampulheta de zhonya": "Stasis_Enchant",
-    "tormento de liandry": "Liandry's_Torment",
-    "dente de na'shor": "Nashor's_Tooth",
-    "perdição de lich": "Lich_Bane",
-    "criafendas": "Riftmaker",
-    "presa da serpente": "Serpent's_Fang",
-    "anjo guardião": "Guardian_Angel",
-    "mandíbula de malmortius": "Maw_of_Malmortius",
-    "botas galvanizadas de aço": "Plated_Steelcaps",
-    "passos de mercúrio": "Mercury's_Treads",
-    "grevas vorazes": "Gluttonous_Greaves",
-    "botas da rapidez": "Boots_of_Swiftness",
-    "botas ionianas da lucidez": "Ionian_Boots_of_Lucidity",
-    "botas de mana": "Boots_of_Mana",
+    "abraço de seraph": "Seraph's_Embrace", "cajado do arcanjo": "Archangel's_Staff",
+    "armadura de espinhos": "Thornmail", "bastão das eras": "Rod_of_Ages",
+    "cajado do vazio": "Void_Staff", "canhão fumegante": "Rapid_Firecannon",
+    "coração congelado": "Frozen_Heart", "coração de aço": "Heartsteel",
+    "crepúsculo de draktharr": "Duskblade_of_Draktharr", "gume do infinito": "Infinity_Edge",
+    "limite da razão": "Wit's_End", "arco-escudo imortal": "Immortal_Shieldbow",
+    "sinal de sterak": "Sterak's_Gage", "dança da morte": "Death's_Dance",
+    "lembrete mortal": "Mortal_Reminder", "morellonomicon": "Morellonomicon",
+    "placa gargolítica": "Gargoyle_Enchant", "flechatroz de yun tal": "Yun_Tal_Wildarrows",
+    "sedenta por sangue": "Bloodthirster", "rei destruído": "Blade_of_the_Ruined_King",
+    "força da trindade": "Trinity_Force", "cutelo negro": "Black_Cleaver",
+    "ruptor divino": "Divine_Sunderer", "presságio de randuin": "Randuin's_Omen",
+    "semblante espiritual": "Spirit_Visage", "força da natureza": "Force_of_Nature",
+    "capuz da morte de rabadon": "Rabadon's_Deathcap", "ampulheta de zhonya": "Stasis_Enchant",
+    "tormento de liandry": "Liandry's_Torment", "dente de na'shor": "Nashor's_Tooth",
+    "perdição de lich": "Lich_Bane", "criafendas": "Riftmaker",
+    "presa da serpente": "Serpent's_Fang", "anjo guardião": "Guardian_Angel",
+    "mandíbula de malmortius": "Maw_of_Malmortius", "a coletora": "The_Collector",
+    "colhedor de essência": "Essence_Reaver", "convergência de zeke": "Zeke's_Convergence",
+    "espada longa": "Long_Sword", "adaga": "Dagger", "tomo amplificador": "Amplifying_Tome",
+    "cristal de rubi": "Ruby_Crystal", "cristal de safira": "Sapphire_Crystal",
+    "couraça de pano": "Cloth_Armor", "manto anula-magia": "Null-Magic_Mantle",
+    "botas galvanizadas de aço": "Plated_Steelcaps", "passos de mercúrio": "Mercury's_Treads",
+    "grevas vorazes": "Gluttonous_Greaves", "botas da rapidez": "Boots_of_Swiftness",
+    "botas ionianas da lucidez": "Ionian_Boots_of_Lucidity", "botas de mana": "Boots_of_Mana",
     "grevas do berserker": "Berserker's_Greaves"
   };
 
-  var FOTOS_WR_PRONTAS = {};
-  var filaWiki = [];
-  var rodandoWiki = 0;
+  var FOTOS_WR = {};
+  var fila = [];
+  var rodando = 0;
 
   fetch(ddragonHost + "/api/versions.json")
     .then(function(r) { return r.json(); })
@@ -63,22 +51,19 @@ window.CAMADA_IMAGENS_ITENS = (function() {
     .then(function(r) { return r ? r.json() : null; })
     .then(function(json) {
       if (!json || !json.data) return;
-      var novoMapa = {};
+      var novo = {};
       Object.keys(json.data).forEach(function(id) {
-        var nomePt = (json.data[id].name || "").toLowerCase().trim();
-        if (nomePt && !novoMapa[nomePt]) novoMapa[nomePt] = id + ".png";
+        var n = (json.data[id].name || "").toLowerCase().trim();
+        if (n && !novo[n]) novo[n] = id + ".png";
       });
-      MAPA_RIOT = novoMapa;
+      MAPA_RIOT = novo;
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(MAPA_RIOT)); } catch (e) {}
       if (typeof window.atualizarPainelTatico === "function") window.atualizarPainelTatico();
-    })
-    .catch(function() {});
+    }).catch(function() {});
 
-  function urlWikiItem(nomePt) {
-    var chave = (nomePt || "").toLowerCase().trim();
-    var nomeEn = MAPA_WIKI_EN[chave];
-    if (!nomeEn) return null;
-    return wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(nomeEn + "_item_WR.png");
+  function urlWiki(chave) {
+    var en = MAPA_WIKI_EN[chave];
+    return en ? (wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(en + "_item_WR.png")) : null;
   }
 
   function gerarFallback(nome) {
@@ -87,62 +72,34 @@ window.CAMADA_IMAGENS_ITENS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  function processarUpgradeWiki() {
-    if (rodandoWiki >= 2 || filaWiki.length === 0) return;
+  function processarFila() {
+    if (rodando >= 2 || fila.length === 0) return;
+    var item = fila.shift();
+    if (FOTOS_WR[item.chave]) { atualizarDom(item.chave, FOTOS_WR[item.chave]); return processarFila(); }
+    var dest = urlWiki(item.chave);
+    if (!dest) return processarFila();
 
-    var item = filaWiki.shift();
-    if (FOTOS_WR_PRONTAS[item.chave]) {
-      atualizarImgsItem(item.chave, FOTOS_WR_PRONTAS[item.chave]);
-      processarUpgradeWiki();
-      return;
-    }
-
-    var destinoWR = urlWikiItem(item.chave);
-    if (!destinoWR) {
-      processarUpgradeWiki();
-      return;
-    }
-
-    rodandoWiki++;
-    var pre = new Image();
-    pre.onload = function() {
-      FOTOS_WR_PRONTAS[item.chave] = destinoWR;
-      atualizarImgsItem(item.chave, destinoWR);
-      rodandoWiki--;
-      setTimeout(processarUpgradeWiki, 400);
-    };
-    pre.onerror = function() {
-      rodandoWiki--;
-      setTimeout(processarUpgradeWiki, 600);
-    };
-    pre.src = destinoWR;
+    rodando++;
+    var img = new Image();
+    img.onload = function() { FOTOS_WR[item.chave] = dest; atualizarDom(item.chave, dest); rodando--; setTimeout(processarFila, 350); };
+    img.onerror = function() { rodando--; setTimeout(processarFila, 500); };
+    img.src = dest;
   }
 
-  function atualizarImgsItem(chave, url) {
-    var imgs = document.querySelectorAll("img[data-item-key='" + chave.replace(/'/g, "\\'") + "']");
-    for (var i = 0; i < imgs.length; i++) {
-      imgs[i].src = url;
-    }
+  function atualizarDom(chave, url) {
+    document.querySelectorAll("img[data-item-key='" + chave.replace(/'/g, "\\'") + "']").forEach(function(el) { el.src = url; });
   }
 
-  function pegarUrlItem(nomeItem) {
-    var chave = (nomeItem || "").toLowerCase().trim();
-    if (FOTOS_WR_PRONTAS[chave]) return FOTOS_WR_PRONTAS[chave];
-
-    // Agenda upgrade silencioso para arte exclusiva do Wild Rift
-    if (MAPA_WIKI_EN[chave] && filaWiki.every(function(x) { return x.chave !== chave; })) {
-      filaWiki.push({ chave: chave });
-      setTimeout(processarUpgradeWiki, 100);
+  function pegarUrl(nome) {
+    var chave = (nome || "").toLowerCase().trim();
+    if (FOTOS_WR[chave]) return FOTOS_WR[chave];
+    if (MAPA_WIKI_EN[chave] && fila.every(function(x) { return x.chave !== chave; })) {
+      fila.push({ chave: chave });
+      setTimeout(processarFila, 100);
     }
-
-    if (MAPA_RIOT[chave]) {
-      return ddragonHost + "/cdn/" + versaoRiot + "/img/item/" + MAPA_RIOT[chave];
-    }
-    return urlWikiItem(chave) || gerarFallback(nomeItem);
+    if (MAPA_RIOT[chave]) return ddragonHost + "/cdn/" + versaoRiot + "/img/item/" + MAPA_RIOT[chave];
+    return urlWiki(chave) || gerarFallback(nome);
   }
 
-  return {
-    url: pegarUrlItem,
-    fallback: gerarFallback
-  };
+  return { url: pegarUrl, fallback: gerarFallback };
 })();
