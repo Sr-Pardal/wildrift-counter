@@ -10,6 +10,12 @@ window.CAMADA_LOJA = (function() {
     return String(str || "").replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   }
 
+  function fotoCampeao(nome) {
+    var cardHome = document.querySelector("#gradeHome img[data-champ='" + nome.replace(/'/g, "\\'") + "']");
+    if (cardHome && cardHome.src && cardHome.src.indexOf("data:image") === -1) return cardHome.src;
+    return window.CAMADA_IMAGENS.url(nome);
+  }
+
   function obterTagsInimigas() {
     var tags = [];
     inimigos.filter(function(x) { return x.state !== "weak"; }).forEach(function(x) {
@@ -45,6 +51,7 @@ window.CAMADA_LOJA = (function() {
       "<div style='font-size:0.74rem;font-weight:800;color:#94a3b8;letter-spacing:0.5px;border-bottom:1px solid #1e293b;padding-bottom:4px;margin-bottom:8px;'>" + titulo + "</div>" +
       "<div style='display:flex;flex-wrap:wrap;gap:10px;'>" + cards + "</div></div>";
   }
+
   function renderizar(campeaoAtual, todosCampeoes) {
     var box = document.getElementById("areaTaticaCamada4");
     if (!box) return;
@@ -64,19 +71,19 @@ window.CAMADA_LOJA = (function() {
         return "<button type='button' data-cat-loja='" + c + "' style='background:" + (on?"linear-gradient(90deg,#1e293b,#334155)":"transparent") + ";color:" + (on?"#f59e0b":"#94a3b8") + ";border:none;border-left:" + (on?"3px solid #f59e0b":"3px solid transparent") + ";padding:10px 12px;text-align:left;font-size:0.78rem;font-weight:800;cursor:pointer;text-transform:uppercase;'>" + c + "</button>";
       }).join("") + "</div>";
 
-    var filtrados = itensDb.filter(function(it) {
-      var matchCat = filtroItem ? true : (it.cats.indexOf(catAtiva) !== -1);
-      var matchTxt = !filtroItem || it.nome.toLowerCase().indexOf(filtroItem) !== -1 || it.desc.toLowerCase().indexOf(filtroItem) !== -1;
-      return matchCat && matchTxt;
+    var matchTxtFn = function(it) {
+      return !filtroItem || it.nome.toLowerCase().indexOf(filtroItem) !== -1 || it.desc.toLowerCase().indexOf(filtroItem) !== -1;
+    };
+
+    var completos = itensDb.filter(function(x) {
+      return x.tier === "COMPLETO" && (filtroItem ? true : x.cats.indexOf(catAtiva) !== -1) && matchTxtFn(x);
     });
+    var medios = itensDb.filter(function(x) { return x.tier === "MEDIO" && matchTxtFn(x); });
+    var basicos = itensDb.filter(function(x) { return x.tier === "BASICO" && matchTxtFn(x); });
 
-    var completos = filtrados.filter(function(x) { return x.tier === "COMPLETO"; });
-    var medios = filtrados.filter(function(x) { return x.tier === "MEDIO"; });
-    var basicos = filtrados.filter(function(x) { return x.tier === "BASICO"; });
-
-    var colCentroHtml = "<div style='flex:1;padding:12px;max-height:360px;overflow-y:auto;'>" +
+    var colCentroHtml = "<div style='flex:1;padding:12px;max-height:380px;overflow-y:auto;'>" +
       "<input type='text' id='inBuscaItemLoja' value='" + escHtml(filtroItem) + "' placeholder='Buscar item em todas as categorias...' style='width:100%;padding:7px 10px;background:#09111e;color:#fff;border:1px solid #334155;border-radius:5px;margin-bottom:12px;box-sizing:border-box;font-size:0.8rem;'>" +
-      blocoItensTier(catAtiva === "Botas" ? "APRIMORADO" : "ITENS COMPLETOS", completos, tagsInim) +
+      blocoItensTier(catAtiva === "Botas" ? "APRIMORADO" : "ITENS COMPLETOS (" + catAtiva.toUpperCase() + ")", completos, tagsInim) +
       blocoItensTier("TIER MÉDIO", medios, tagsInim) +
       blocoItensTier("BÁSICO / PREPARAÇÕES BÁSICAS", basicos, tagsInim) + "</div>";
 
@@ -116,36 +123,34 @@ window.CAMADA_LOJA = (function() {
       var e = inimigos[i];
       if (e) {
         barraInimigosHtml += "<div style='width:90px;background:#0f1b33;border:2px solid #dc2626;border-radius:8px;padding:6px;text-align:center;color:#fff;'>" +
-          "<img data-rem-inim='" + i + "' src='" + window.CAMADA_IMAGENS.url(e.champ.nome) + "' data-fb-nome='" + escHtml(e.champ.nome) + "' style='width:46px;height:46px;border-radius:6px;cursor:pointer;display:block;margin:0 auto 4px;'>" +
+          "<img data-rem-inim='" + i + "' src='" + fotoCampeao(e.champ.nome) + "' data-fb-nome='" + escHtml(e.champ.nome) + "' style='width:46px;height:46px;border-radius:6px;cursor:pointer;display:block;margin:0 auto 4px;'>" +
           "<div style='font-size:0.7rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + escHtml(e.champ.nome) + "</div>" +
           "<select data-est-inim='" + i + "' style='width:100%;margin-top:4px;font-size:0.66rem;background:#1e293b;color:#fff;border:none;border-radius:3px;'>" +
             "<option value='normal'" + (e.state==="normal"?" selected":"") + ">Normal</option>" +
             "<option value='fed'" + (e.state==="fed"?" selected":"") + ">🔥 Feedado</option>" +
-            "<option value='weak'" + (e.state==="weak"?" selected":"") + ">💤 Fraco</option>" +
-          "</select></div>";
-      } else {
-        barraInimigosHtml += "<div style='width:90px;height:98px;background:#f8fafc;border:2px dashed #94a3b8;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.72rem;color:#64748b;font-weight:700;'>Inimigo " + (i + 1) + "</div>";
-      }
-    }
-    barraInimigosHtml += "</div>";
-
-    var selecaoMiniHtml = "<div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;max-height:200px;overflow-y:auto;padding:4px;'>" +
-      todosCampeoes.filter(function(c) { return c.nome.toLowerCase().indexOf(filtroInimigo) !== -1; }).map(function(c) {
-        var sel = inimigos.some(function(x) { return x.champ.nome === c.nome; });
-        return "<div data-tog-inim='" + escHtml(c.nome) + "' style='background:#0f1b33;color:#fff;border-radius:6px;padding:4px;text-align:center;cursor:pointer;border:" + (sel?"2px solid #dc2626":"1px solid #cbd5e1") + ";opacity:" + (sel?"0.45":"1") + ";'>" +
-          "<img src='" + window.CAMADA_IMAGENS.url(c.nome) + "' data-fb-nome='" + escHtml(c.nome) + "' style='width:42px;height:42px;border-radius:5px;display:block;margin:0 auto 2px;'>" +
-          "<div style='font-size:0.64rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + escHtml(c.nome) + "</div></div>";
-      }).join("") + "</div>";
-
-    var alertas = [];
-    if (contar("mobilidade_burst") >= 1) alertas.push({ c: "#16a34a", bg: "#f0fdf4", t: "#14532d", h: "🛡️ Runa Recomendada: Osso Revestido", b: "Segura o burst inicial mesmo se sair atrás na rota. Respeite o tempo de recarga dela como janela." });
-    if (contar("controle_grupo") >= 2) alertas.push({ c: "#2563eb", bg: "#eff6ff", t: "#1e3a8a", h: "⛓️ Runa & Feitiço Anti-CC: Perseverança / Purificar", b: "O time inimigo acumula múltiplas fontes de Controle de Grupo." });
-    if (build.filter(function(x) { return x.tags.indexOf("salva_vidas") !== -1; }).length >= 2) alertas.push({ c: "#dc2626", bg: "#fef2f2", t: "#7f1d1d", h: "⛔ Erro: Passiva Salva-Vidas Duplicada", b: "Dois itens com Salva-Vidas não acumulam escudo." });
-    if (build[0] && build[0].tags.indexOf("gume") !== -1) alertas.push({ c: "#f59e0b", bg: "#fffbeb", t: "#78350f", h: "📉 Curva Ruim: Gume de 1º Item", b: "Deixe o Gume do Infinito para o 3º ou 4º slot após acumular crítico." });
-    if (tagsInim.indexOf("dano_real") !== -1 && build.some(function(x) { return x.tags.indexOf("danca_morte") !== -1; })) alertas.push({ c: "#dc2626", bg: "#fef2f2", t: "#7f1d1d", h: "💀 Dança da Morte vs Dano Real", b: "Dança da Morte não mitiga dano real. Prefira escudo (Sterak ou Arco-escudo)." });
-
-    var diagHtml = alertas.length
-      ? alertas.map(function(a) { return "<div style='background:" + a.bg + ";border-left:5px solid " + a.c + ";color:" + a.t + ";padding:10px 12px;border-radius:6px;margin-bottom:8px;font-size:0.86rem;'><strong>" + a.h + "</strong><br>" + a.b + "</div>"; }).join("")
+"<option value='weak'" + (e.state==="weak"?" selected":"") + ">💤 Fraco" +
+"";
+} else {
+barraInimigosHtml += "Inimigo " + (i + 1) + "";
+}
+}
+barraInimigosHtml += "";
+var selecaoMiniHtml = "" +
+todosCampeoes.filter(function(c) { return c.nome.toLowerCase().indexOf(filtroInimigo) !== -1; }).map(function(c) {
+var sel = inimigos.some(function(x) { return x.champ.nome === c.nome; });
+return "" +
+"" +
+"" + escHtml(c.nome) + "";
+}).join("") + "";
+var alertas = [];
+if (contar("mobilidade_burst") >= 1) alertas.push({ c: "#16a34a", bg: "#f0fdf4", t: "#14532d", h: "🛡️ Runa Recomendada: Osso Revestido", b: "Segura o burst inicial mesmo se sair atrás na rota. Respeite o tempo de recarga dela como janela." });
+if (contar("controle_grupo") >= 2) alertas.push({ c: "#2563eb", bg: "#eff6ff", t: "#1e3a8a", h: "⛓️ Runa & Feitiço Anti-CC: Perseverança / Purificar", b: "O time inimigo acumula múltiplas fontes de Controle de Grupo." });
+if (build.filter(function(x) { return x.tags.indexOf("salva_vidas") !== -1; }).length >= 2) alertas.push({ c: "#dc2626", bg: "#fef2f2", t: "#7f1d1d", h: "⛔ Erro: Passiva Salva-Vidas Duplicada", b: "Dois itens com Salva-Vidas não acumulam escudo." });
+if (build[0] && build[0].tags.indexOf("gume") !== -1) alertas.push({ c: "#f59e0b", bg: "#fffbeb", t: "#78350f", h: "📉 Curva Ruim: Gume de 1º Item", b: "Deixe o Gume do Infinito para o 3º ou 4º slot após acumular crítico." });
+if (tagsInim.indexOf("dano_real") !== -1 && build.some(function(x) { return x.tags.indexOf("danca_morte") !== -1; })) alertas.push({ c: "#dc2626", bg: "#fef2f2", t: "#7f1d1d", h: "💀 Dança da Morte vs Dano Real", b: "Dança da Morte não mitiga dano real. Prefira escudo (Sterak ou Arco-escudo)." });
+var diagHtml = alertas.length
+? alertas.map(function(a) { return "" + a.h + "
+" + a.b + ""; }).join("")
 : "Selecione os 5 inimigos abaixo da loja e monte sua prévia de itemização para receber os alertas.";
 box.innerHTML =
 "Loja de Itens (Wild Rift)" + avisoTxt + lojaCompletaHtml + "" +
