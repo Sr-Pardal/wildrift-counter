@@ -21,17 +21,18 @@
   .card .nome { padding: 8px 4px 2px; font-weight: 800; font-size: 0.85rem; text-transform: uppercase; }
   .card .rota { padding-bottom: 8px; font-size: 0.7rem; color: #f59e0b; font-weight: 700; }
 
-  /* PÁGINA INTERNA DO CAMPEÃO */
   .detalhe { display: none; max-width: 1120px; margin: 0 auto; padding: 24px 20px; }
   .voltar { background: #0f1b33; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; margin-bottom: 16px; }
   .topo-heroi { background: #0f1b33; color: #fff; padding: 20px; border-radius: 10px; display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
   .topo-heroi img { width: 80px; height: 80px; border-radius: 10px; border: 3px solid #f59e0b; }
   .secao { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
   .secao h2 { margin: 0 0 12px; font-size: 1rem; color: #0f1b33; border-left: 4px solid #f59e0b; padding-left: 10px; text-transform: uppercase; }
+  .skill-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; margin-bottom: 8px; font-size: 0.86rem; }
   .slots5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
-  .slot-e { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 8px; padding: 8px; text-align: center; min-height: 82px; font-size: 0.78rem; }
+  .slot-e { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 8px; padding: 8px; text-align: center; min-height: 92px; font-size: 0.78rem; }
   .slot-e.cheio { border-style: solid; border-color: #dc2626; background: #fef2f2; }
   .slot-e img { width: 36px; height: 36px; border-radius: 6px; display: block; margin: 0 auto 4px; }
+  .slot-e select { margin-top: 4px; font-size: 0.72rem; padding: 2px; }
   .mini-lista { display: flex; flex-wrap: wrap; gap: 6px; max-height: 150px; overflow-y: auto; }
   .mini-btn { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 5px 9px; border-radius: 5px; font-size: 0.78rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
   .mini-btn img { width: 20px; height: 20px; border-radius: 4px; }
@@ -55,7 +56,7 @@
 <div class="home" id="telaHome">
   <h1>RIFTTACTICS</h1>
   <p class="sub">Wild Rift Champion Build, Counter & Curva Guides</p>
-  <input type="text" class="busca" id="buscaHome" placeholder="Pesquisar entre todos os campeões...">
+  <input type="text" class="busca" id="buscaHome" placeholder="Pesquisar campeão...">
   <div class="roles" id="rotasBar">
     <button class="ativo" data-r="ALL">Todas as Rotas</button>
     <button data-r="BARON">Barão</button>
@@ -70,6 +71,11 @@
 <div class="detalhe" id="telaDetalhe">
   <button class="voltar" id="btnVoltar">← Voltar para Todos os Campeões</button>
   <div class="topo-heroi" id="topoHeroi"></div>
+
+  <div class="secao">
+    <h2>Habilidades & Mecânicas Principais</h2>
+    <div id="listaSkills"></div>
+  </div>
 
   <div class="secao">
     <h2>1. Composição Inimiga (Selecione até 5 oponentes)</h2>
@@ -90,91 +96,137 @@
   </div>
 </div>
 
-<script src="campeoes_wr.js"></script>
 <script>
-// Monta o link da foto sem risco de encurtamento na cópia
-var HOST_RIOT = ["https://ddragon", "leagueoflegends", "com/cdn/14.23.1/img/champion/"].join(".");
-function fotoCampeao(id) {
-  return HOST_RIOT + id + ".png";
-}
+var HOST = "https://ddragon" + "://";
+function foto(id) { return HOST + id + ".png"; }
 
-var LISTA = window.BASE_CAMPEOES || [
-  {n:"Jinx",i:"Jinx",r:"DUO",t:["dano_fisico"]},
-  {n:"Soraka",i:"Soraka",r:"SUPPORT",t:["cura_alta"]}
+var DADOS = [
+  {n:"Aatrox",i:"Aatrox",r:"BARON",t:["cura_alta"],s:"Q: Dano em área com knock-up | R: Cura amplificada e velocidade"},
+  {n:"Ahri",i:"Ahri",r:"MID",t:["dano_magico","mobilidade_burst"],s:"E: Encanto (CC) | R: 3 avanços rápidos com burst mágico"},
+  {n:"Akali",i:"Akali",r:"MID",t:["dano_magico","mobilidade_burst"],s:"W: Bomba de Fumaça (invisibilidade) | R: Execução mágica"},
+  {n:"Alistar",i:"Alistar",r:"SUPPORT",t:["controle_grupo","armadura_extrema"],s:"W+Q: Combo de arremesso ao ar | R: Reduz 75% de todo dano"},
+  {n:"Ashe",i:"Ashe",r:"DUO",t:["controle_grupo","ult_dano_magico"],s:"Passiva: Lentidão constante | R: Flecha global (Stun + Dano Mágico)"},
+  {n:"Blitzcrank",i:"Blitzcrank",r:"SUPPORT",t:["controle_grupo","escudo"],s:"Q: Puxão | E: Knock-up | R: Silêncio + quebra escudos"},
+  {n:"Caitlyn",i:"Caitlyn",r:"DUO",t:["dano_fisico","critico"],s:"Passiva: Bem na Mira | W: Armadilhas | R: Tiro Certeiro"},
+  {n:"Camille",i:"Camille",r:"BARON",t:["dano_real","mobilidade_burst"],s:"Q2: Dano Verdadeiro alto | R: Ultimato Hextec (isola alvo)"},
+  {n:"Darius",i:"Darius",r:"BARON",t:["dano_real","cura_alta"],s:"Q: Cura até 45% vida perdida | R: Guilhotina (Dano Verdadeiro)"},
+  {n:"Diana",i:"Diana",r:"MID",t:["dano_magico","mobilidade_burst"],s:"E: Avanço resetável | R: Puxa e explode em área"},
+  {n:"Dr. Mundo",i:"DrMundo",r:"BARON",t:["cura_alta","vida_alta"],s:"Passiva: Imune ao 1º CC | R: Regeneração massiva de vida"},
+  {n:"Ekko",i:"Ekko",r:"JUNGLE",t:["dano_magico","mobilidade_burst"],s:"Passiva: Explosão no 3º hit | R: Volta no tempo, cura e explode"},
+  {n:"Evelynn",i:"Evelynn",r:"JUNGLE",t:["dano_magico","mobilidade_burst"],s:"Passiva: Camuflagem | W: Encanto + reduz MR | R: Execução"},
+  {n:"Ezreal",i:"Ezreal",r:"DUO",t:["dano_fisico","dano_magico"],s:"Q: Disparo Místico | E: Translocação Arcana (escape)"},
+  {n:"Fiora",i:"Fiora",r:"BARON",t:["dano_real","dano_real_vida_max","cura_alta"],s:"Passiva: Pontos Vitais (Dano Verdadeiro % vida máxima + cura)"},
+  {n:"Fizz",i:"Fizz",r:"MID",t:["dano_magico","mobilidade_burst"],s:"E: Intangível + burst mágico | R: Tubarão (knock-up)"},
+  {n:"Garen",i:"Garen",r:"BARON",t:["dano_real","armadura_extrema"],s:"W: Escudo + Tenacidade | R: Justiça Demaciana (Dano Verdadeiro)"},
+  {n:"Irelia",i:"Irelia",r:"BARON",t:["dano_fisico","cura_alta","mobilidade_burst"],s:"Q: Avanço com cura | E: Stun em linha | R: Desarma/lentidão"},
+  {n:"Jax",i:"Jax",r:"BARON",t:["dano_fisico","dano_magico"],s:"E: Contra-Ataque (esquiva ataques básicos + stun)"},
+  {n:"Jayce",i:"Jayce",r:"BARON",t:["dano_fisico","mobilidade_burst"],s:"Q+E Canhão: Poke físico pesado | Q Martelo: Salto explosivo"},
+  {n:"Jhin",i:"Jhin",r:"DUO",t:["dano_fisico","critico"],s:"4º Tiro: Crítico garantido + dano na vida perdida"},
+  {n:"Jinx",i:"Jinx",r:"DUO",t:["dano_fisico","critico"],s:"Q: Foguetes (+alcance) / Metralhadora (+AS) | Passiva: Velocidade no abate"},
+  {n:"Kai'Sa",i:"Kaisa",r:"DUO",t:["dano_fisico","dano_magico"],s:"Passiva: Explosão % vida perdida | E: Invisibilidade | R: Escudo + dash"},
+  {n:"Katarina",i:"Katarina",r:"MID",t:["dano_magico","mobilidade_burst"],s:"Passiva: Reseta cooldowns no abate | R: Lótus da Morte (Corta-cura)"},
+  {n:"Kayn",i:"Kayn",r:"JUNGLE",t:["dano_fisico","mobilidade_burst","cura_alta"],s:"Atravessa paredes | Forma Vermelha: Cura absurda % vida"},
+  {n:"Kha'Zix",i:"Khazix",r:"JUNGLE",t:["dano_fisico","mobilidade_burst"],s:"Passiva: Dano isolado | E: Salto | R: Invisibilidade"},
+{n:"Lee Sin",i:"LeeSin",r:"JUNGLE",t:["dano_fisico","mobilidade_burst"],s:"Q: Chute Sônico | R: Fúria do Dragão (chuta alvo)"},
+{n:"Leona",i:"Leona",r:"SUPPORT",t:["controle_grupo","armadura_extrema"],s:"Q + E + R: Cadeia completa de atordoamentos"},
+{n:"Lulu",i:"Lulu",r:"SUPPORT",t:["escudo","controle_grupo"],s:"W: Polimorfia | E: Escudo + Pix | R: Crescimento (vida extra + knock-up)"},
+{n:"Lux",i:"Lux",r:"MID",t:["dano_magico","escudo","controle_grupo"],s:"Q: Enraíza 2 alvos | W: Escudo em área | R: Centelha Final"},
+{n:"Malphite",i:"Malphite",r:"BARON",t:["armadura_extrema","controle_grupo","dano_magico"],s:"E: Reduz velocidade de ataque | R: Força Incontrolável (knock-up)"},
+{n:"Master Yi",i:"MasterYi",r:"JUNGLE",t:["dano_real","dano_fisico"],s:"E: Dano Verdadeiro ao contato | R: Imune a lentidão + AS"},
+{n:"Miss Fortune",i:"MissFortune",r:"DUO",t:["dano_fisico","critico"],s:"R: Metendo Bala (cone massivo de dano físico)"},
+{n:"Morgana",i:"Morgana",r:"SUPPORT",t:["dano_magico","controle_grupo","escudo"],s:"Q: 3s de enraizamento | E: Escudo Negro (imune a CC mágico)"},
+{n:"Nautilus",i:"Nautilus",r:"SUPPORT",t:["controle_grupo","escudo","armadura_extrema"],s:"Passiva: Enraíza no ataque | Q: Âncora | R: Carga de Profundidade"},
+{n:"Olaf",i:"Olaf",r:"JUNGLE",t:["dano_real","cura_alta"],s:"E: Dano Verdadeiro | R: Ragnarok (Imune a CC + AD)"},
+{n:"Pyke",i:"Pyke",r:"SUPPORT",t:["dano_real","mobilidade_burst"],s:"Q: Puxão | R: Execução verdadeira que ignora escudos"},
+{n:"Rammus",i:"Rammus",r:"JUNGLE",t:["dano_magico_por_armadura","armadura_extrema"],s:"W: Reflete DANO MÁGICO baseado na armadura | E: Provocação"},
+{n:"Rengar",i:"Rengar",r:"JUNGLE",t:["dano_fisico","mobilidade_burst"],s:"R: Camuflagem + salto explosivo em 1 segundo"},
+{n:"Sett",i:"Sett",r:"BARON",t:["dano_real","escudo","vida_alta"],s:"W: Casca-Grossa (Escudo gigante + Dano Verdadeiro no centro)"},
+{n:"Soraka",i:"Soraka",r:"SUPPORT",t:["cura_alta","dano_magico"],s:"W: Cura contínua | E: Silêncio/Enraizar | R: Cura global"},
+{n:"Sylas",i:"Sylas",r:"MID",t:["cura_alta","dano_magico","mobilidade_burst"],s:"W: Avanço com cura alta | R: Rouba a ultimate inimiga"},
+{n:"Thresh",i:"Thresh",r:"SUPPORT",t:["controle_grupo","escudo"],s:"Q: Sentença | W: Lanterna (salva aliado) | E: Esfolar"},
+{n:"Tristana",i:"Tristana",r:"DUO",t:["dano_fisico","critico","mobilidade_burst"],s:"W: Salto Foguete (reseta no abate) | E: Carga Explosiva"},
+{n:"Trundle",i:"Trundle",r:"BARON",t:["rouba_status","cura_alta"],s:"R: Subjugar (Rouba vida, armadura e MR do alvo)"},
+{n:"Vayne",i:"Vayne",r:"DUO",t:["dano_real","dano_real_vida_max"],s:"W: 3º ataque causa Dano Verdadeiro % Vida Máxima | R: Invisibilidade"},
+{n:"Vel'Koz",i:"Velkoz",r:"MID",t:["dano_real","dano_magico"],s:"Passiva: 3 acertos causam Dano Verdadeiro | R: Raio Desintegrador"},
+{n:"Vladimir",i:"Vladimir",r:"BARON",t:["cura_alta","dano_magico"],s:"Q: Transfusão (cura alta) | W: Poça de Sangue (intangível)"},
+{n:"Warwick",i:"Warwick",r:"JUNGLE",t:["cura_alta","controle_grupo"],s:"Passiva: Cura abaixo de 50% vida | R: Supressão"},
+{n:"Yasuo",i:"Yasuo",r:"MID",t:["dano_fisico","critico","escudo"],s:"W: Parede de Vento (bloqueia projéteis) | R: Último Suspiro"},
+{n:"Yone",i:"Yone",r:"BARON",t:["dano_fisico","dano_magico","critico","escudo"],s:"E: Desatar da Alma | R: Destino Selado (knock-up em área)"},
+{n:"Yuumi",i:"Yuumi",r:"SUPPORT",t:["cura_alta","escudo"],s:"W: Fica inalvejável no aliado | E: Cura + Velocidade | R: Enraíza"},
+{n:"Zed",i:"Zed",r:"MID",t:["dano_fisico","mobilidade_burst"],s:"W: Sombra | R: Marca Fatal (explosão física retardada)"}
 ];
-
 var ITENS = [
-  {nome:"Limite da Razão",tags:["mr","tenacidade","as"],desc:"+45 MR, +20% Tenacidade, +50% Velocidade de Ataque."},
-  {nome:"Flechatroz de Yun Tal",tags:["critico","as"],desc:"+50 AD, +35% AS, até 25% Crítico."},
-  {nome:"Arco-escudo Imortal",tags:["escudo","salva_vidas","critico"],desc:"Salva-vidas: escudo anti-burst abaixo de 35% de vida."},
-  {nome:"Gume do Infinito",tags:["critico","gume"],desc:"+75 AD, +25% Crítico. Críticos causam 230% de dano."},
-  {nome:"Sinal de Sterak",tags:["escudo","salva_vidas","tenacidade"],desc:"Salva-vidas: escudo absorve dano real + 20% Tenacidade."},
-  {nome:"Placa Gargolítica",tags:["escudo","armadura","mr"],desc:"Ativa gera escudo massivo baseado na vida."},
-  {nome:"Dança da Morte",tags:["danca_morte","armadura"],desc:"Converte burst em sangramento (não reduz dano real)."},
-  {nome:"Lembrete Mortal",tags:["corta_cura","penetracao"],desc:"+30% Penetração + 50% Corta-Cura."},
-  {nome:"Morellonomicon",tags:["corta_cura","ap"],desc:"+75 AP + 50% Corta-Cura."},
-  {nome:"Coração Congelado",tags:["armadura","reduz_as"],desc:"+80 Armadura e reduz AS inimiga em 25%."}
+{nome:"Limite da Razão",tags:["mr","tenacidade","as"],desc:"+45 MR, +20% Tenacidade, +50% Velocidade de Ataque."},
+{nome:"Flechatroz de Yun Tal",tags:["critico","as"],desc:"+50 AD, +35% AS, até 25% Crítico."},
+{nome:"Arco-escudo Imortal",tags:["escudo","salva_vidas","critico"],desc:"Salva-vidas: escudo anti-burst abaixo de 35% de vida."},
+{nome:"Gume do Infinito",tags:["critico","gume"],desc:"+75 AD, +25% Crítico. Críticos causam 230% de dano."},
+{nome:"Sinal de Sterak",tags:["escudo","salva_vidas","tenacidade"],desc:"Salva-vidas: escudo gigante absorve dano real + 20% Tenacidade."},
+{nome:"Placa Gargolítica",tags:["escudo","armadura","mr"],desc:"Ativa gera escudo massivo baseado na vida."},
+{nome:"Dança da Morte",tags:["danca_morte","armadura"],desc:"Converte burst em sangramento (não reduz dano real)."},
+{nome:"Lembrete Mortal",tags:["corta_cura","penetracao"],desc:"+30% Penetração + 50% Corta-Cura."},
+{nome:"Morellonomicon",tags:["corta_cura","ap"],desc:"+75 AP + 50% Corta-Cura."},
+{nome:"Coração Congelado",tags:["armadura","reduz_as"],desc:"+80 Armadura e reduz AS inimiga em 25%."}
 ];
-
 var rotaAtiva = "ALL";
 var heroiAtual = null;
 var inimigos = [];
 var build = [];
-
 function desenharHome() {
-  var q = document.getElementById("buscaHome").value.toLowerCase();
-  var grade = document.getElementById("gradeHome");
-  grade.innerHTML = "";
-
-  LISTA.filter(function(c) {
-    return c.n.toLowerCase().indexOf(q) !== -1 && (rotaAtiva === "ALL" || c.r === rotaAtiva);
-  }).forEach(function(c) {
-    var card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = "<img src='" + fotoCampeao(c.i) + "'><div class='nome'>" + c.n + "</div><div class='rota'>" + c.r + "</div>";
-    card.onclick = function() {
-      heroiAtual = c;
-      document.getElementById("telaHome").style.display = "none";
-      document.getElementById("telaDetalhe").style.display = "block";
-      window.scrollTo(0, 0);
-      desenharDetalhe();
-    };
-    grade.appendChild(card);
-  });
+var q = document.getElementById("buscaHome").value.toLowerCase();
+var grade = document.getElementById("gradeHome");
+grade.innerHTML = "";
+DADOS.filter(function(c) {
+return c.n.toLowerCase().indexOf(q) !== -1 && (rotaAtiva === "ALL" || c.r === rotaAtiva);
+}).forEach(function(c) {
+var card = document.createElement("div");
+card.className = "card";
+card.innerHTML = "" + c.n + "" + c.r + "";
+card.onclick = function() {
+heroiAtual = c;
+document.getElementById("telaHome").style.display = "none";
+document.getElementById("telaDetalhe").style.display = "block";
+window.scrollTo(0, 0);
+desenharDetalhe();
+};
+grade.appendChild(card);
+});
 }
-
 function desenharDetalhe() {
-  if (!heroiAtual) return;
-  document.getElementById("topoHeroi").innerHTML = "<img src='" + fotoCampeao(heroiAtual.i) + "'><div><h2 style='margin:0;text-transform:uppercase;'>" + heroiAtual.n + "</h2><p style='margin:4px 0 0;color:#cbd5e1;'>Rota Principal: <strong>" + heroiAtual.r + "</strong></p></div>";
-
-  var s5 = document.getElementById("slotsInimigos");
-  s5.innerHTML = "";
-  for (var i = 0; i < 5; i++) {
-    (function(idx) {
-      var e = inimigos[idx];
-      var d = document.createElement("div");
-      d.className = "slot-e" + (e ? " cheio" : "");
-      if (e) {
-        d.innerHTML = "<img src='" + fotoCampeao(e.i) + "'><strong style='cursor:pointer'>" + e.n + " ✕</strong>";
-        d.onclick = function() { inimigos.splice(idx, 1); desenharDetalhe(); };
-      } else {
-        d.textContent = "Inimigo " + (idx + 1);
-      }
-      s5.appendChild(d);
-    })(i);
-  }
-
-  var qE = document.getElementById("buscaInimigo").value.toLowerCase();
-  var mList = document.getElementById("listaInimigos");
-  mList.innerHTML = "";
-  LISTA.filter(function(c) { return c.n.toLowerCase().indexOf(qE) !== -1; }).forEach(function(c) {var sel = inimigos.some(function(x) { return x.n === c.n; });
+if (!heroiAtual) return;
+document.getElementById("topoHeroi").innerHTML = "" + heroiAtual.n + "Rota Principal: " + heroiAtual.r + "";
+document.getElementById("listaSkills").innerHTML = "Resumo Mecânico: " + heroiAtual.s + "";
+var s5 = document.getElementById("slotsInimigos");
+s5.innerHTML = "";
+for (var i = 0; i < 5; i++) {
+(function(idx) {
+var e = inimigos[idx];
+var d = document.createElement("div");
+d.className = "slot-e" + (e ? " cheio" : "");
+if (e) {
+d.innerHTML = "" + e.champ.n + " ✕";
+d.querySelector("strong").onclick = function() { inimigos.splice(idx, 1); desenharDetalhe(); };
+var sel = document.createElement("select");
+sel.innerHTML = "<option value='normal'" + (e.state==="normal"?" selected":"") + ">Normal<option value='fed'" + (e.state==="fed"?" selected":"") + ">🔥 Feedado<option value='weak'" + (e.state==="weak"?" selected":"") + ">💤 Fraco";
+sel.onchange = function(ev) { e.state = ev.target.value; desenharDetalhe(); };
+d.appendChild(sel);
+} else {
+d.textContent = "Inimigo " + (idx + 1);
+}
+s5.appendChild(d);
+})(i);
+}
+var qE = document.getElementById("buscaInimigo").value.toLowerCase();
+var mList = document.getElementById("listaInimigos");
+mList.innerHTML = "";
+DADOS.filter(function(c) { return c.n.toLowerCase().indexOf(qE) !== -1; }).forEach(function(c) {
+var sel = inimigos.some(function(x) { return x.champ.n === c.n; });
 var b = document.createElement("button");
 b.className = "mini-btn" + (sel ? " sel" : "");
 b.innerHTML = " " + c.n;
 b.onclick = function() {
-var idx = inimigos.findIndex(function(x) { return x.n === c.n; });
+var idx = inimigos.findIndex(function(x) { return x.champ.n === c.n; });
 if (idx > -1) inimigos.splice(idx, 1);
-else if (inimigos.length < 5) inimigos.push(c);
+else if (inimigos.length < 5) inimigos.push({ champ: c, state: "normal" });
 desenharDetalhe();
 };
 mList.appendChild(b);
@@ -192,8 +244,9 @@ if (it) d.onclick = function() { build.splice(idx, 1); desenharDetalhe(); };
 s6.appendChild(d);
 })(k);
 }
+var ativos = inimigos.filter(function(x) { return x.state !== "weak"; });
 var tagsE = [];
-inimigos.forEach(function(x) { tagsE = tagsE.concat(x.t); });
+ativos.forEach(function(x) { tagsE = tagsE.concat(x.champ.t); });
 var loja = document.getElementById("listaLoja");
 loja.innerHTML = "";
 ITENS.forEach(function(it) {
@@ -210,7 +263,7 @@ loja.appendChild(c);
 });
 var msgs = [];
 if (tagsE.indexOf("mobilidade_burst") !== -1) msgs.push("Runa Recomendada: Osso Revestido
-Segura o burst inicial mesmo saindo atrás na rota. Jogue olhando o tempo de recarga dela.");
+Segura o burst inicial mesmo saindo atrás na rota. Jogue respeitando o tempo de recarga dela.");
 if (build.filter(function(x) { return x.tags.indexOf("salva_vidas") !== -1; }).length >= 2) msgs.push("Erro Crítico: Passiva Salva-Vidas Duplicada
 Dois itens Salva-Vidas não acumulam escudo.");
 if (build.filter(function(x) { return x.tags.indexOf("escudo") !== -1; }).length >= 2) msgs.push("Excesso de Escudo
@@ -221,7 +274,9 @@ if (tagsE.indexOf("dano_real") !== -1 && build.some(function(x) { return x.tags.
 Não mitiga dano real. Use escudo (Sterak ou Arco-escudo).");
 if (tagsE.indexOf("dano_magico_por_armadura") !== -1 && !build.some(function(x) { return x.tags.indexOf("mr") !== -1; })) msgs.push("Armadilha Rammus
 O reflexo dele é Dano Mágico baseado na armadura. Faça Resistência Mágica.");
-document.getElementById("painelDiagnostico").innerHTML = msgs.length ? msgs.join("") : "Selecione os 5 inimigos acima e monte sua ordem de compra na loja.";
+if (tagsE.indexOf("rouba_status") !== -1 && build.filter(function(x) { return x.tags.indexOf("armadura") !== -1; }).length >= 2) msgs.push("Inversão Trundle
+Muita armadura contra Trundle vira desvantagem na ult dele.");
+document.getElementById("painelDiagnostico").innerHTML = msgs.length ? msgs.join("") : "Selecione os 5 inimigos acima e clique nos itens da loja para ver os counters e runas.";
 }
 document.getElementById("buscaHome").oninput = desenharHome;
 document.getElementById("buscaInimigo").oninput = desenharDetalhe;
