@@ -1,4 +1,5 @@
 window.CAMADA_IMAGENS_ITENS = (function() {
+  var CACHE_WIKI = "rift_cdn_itens_wr_v1";
   var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
   var wikiHost = ["https://wiki", "leagueoflegends", "com"].join(".");
   var versaoRiot = localStorage.getItem("rift_versao_riot") || "16.23.1";
@@ -6,7 +7,9 @@ window.CAMADA_IMAGENS_ITENS = (function() {
   var MAPA_RIOT = {};
   try { MAPA_RIOT = JSON.parse(localStorage.getItem("rift_mapa_itens_v6") || "{}"); } catch (e) {}
 
-  // Mapa completo PT-BR -> Nome oficial na Wiki do Wild Rift (_item_WR.png)
+  var URLS_WR = {};
+  try { URLS_WR = JSON.parse(localStorage.getItem(CACHE_WIKI) || "{}"); } catch (e) {}
+
   var WIKI_WR = {
     "orbe do infinito": "Infinity_Orb",
     "ladrão de almas desperto": "Awakened_Soulstealer",
@@ -141,35 +144,37 @@ window.CAMADA_IMAGENS_ITENS = (function() {
     "passos imortais": "Immortal_Treads"
   };
 
-  var PRONTAS_WR = {};
-  var fila = [];
-  var rodando = 0;
+  var pendentesApi = [];
+  var timerApi = null;
 
-  // Atualiza automaticamente o catalogo do Data Dragon quando houver patch novo
-  fetch(ddragonHost + "/api/versions.json")
-    .then(function(r) { return r.json(); })
-    .then(function(v) {
-      var vAtual = (v && v[0]) ? v[0] : versaoRiot;
-      if (Object.keys(MAPA_RIOT).length > 0 && vAtual === versaoRiot) return null;
-      versaoRiot = vAtual;
-      return fetch(ddragonHost + "/cdn/" + versaoRiot + "/data/pt_BR/item.json");
-    })
-    .then(function(r) { return r ? r.json() : null; })
-    .then(function(json) {
-      if (!json || !json.data) return;
-      var novo = {};
-      Object.keys(json.data).forEach(function(id) {
-        var n = (json.data[id].name || "").toLowerCase().trim();
-        if (n && !novo[n]) novo[n] = id + ".png";
-      });
-      MAPA_RIOT = novo;
-      try { localStorage.setItem("rift_mapa_itens_v6", JSON.stringify(MAPA_RIOT)); } catch (e) {}
-      if (typeof window.atualizarPainelTatico === "function") window.atualizarPainelTatico();
-    }).catch(function() {});
+  // Busca as URLs reais direto da CDN da Wiki em lotes de 20 arquivos (1 unica requisicao HTTP)
+  function buscarLoteWiki() {
+    if (pendentesApi.length === 0) return;
+    var lote = pendentesApi.splice(0, 20);
+    var titulos = lote.map(function(x) { return "File:" + x.en + "_item_WR.png"; }).join("|");
 
-  function urlWiki(chave) {
-    var en = WIKI_WR[chave];
-    return en ? (wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(en + "_item_WR.png")) : null;
+    fetch(wikiHost + "/en-us/api.php?action=query&titles=" + encodeURIComponent(titulos) + "&prop=imageinfo&iiprop=url&format=json&origin=*")
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var pages = (data && data.query && data.query.pages) ? data.query.pages : {};
+        Object.keys(pages).forEach(function(pid) {
+          var pg = pages[pid];
+          if (pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].url) {
+            var fileNorm = (pg.title || "").replace("File:", "").replace("_item_WR.png", "").replace(/ /g, "_").toLowerCase();
+            lote.forEach(function(item) {
+              if (item.en.toLowerCase() === fileNorm) {
+                URLS_WR[item.chave] = pg.imageinfo[0].url;
+                document.querySelectorAll("img[data-item-key='" + item.chave.replace(/'/g, "\\'") + "']").forEach(function(el) {
+                  el.src = pg.imageinfo[0].url;
+                });
+              }
+            });
+          }
+        });
+        try { localStorage.setItem(CACHE_WIKI, JSON.stringify(URLS_WR)); } catch (e) {}
+        if (pendentesApi.length > 0) setTimeout(buscarLoteWiki, 300);
+      })
+      .catch(function() {});
   }
 
   function gerarFallback(nome) {
@@ -178,42 +183,17 @@ window.CAMADA_IMAGENS_ITENS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  function processarFila() {
-    if (rodando >= 2 || fila.length === 0) return;
-    var item = fila.shift();
-    if (PRONTAS_WR[item.chave]) {
-      document.querySelectorAll("img[data-item-key='" + item.chave.replace(/'/g, "\\'") + "']").forEach(function(el) { el.src = PRONTAS_WR[item.chave]; });
-      return processarFila();
-    }
-    var dest = urlWiki(item.chave);
-    if (!dest) return processarFila();
-
-    rodando++;
-    var img = new Image();
-    img.onload = function() {
-      PRONTAS_WR[item.chave] = dest;
-      document.querySelectorAll("img[data-item-key='" + item.chave.replace(/'/g, "\\'") + "']").forEach(function(el) { el.src = dest; });
-      rodando--;
-      setTimeout(processarFila, 280);
-    };
-    img.onerror = function() { rodando--; setTimeout(processarFila, 400); };
-    img.src = dest;
-  }
-
   function pegarUrl(nome) {
     var chave = (nome || "").toLowerCase().trim();
-    if (PRONTAS_WR[chave]) return PRONTAS_WR[chave];
+    if (URLS_WR[chave]) return URLS_WR[chave];
 
-    var temNoRiot = Boolean(MAPA_RIOT[chave]);
-
-    if (WIKI_WR[chave] && fila.every(function(x) { return x.chave !== chave; })) {
-      // Se o item NAO existe no LoL de PC, coloca na frente da fila da Wiki
-      if (!temNoRiot) fila.unshift({ chave: chave });
-      else fila.push({ chave: chave });
-      setTimeout(processarFila, 80);
+    if (WIKI_WR[chave] && pendentesApi.every(function(x) { return x.chave !== chave; })) {
+      pendentesApi.push({ chave: chave, en: WIKI_WR[chave] });
+      clearTimeout(timerApi);
+      timerApi = setTimeout(buscarLoteWiki, 120);
     }
 
-    if (temNoRiot) {
+    if (MAPA_RIOT[chave]) {
       return ddragonHost + "/cdn/" + versaoRiot + "/img/item/" + MAPA_RIOT[chave];
     }
     return gerarFallback(nome);
