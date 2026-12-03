@@ -1,6 +1,6 @@
 window.CAMADA_RUNAS = (function() {
   var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
-  var wikiHost = ["https://wiki", "leagueoflegends", "com"].join(".");
+  var wikiBase = ["wiki", "leagueoflegends", "com"].join(".") + "/en-us/Special:FilePath/";
 
   var sel = {
     essencial: "Fortalecimento",
@@ -107,9 +107,6 @@ window.CAMADA_RUNAS = (function() {
     "Fantasma": "SummonerHaste.png", "Golpear": "SummonerSmite.png", "Teleporte": "SummonerTeleport.png"
   };
 
-  var PRONTAS_RUNAS = {};
-  var filaR = [];
-  var rodandoR = 0;
   var slotAtivo = "essencial";
   var spellAtivo = 1;
 
@@ -119,37 +116,12 @@ window.CAMADA_RUNAS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  function processarFilaRunas() {
-    if (rodandoR >= 1 || filaR.length === 0) return;
-    var nome = filaR.shift();
-    if (PRONTAS_RUNAS[nome]) return processarFilaRunas();
-    var en = WIKI_RUNES[nome];
-    if (!en) return processarFilaRunas();
-
-    rodandoR++;
-    var dest = wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(en + "_rune.png");
-    var img = new Image();
-    img.referrerPolicy = "no-referrer";
-    img.onload = function() {
-      PRONTAS_RUNAS[nome] = dest;
-      document.querySelectorAll("img[data-r-name='" + nome.replace(/'/g, "\\'") + "']").forEach(function(el) {
-        el.referrerPolicy = "no-referrer";
-        el.onerror = function() { this.onerror = null; this.src = fallback(nome); };
-        el.src = dest;
-      });
-      rodandoR--;
-      setTimeout(processarFilaRunas, 350);
-    };
-    img.onerror = function() { rodandoR--; setTimeout(processarFilaRunas, 450); };
-    img.src = dest;
-  }
-
   function urlRuna(nome) {
-    if (PRONTAS_RUNAS[nome]) return PRONTAS_RUNAS[nome];
-    if (ICONES[nome]) return ddragonHost + "/cdn/img/perk-images/Styles/" + ICONES[nome];
-    if (WIKI_RUNES[nome] && filaR.indexOf(nome) === -1) {
-      filaR.push(nome);
-      setTimeout(processarFilaRunas, 80);
+    if (ICONES[nome]) {
+      return ddragonHost + "/cdn/img/perk-images/Styles/" + ICONES[nome];
+    }
+    if (WIKI_RUNES[nome]) {
+      return "https://wsrv.nl" + encodeURIComponent(wikiBase + WIKI_RUNES[nome] + "_rune.png");
     }
     return fallback(nome);
   }
@@ -243,7 +215,6 @@ window.CAMADA_RUNAS = (function() {
       "<div style='display:flex;flex-wrap:wrap;'>" + leftHtml + rightHtml + "</div>" + spHtml + "</div>";
 
     el.querySelectorAll("img").forEach(function(img) {
-      img.referrerPolicy = "no-referrer";
       img.onerror = function() { this.onerror = null; this.src = fallback(this.alt || "RN"); };
     });
 
