@@ -3,334 +3,194 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RiftTactics - Analisador Tático Wild Rift</title>
+<title>RiftTactics — Guias & Analisador de Composição Wild Rift</title>
 <style>
   :root {
-    --bg: #080b12; --card: #111622; --card2: #192132; --border: #2a354b;
-    --text: #f1f5f9; --muted: #94a3b8; --gold: #eab308; --green: #22c55e;
-    --red: #ef4444; --yellow: #f59e0b; --blue: #3b82f6;
+    --bg: #0b0e14; --surface: #131822; --card: #192130; --hover: #222c40;
+    --border: #2a364d; --text: #f8fafc; --muted: #94a3b8;
+    --accent: #3b82f6; --gold: #f59e0b; --green: #10b981; --red: #ef4444;
   }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); margin: 0; padding: 14px; }
-  .container { max-width: 1360px; margin: 0 auto; }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 0; }
 
-  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
-  h1 { margin: 0; font-size: 1.3rem; color: var(--gold); }
-  .badge { background: var(--card2); border: 1px solid var(--gold); color: var(--gold); padding: 4px 10px; border-radius: 14px; font-size: 0.78rem; font-weight: bold; }
+  /* TELA 1: HOME ESTILO WILDRIFTFIRE */
+  .home-hero { text-align: center; padding: 45px 20px 25px; max-width: 820px; margin: 0 auto; }
+  .logo-title { font-size: 2.2rem; font-weight: 900; letter-spacing: 1px; margin: 0; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .logo-badge { background: var(--accent); color: #fff; width: 42px; height: 42px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+  .logo-sub { color: var(--muted); font-size: 0.98rem; margin: 8px 0 24px; }
 
-  .main-grid { display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 14px; align-items: start; }
-  @media (max-width: 950px) { .main-grid { grid-template-columns: 1fr; } }
+  .search-box { width: 100%; max-width: 560px; margin: 0 auto 18px; position: relative; }
+  .search-box input { width: 100%; padding: 14px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: #fff; font-size: 1rem; outline: none; transition: 0.2s; }
+  .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.2); }
 
-  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 14px; }
-  .panel h2 { margin: 0 0 10px; font-size: 1rem; color: #fff; display: flex; justify-content: space-between; align-items: center; }
-  .panel h2 span { font-size: 0.75rem; color: var(--muted); font-weight: normal; }
+  .role-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .role-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 9px 16px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.5px; cursor: pointer; text-transform: uppercase; transition: 0.15s; }
+  .role-btn:hover { background: var(--hover); color: #fff; }
+  .role-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-  input[type="text"] { width: 100%; padding: 8px 12px; background: #090d16; border: 1px solid var(--border); color: #fff; border-radius: 6px; font-size: 0.88rem; margin-bottom: 10px; }
-  input[type="text"]:focus { outline: none; border-color: var(--gold); }
+  .tokens-container { max-width: 1120px; margin: 15px auto 50px; padding: 0 20px; }
+  .tokens-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 14px; }
+  .token-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center; cursor: pointer; transition: 0.15s; }
+  .token-card:hover { transform: translateY(-4px); border-color: var(--accent); background: var(--card); }
+  .token-card img { width: 68px; height: 68px; border-radius: 10px; object-fit: cover; background: #070a10; display: block; margin: 0 auto 8px; }
+  .token-card span { display: block; font-size: 0.84rem; font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .champ-scroll { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; max-height: 190px; overflow-y: auto; padding-right: 4px; }
-  .c-btn { background: var(--card2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 4px; text-align: center; cursor: pointer; transition: 0.1s; }
-  .c-btn:hover { border-color: var(--gold); }
-  .c-btn.sel { border-color: var(--gold); background: #2c3549; color: var(--gold); font-weight: bold; }
-  .c-btn img { width: 36px; height: 36px; border-radius: 6px; display: block; margin: 0 auto 4px; background: #090d16; }
-  .c-btn div { font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* TELA 2: PÁGINA INTERNA DO CAMPEÃO + COMPOSIÇÃO */
+  .detail-view { display: none; max-width: 1240px; margin: 0 auto; padding: 20px; }
+  .back-btn { background: var(--card); border: 1px solid var(--border); color: #fff; padding: 9px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; margin-bottom: 18px; display: inline-flex; align-items: center; gap: 6px; }
+  .back-btn:hover { border-color: var(--accent); background: var(--hover); }
 
-  .skill-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
-  .s-tab { background: #090d16; border: 1px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
-  .s-tab.active { background: var(--gold); color: #000; border-color: var(--gold); }
-  .skill-detail { background: #090d16; border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 0.83rem; line-height: 1.4; color: #cbd5e1; max-height: 150px; overflow-y: auto; }
-  .tag-mini { display: inline-block; background: #1e293b; color: var(--gold); font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; margin: 2px 2px 6px 0; }
+  .champ-header { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 18px; margin-bottom: 20px; flex-wrap: wrap; }
+  .champ-header img { width: 84px; height: 84px; border-radius: 12px; border: 2px solid var(--gold); }
+  .champ-header h2 { margin: 0; font-size: 1.6rem; color: #fff; }
+  .champ-header p { margin: 4px 0 8px; color: var(--muted); font-size: 0.92rem; }
+  .pill { display: inline-block; background: var(--card); border: 1px solid var(--border); color: var(--gold); font-size: 0.75rem; padding: 3px 9px; border-radius: 5px; margin-right: 5px; font-weight: 600; }
 
-  .enemies-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .e-chip { background: #1e293b; border: 1px solid var(--red); border-radius: 6px; padding: 5px 8px; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; }
-  .e-chip select { background: #090d16; color: #fff; border: 1px solid var(--border); font-size: 0.75rem; border-radius: 4px; padding: 2px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 20px; }
+  .panel h3 { margin: 0 0 14px; font-size: 1.05rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.5px; }
 
-  .slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px; }
-  .slot { background: #090d16; border: 1px dashed var(--border); border-radius: 6px; padding: 6px; min-height: 54px; text-align: center; cursor: pointer; font-size: 0.75rem; display: flex; flex-direction: column; justify-content: center; }
-  .slot.filled { border-style: solid; border-color: var(--blue); background: #132240; }
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+  .skill-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .skill-badge { background: var(--accent); color: #fff; font-weight: 800; font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; margin-right: 6px; }
+  .skill-text { font-size: 0.82rem; color: #cbd5e1; line-height: 1.45; margin-top: 6px; }
 
-  .cat-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-  .cat-btn { background: #090d16; border: 1px solid var(--border); color: var(--muted); padding: 4px 9px; border-radius: 5px; cursor: pointer; font-size: 0.76rem; }
-  .cat-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .builder-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; align-items: start; }
+  @media (max-width: 920px) { .builder-grid { grid-template-columns: 1fr; } }
 
-  .shop-scroll { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 6px; max-height: 270px; overflow-y: auto; padding-right: 4px; }
-  .item-card { background: var(--card2); border: 1px solid var(--border); border-radius: 6px; padding: 8px; cursor: pointer; font-size: 0.8rem; }
-  .item-card:hover { border-color: var(--blue); }
-  .item-card.obg { border: 1.5px solid var(--gold); background: rgba(234,179,8,0.09); }
-  .obg-tag { background: var(--gold); color: #000; font-size: 0.65rem; font-weight: bold; padding: 1px 5px; border-radius: 3px; display: inline-block; margin-bottom: 3px; }
+  /* INIMIGOS */
+  .enemy-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
+  .e-box { background: var(--bg); border: 1px dashed var(--border); border-radius: 8px; padding: 8px 4px; text-align: center; min-height: 82px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--muted); }
+  .e-box.filled { border-style: solid; border-color: var(--red); color: #fff; }
+  .e-box img { width: 34px; height: 34px; border-radius: 6px; margin-bottom: 4px; }
+  .e-box select { background: var(--card); color: #fff; border: 1px solid var(--border); font-size: 0.68rem; border-radius: 4px; margin-top: 4px; width: 92%; }
+  .mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; max-height: 210px; overflow-y: auto; }
+  .mini-token { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 6px 4px; text-align: center; cursor: pointer; font-size: 0.72rem; }
+  .mini-token.sel { border-color: var(--red); background: rgba(239,68,68,0.15); }
+  .mini-token img { width: 34px; height: 34px; border-radius: 6px; display: block; margin: 0 auto 3px; }
 
-  .alert { padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; border-left: 4px solid; font-size: 0.84rem; line-height: 1.4; }
-  .alert-red { background: rgba(239,68,68,0.14); border-color: var(--red); }
-  .alert-yellow { background: rgba(245,158,11,0.14); border-color: var(--yellow); }
-  .alert-green { background: rgba(34,197,94,0.14); border-color: var(--green); }
-  .alert-blue { background: rgba(59,130,246,0.14); border-color: var(--blue); }
+  /* LOJA E SLOTS */
+  .slots-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px; }
+  .b-slot { background: var(--bg); border: 1px dashed var(--border); border-radius: 8px; padding: 8px 4px; min-height: 62px; text-align: center; cursor: pointer; font-size: 0.72rem; display: flex; flex-direction: column; justify-content: center; }
+  .b-slot.filled { border-style: solid; border-color: var(--accent); background: rgba(59,130,246,0.12); }
+  .shop-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 8px; max-height: 250px; overflow-y: auto; }
+  .item-tile { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px; cursor: pointer; }
+  .item-tile:hover { border-color: var(--accent); }
+  .item-tile.obg { border: 2px solid var(--gold); background: rgba(245,158,11,0.1); }
+  .tag-obg { background: var(--gold); color: #000; font-size: 0.65rem; font-weight: 800; padding: 2px 5px; border-radius: 4px; display: inline-block; margin-bottom: 3px; }
+
+  .alert { padding: 12px; border-radius: 8px; margin-bottom: 8px; border-left: 4px solid; font-size: 0.85rem; line-height: 1.45; }
+  .alert-red { background: rgba(239,68,68,0.12); border-color: var(--red); }
+  .alert-gold { background: rgba(245,158,11,0.12); border-color: var(--gold); }
+  .alert-green { background: rgba(16,185,129,0.12); border-color: var(--green); }
+  .alert-blue { background: rgba(59,130,246,0.12); border-color: var(--blue); }
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <h1>⚔️ RiftTactics — Analisador de Draft, Curva & Runas</h1>
-    <div class="badge" id="statusBadge">Carregando...</div>
-  </header>
 
-  <div class="main-grid">
-    <div>
-      <div class="panel">
-        <h2>1. Seu Campeão <span id="allyCount"></span></h2>
-        <input type="text" id="searchAlly" placeholder="Digite para filtrar seu campeão...">
-        <div class="champ-scroll" id="allyGrid"></div>
+<!-- ==================== TELA 1: VITRINE DE CAMPEÕES ==================== -->
+<div id="homeView">
+  <div class="home-hero">
+    <h1 class="logo-title"><span class="logo-badge">W</span> RIFTTACTICS</h1>
+    <p class="logo-sub">Guias Dinâmicos, Curva de Ouro & Analisador de Composição do Wild Rift</p>
 
-        <div id="skillPanel" style="display:none; margin-top:12px; border-top:1px solid var(--border); padding-top:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <strong id="heroTitle" style="color:var(--gold); font-size:0.95rem;"></strong>
-            <div id="heroTags"></div>
-          </div>
-          <div class="skill-tabs" id="skillTabs"></div>
-          <div class="skill-detail" id="skillDetail"></div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>2. Composição Inimiga (Até 5) <span id="enemyCount">0/5</span></h2>
-        <div class="enemies-row" id="selectedEnemies"></div>
-        <input type="text" id="searchEnemy" placeholder="Digite para filtrar inimigo...">
-        <div class="champ-scroll" id="enemyGrid"></div>
-      </div>
+    <div class="search-box">
+      <input type="text" id="homeSearch" placeholder="Pesquisar todos os campeões...">
     </div>
 
-    <div>
-      <div class="panel">
-        <h2>3. Ordem de Compra (Curva) & Loja Inteligente</h2>
-        <div class="slots" id="buildSlots"></div>
-        <div class="cat-tabs" id="catTabs"></div>
-        <input type="text" id="searchItem" placeholder="Filtrar item por nome ou efeito...">
-        <div class="shop-scroll" id="shopGrid"></div>
-      </div>
+    <div class="role-bar" id="roleBar"></div>
+  </div>
 
-      <div class="panel">
-        <h2>4. Diagnóstico Tático, Counters & Runas</h2>
-        <div id="diagnosisBox"></div>
-      </div>
-    </div>
+  <div class="tokens-container">
+    <div class="tokens-grid" id="tokensGrid"></div>
   </div>
 </div>
 
-<!-- AQUI ESTAVA O ERRO: AGORA APONTA EXATAMENTE PARA OS SEUS DOIS ARQUIVOS -->
-<script src="dados_brutos.js"></script>
-<script src="dados_itens.js"></script>
+<!-- ==================== TELA 2: DETALHES DO CAMPEÃO & BUILD ==================== -->
+<div id="detailView" class="detail-view">
+  <button class="back-btn" id="backBtn">← Voltar para Todos os Campeões</button>
+
+  <div class="champ-header" id="champHeader"></div>
+
+  <div class="panel">
+    <h3>Habilidades & Mecânicas</h3>
+    <div class="skills-grid" id="skillsGrid"></div>
+  </div>
+
+  <div class="builder-grid">
+    <!-- ESQUERDA: COMPOSIÇÃO INIMIGA -->
+    <div class="panel">
+      <h3>Composição Inimiga (Selecione até 5)</h3>
+      <div class="enemy-bar" id="enemyBar"></div>
+      <div class="search-box" style="max-width:100%; margin-bottom:10px;">
+        <input type="text" id="enemySearch" placeholder="Filtrar inimigo..." style="padding:9px 12px; font-size:0.88rem;">
+      </div>
+      <div class="mini-grid" id="enemyMiniGrid"></div>
+    </div>
+
+    <!-- DIREITA: BUILD NA CURVA E LOJA -->
+    <div class="panel">
+      <h3>Sua Ordem de Compra (Curva) & Loja</h3>
+      <div class="slots-row" id="buildSlots"></div>
+      <div class="search-box" style="max-width:100%; margin-bottom:10px;">
+        <input type="text" id="itemSearch" placeholder="Filtrar item..." style="padding:9px 12px; font-size:0.88rem;">
+      </div>
+      <div class="shop-list" id="shopList"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Leitura Tática, Counters & Runas Ideais</h3>
+    <div id="diagnosisFeed"></div>
+  </div>
+</div>
 
 <script>
-const RIOT_IMG = "https://leagueoflegends.com";
-let CHAMPS = [], ITEMS = [], RUNES = [];
-let selectedAlly = null, activeSkillIdx = 0;
-let selectedEnemies = [];
-let build = [];
-let activeCat = "Todos";
-
-function getImg(name) {
-  const map = {
-    "K'Sante": "KSante", "Kai'Sa": "Kaisa", "Kha'Zix": "Khazix", "Kog'Maw": "KogMaw",
-    "Vel'Koz": "Velkoz", "Cho'Gath": "Chogath", "Dr. Mundo": "DrMundo", "Lee Sin": "LeeSin",
-    "Master Yi": "MasterYi", "Miss Fortune": "MissFortune", "Nunu e Willump": "Nunu",
-    "Twisted Fate": "TwistedFate", "Xin Zhao": "XinZhao", "Aurelion Sol": "AurelionSol",
-    "Jarvan IV": "JarvanIV", "Wukong": "MonkeyKing", "Bardo": "Bard"
-  };
-  return RIOT_IMG + (map[name] || name.replace(/[^a-zA-Z]/g, "")) + ".png";
+const CDN = "https://leagueoflegends.com";
+function getChampImg(name) {
+const map = { "K'Sante":"KSante","Kai'Sa":"Kaisa","Kha'Zix":"Khazix","Kog'Maw":"KogMaw","Vel'Koz":"Velkoz","Cho'Gath":"Chogath","Dr. Mundo":"DrMundo","Lee Sin":"LeeSin","Master Yi":"MasterYi","Miss Fortune":"MissFortune","Nunu e Willump":"Nunu","Twisted Fate":"TwistedFate","Xin Zhao":"XinZhao","Aurelion Sol":"AurelionSol","Jarvan IV":"JarvanIV","Wukong":"MonkeyKing","Bardo":"Bard" };
+return CDN + (map[name] || name.replace(/[^a-zA-Z]/g, "")) + ".png";
 }
-
-function parseChamps(raw) {
-  if (!raw) return [];
-  const parts = raw.split("===").map(s => s.trim()).filter(Boolean);
-  const out = [];
-  for (let i = 0; i < parts.length; i += 2) {
-    const head = parts[i];
-    const body = parts[i + 1] || "";
-    const m = head.match(/^(.+?)\s*\((.+?)\)$/);
-    const name = m ? m[1].trim() : head;
-    const title = m ? m[2].trim() : "";
-    const skills = [];
-    const tags = new Set();
-
-    body.split("\n").map(l => l.trim()).filter(Boolean).forEach(line => {
-      const sm = line.match(/^\[(PASSIVE|Q|W|E|R)\]\s*(.+?):\s*(.+)$/);
-      if (sm) {
-        skills.push({ key: sm[1], name: sm[2], text: sm[3] });
-        const low = sm[3].toLowerCase();
-        if (low.includes("dano verdadeiro") || low.includes("[verdadeiro]")) tags.add("dano_real");
-        if (low.includes("vida máxima")) tags.add("dano_vida_max");
-        if (low.includes("[cura]") || low.includes("restaura") || low.includes("vampirismo")) tags.add("cura_alta");
-        if (low.includes("escudo")) tags.add("escudo");
-        if (low.includes("atordoa") || low.includes("enraíza") || low.includes("arremessa ao ar") || low.includes("suprim") || low.includes("encanta")) tags.add("controle_grupo");
-        if (low.includes("[mobilidade]") || low.includes("[avanço]") || low.includes("invisível") || low.includes("camuflad")) tags.add("mobilidade_burst");
-        if (low.includes("dano mágico")) tags.add("dano_magico");
-        if (low.includes("dano físico")) tags.add("dano_fisico");
-      }
-    });
-
-    if (name === "Rammus") { tags.add("dano_magico_por_armadura"); tags.add("armadura_extrema"); }
-    if (name === "Vayne" || name === "Fiora") tags.add("dano_real_vida_max");
-if (name === "Ashe") tags.add("ult_dano_magico");
-out.push({ name, title, img: getImg(name), skills, tags: Array.from(tags) });
-}
-return out.sort((a, b) => a.name.localeCompare(b.name));
-}
-function parseItems(raw) {
-if (!raw) return { items: [], runes: [] };
-const p2 = raw.split("PARTE 2 - FICHA COMPLETA DOS ITENS")[1] || "";
-const [secItems, rest] = p2.split("PARTE 3 - RUNAS");
-const items = [];
-(secItems || "").split("### ").slice(1).forEach(b => {
-const lines = b.split("\n").map(l => l.trim()).filter(Boolean);
-const name = lines[0];
-let price = "", cats = "", desc = [];
-lines.slice(1).forEach(l => {
-if (l.startsWith("Preço:")) price = l.replace("Preço:", "").trim();
-else if (l.startsWith("Categorias:")) cats = l.replace("Categorias:", "").trim();
-else if (!l.startsWith("Receita:") && !l.startsWith("Aprimora") && !l.startsWith("Usado em:") && !l.startsWith("Descrição:")) desc.push(l);
-});
-if (cats.includes("Tier Base") || cats.includes("Tier Médio") || cats === "-") return;
-const text = desc.join(" | ");
-const low = text.toLowerCase();
-const tags = new Set();
-if (low.includes("salva-vidas")) tags.add("salva_vidas");
-if (low.includes("escudo")) tags.add("escudo_emergencia");
-if (low.includes("feridas dolorosas")) tags.add("corta_cura");
-if (low.includes("resistência mágica") || low.includes("resistencia magica")) tags.add("resistencia_magica");
-if (low.includes("armadura")) tags.add("armadura");
-if (low.includes("tenacidade")) tags.add("tenacidade");
-if (low.includes("penetração de armadura")) tags.add("penetracao_armadura");
-if (low.includes("reduz quaisquer escudos")) tags.add("quebra_escudo");
-items.push({ name, price, cats, text, tags: Array.from(tags) });
-});
-const runes = (rest || "").split("### ").slice(1).map(b => b.split("\n")[0].trim());
-return { items, runes };
-}
-function setupTabs() {
-const cats = ["Todos", "Atirador", "Lutador", "Assassino", "Mágico", "Defesa", "Suporte", "Botas"];
-const div = document.getElementById("catTabs");
-div.innerHTML = "";
-cats.forEach(c => {
-const b = document.createElement("button");
-b.className = "cat-btn" + (c === activeCat ? " active" : "");
-b.textContent = c;
-b.onclick = () => { activeCat = c; setupTabs(); render(); };
-div.appendChild(b);
-});
-}
-document.getElementById("searchAlly").oninput = render;
-document.getElementById("searchEnemy").oninput = render;
-document.getElementById("searchItem").oninput = render;
-function render() {
-const qA = document.getElementById("searchAlly").value.toLowerCase();
-const filteredA = CHAMPS.filter(c => c.name.toLowerCase().includes(qA));
-document.getElementById("allyCount").textContent = ${filteredA.length} disponíveis;
-const allyGrid = document.getElementById("allyGrid");
-allyGrid.innerHTML = "";
-filteredA.forEach(c => {
-const b = document.createElement("div");
-b.className = "c-btn" + (selectedAlly && selectedAlly.name === c.name ? " sel" : "");
-b.innerHTML = <img src="${c.img}" onerror="this.style.visibility='hidden'"><div>${c.name}</div>;
-b.onclick = () => { selectedAlly = c; activeSkillIdx = 0; render(); };
-allyGrid.appendChild(b);
-});
-const sp = document.getElementById("skillPanel");
-if (selectedAlly) {
-sp.style.display = "block";
-document.getElementById("heroTitle").textContent = ${selectedAlly.name} (${selectedAlly.title});
-document.getElementById("heroTags").innerHTML = selectedAlly.tags.slice(0, 4).map(t => <span class="tag-mini">#${t}</span>).join("");
-const st = document.getElementById("skillTabs");
-st.innerHTML = "";
-selectedAlly.skills.forEach((s, idx) => {
-const btn = document.createElement("button");
-btn.className = "s-tab" + (idx === activeSkillIdx ? " active" : "");
-btn.textContent = ${s.key}: ${s.name};
-btn.onclick = () => { activeSkillIdx = idx; render(); };
-st.appendChild(btn);
-});
-const curS = selectedAlly.skills[activeSkillIdx];
-document.getElementById("skillDetail").innerHTML = curS ? <strong>[${curS.key}] ${curS.name}:</strong> ${curS.text} : "";
-}
-const qE = document.getElementById("searchEnemy").value.toLowerCase();
-const enemyGrid = document.getElementById("enemyGrid");
-enemyGrid.innerHTML = "";
-CHAMPS.filter(c => c.name.toLowerCase().includes(qE)).forEach(c => {
-const isSel = selectedEnemies.some(e => e.champ.name === c.name);
-const b = document.createElement("div");
-b.className = "c-btn" + (isSel ? " sel" : "");
-b.innerHTML = <img src="${c.img}" onerror="this.style.visibility='hidden'"><div>${c.name}</div>;
-b.onclick = () => {
-const idx = selectedEnemies.findIndex(e => e.champ.name === c.name);
-if (idx > -1) selectedEnemies.splice(idx, 1);
-else if (selectedEnemies.length < 5) selectedEnemies.push({ champ: c, state: "normal" });
-render();
-};
-enemyGrid.appendChild(b);
-});
-document.getElementById("enemyCount").textContent = ${selectedEnemies.length}/5;
-document.getElementById("selectedEnemies").innerHTML = selectedEnemies.map((e, i) => <div class="e-chip"> <strong>${e.champ.name}</strong> <select onchange="window.setEState(${i}, this.value)"> <option value="normal" ${e.state==='normal'?'selected':''}>Normal</option> <option value="fed" ${e.state==='fed'?'selected':''}>🔥 Feedado</option> <option value="weak" ${e.state==='weak'?'selected':''}>💤 Fraco</option> </select> <span style="color:var(--red);cursor:pointer;font-weight:bold" onclick="window.remE(${i})">✕</span> </div>).join("");
-const slotsDiv = document.getElementById("buildSlots");
-slotsDiv.innerHTML = "";
-for (let i = 0; i < 6; i++) {
-const it = build[i];
-const d = document.createElement("div");
-d.className = "slot" + (it ? " filled" : "");
-d.innerHTML = it ? <span style="color:var(--gold);font-size:0.65rem">Slot ${i+1}</span><strong>${it.name}</strong> : <span style="color:var(--muted)">Slot ${i+1}</span>;
-if (it) d.onclick = () => { build.splice(i, 1); render(); };
-slotsDiv.appendChild(d);
-}
-const activeE = selectedEnemies.filter(e => e.state !== "weak");
-const eTags = activeE.flatMap(e => e.champ.tags);
-const countT = t => eTags.filter(x => x === t).length;
-const qI = document.getElementById("searchItem").value.toLowerCase();
-const shopGrid = document.getElementById("shopGrid");
-shopGrid.innerHTML = "";
-ITEMS.filter(it => (activeCat === "Todos" || it.cats.includes(activeCat)) && (it.name.toLowerCase().includes(qI) || it.text.toLowerCase().includes(qI)))
-.forEach(it => {
-let obg = "";
-if (it.tags.includes("corta_cura") && countT("cura_alta") >= 1) obg = "COUNTER: Corta-Cura";
-if (it.tags.includes("quebra_escudo") && countT("escudo") >= 2) obg = "COUNTER: Quebra Escudo";
-if (it.name === "Limite da Razão" && (countT("dano_magico") >= 2 || eTags.includes("dano_magico_por_armadura"))) obg = "ALTA PRIORIDADE: MR+AS";
-if (it.tags.includes("salva_vidas") && countT("mobilidade_burst") >= 2) obg = "OBRIGATÓRIO: Anti-Burst";
-const c = document.createElement("div");
-c.className = "item-card" + (obg ? " obg" : "");
-c.innerHTML = ${obg ?${obg}
-: ""} <strong>${it.name}</strong> <span style="color:var(--gold);float:right;font-size:0.72rem">${it.price}</span> <div style="color:var(--muted);font-size:0.72rem;margin-top:4px">${it.text.slice(0, 85)}...</div>;
-c.onclick = () => { if (build.length < 6) { build.push(it); render(); } };
-shopGrid.appendChild(c);
-});
-const alerts = [];
-if (countT("mobilidade_burst") >= 1) {
-alerts.push({ t: "green", h: "🛡️ Runa Obrigatória: Osso Revestido", m: Detectados ${countT("mobilidade_burst")} inimigos de avanço/burst. Já está paga desde o minuto 0 mesmo se sair atrás na rota. Respeite o tempo de recarga (40s). });
-}
-if (countT("controle_grupo") >= 2) {
-alerts.push({ t: "blue", h: "⛓️ Runa & Feitiço Anti-CC: Perseverança / Purificar", m: Inimigos acumulam ${countT("controle_grupo")} fontes de Controle de Grupo. });
-}
-if (build.filter(i => i.tags.includes("salva_vidas")).length >= 2) {
-alerts.push({ t: "red", h: "⛔ Erro: Passiva Salva-Vidas Duplicada", m: "Dois itens com Salva-Vidas não acumulam escudo." });
-}
-if (build.filter(i => i.tags.includes("escudo_emergencia")).length >= 2) {
-alerts.push({ t: "yellow", h: "⚠️ Excesso de Mesmo Efeito (Escudos)", m: "Dois itens de escudo de emergência ocupam slots preciosos e atrasam sua curva." });
-}
-if (build[0] && build[0].name === "Gume do Infinito") {
-alerts.push({ t: "yellow", h: "📉 Curva Ruim: Gume de 1º Item", m: "Deixe o Gume para o 3º+ slot após acumular crítico." });
-}
-if (eTags.includes("dano_real") && build.some(i => i.name === "Dança da Morte")) {
-alerts.push({ t: "red", h: "💀 Armadilha: Dança da Morte vs Dano Real", m: "Não reduz dano real. Use escudo (Sterak ou Arco-escudo)." });
-}
-if (eTags.includes("dano_magico_por_armadura") && !build.some(i => i.tags.includes("resistencia_magica"))) {
-alerts.push({ t: "red", h: "🐢 Armadilha Rammus: Sem Resistência Mágica", m: "O reflexo do Rammus é DANO MÁGICO baseado na armadura dele." });
-}
-document.getElementById("diagnosisBox").innerHTML = alerts.length
-? alerts.map(a => <div class="alert alert-${a.t}"><strong>${a.h}</strong><br>${a.m}</div>).join("")
-: <div class="alert alert-blue"><strong>Pronto!</strong> Clique no seu campeão à esquerda, marque os inimigos e clique nos itens da loja.</div>;
-}
-window.setEState = (i, v) => { selectedEnemies[i].state = v; render(); };
-window.remE = (i) => { selectedEnemies.splice(i, 1); render(); };
-CHAMPS = parseChamps(window.TEXTO_CAMPEOES || "");
-const parsedI = parseItems(window.TEXTO_ITENS || "");
-ITEMS = parsedI.items;
-RUNES = parsedI.runes;
-document.getElementById("statusBadge").textContent = ${CHAMPS.length} Campeões | ${ITEMS.length} Itens | ${RUNES.length} Runas;
-setupTabs();
-render();
-
+let CHAMPS = [
+{ name: "Jinx", role: "DUO", title: "o Gatilho Desenfreado", tags: ["critico"], skills: [
+{ key: "Q", name: "Trocando!", text: "Alterna entre metralhadora (velocidade) e lança-mísseis (alcance e área)." },
+{ key: "R", name: "Super Mega Míssil", text: "Projétil global que escala com vida perdida." }
+]},
+{ name: "Vayne", role: "DUO", title: "a Caçadora Noturna", tags: ["dano_real", "dano_real_vida_max"], skills: [
+{ key: "W", name: "Dardos de Prata", text: "Terceiro ataque aplica dano verdadeiro baseado na vida máxima." }
+]},
+{ name: "Rammus", role: "SELVA", title: "o Tatu Blindado", tags: ["dano_magico_por_armadura"], skills: [
+{ key: "W", name: "Bola Curva", text: "Aumenta defesas e devolve dano mágico proporcional à armadura." }
+]},
+{ name: "Ekko", role: "SELVA", title: "o Rapaz do Tempo", tags: ["dano_magico", "mobilidade_burst"], skills: [
+{ key: "R", name: "Cronoquebra", text: "Retorna no tempo, recupera vida e explode em área." }
+]},
+{ name: "Ashe", role: "DUO", title: "a Arqueira do Gelo", tags: ["controle_grupo", "ult_dano_magico"], skills: [
+{ key: "R", name: "Flecha de Cristal", text: "Disparo global mágico que atordoa o primeiro alvo." }
+]},
+{ name: "Jayce", role: "BARAO", title: "o Defensor do Amanhã", tags: ["mobilidade_burst"], skills: [
+{ key: "Q", name: "Disparo / Salto", text: "Alterna entre rajada à distância e salto corpo a corpo." }
+]},
+{ name: "Olaf", role: "SELVA", title: "o Berserker", tags: ["cura_alta", "dano_real"], skills: [
+{ key: "R", name: "Ragnarok", text: "Concede imunidade a controle de grupo e dano adicional." }
+]},
+{ name: "Darius", role: "BARAO", title: "a Mão de Noxus", tags: ["dano_real", "cura_alta"], skills: [
+{ key: "R", name: "Guilhotina", text: "Golpe finalizador de dano verdadeiro." }
+]},
+{ name: "Sett", role: "BARAO", title: "o Chefe", tags: ["dano_real", "escudo"], skills: [
+{ key: "W", name: "Casca-Grossa", text: "Converte dano recebido em escudo e golpe verdadeiro central." }
+]},
+{ name: "Trundle", role: "SELVA", title: "o Rei dos Trolls", tags: ["rouba_status", "cura_alta"], skills: [
+{ key: "R", name: "Subjugar", text: "Drena vida e resistências do inimigo selecionado." }
+]}
+];
+let ITEMS = [
+{ name: "Limite da Razão", price: "2800", tags: ["mr", "tenacidade", "as"], text: "Velocidade de ataque, resistência mágica e tenacidade." },
+{ name: "Flechatroz de Yun Tal", price: "3000", tags: ["critico", "as"], text: "Dano físico, velocidade e acúmulo de crítico." },
+{ name: "Arco-escudo Imortal", price: "3000", tags: ["escudo", "salva_vidas"], text: "Gera escudo protetor ao ficar com pouca vida." },
+{ name: "Gume do Infinito", price: "3400", tags: ["critico", "gume"], text: "Amplifica o dano dos acertos críticos." },
+{ name: "Sinal de Sterak", price: "3200", tags: ["escudo", "salva_vidas"], text: "Escudo alto contra dano explosivo e tenacidade." },
+{ name: "Placa Gargolítica", price: "2900", tags: ["escudo", "armadura"], text: "Ativa concede escudo temporário escalável." },
+{ name: "Dança da Morte", price: "3300", tags: ["danca_morte", "armadura"], text: "Atrasa dano físico e mágico sofrido." },
+{ name: "Lembrete Mortal", price: "3000", tags: ["corta_cura", "penetracao"], text: "Penetração de armadura e redução de cura." },
+{ name: "Coração Congelado", price: "2550", tags: ["armadura", "reduz_as"], text: "Armadura alta e aura que reduz velocidade de ataque." }
+];
