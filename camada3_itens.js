@@ -1,5 +1,5 @@
 window.CAMADA_ITENS = (function() {
-  var CACHE_ITENS_KEY = "rift_itens_txt_v1";
+  var CACHE_ITENS_KEY = "rift_itens_txt_v2";
   var LISTA_ITENS = [];
   var LISTA_RUNAS = [];
 
@@ -24,7 +24,7 @@ window.CAMADA_ITENS = (function() {
         }
       });
 
-      if (cats.indexOf("Tier Base") !== -1 || cats.indexOf("Tier Médio") !== -1 || cats === "-") return;
+      if (!nome || cats === "-") return;
 
       var textoCompleto = desc.join(" | ");
       var low = textoCompleto.toLowerCase();
@@ -41,7 +41,7 @@ window.CAMADA_ITENS = (function() {
       if (nome === "Gume do Infinito") tags.push("gume");
       if (nome === "Dança da Morte") tags.push("danca_morte");
 
-      itens.push({ nome: nome, preco: preco, cats: cats, tags: tags, desc: textoCompleto });
+      itens.push({ nome: nome, preco: preco || "0", cats: cats, tags: tags, desc: textoCompleto });
     });
 
     LISTA_ITENS = itens;
