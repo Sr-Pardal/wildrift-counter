@@ -116,7 +116,7 @@ window.CAMADA_RUNAS = (function() {
         if (r.nome.toLowerCase().trim() === limpa) achada = r.desc;
       });
     });
-    return achada || "Efeito ativo na partida.";
+    return achada || "Efeito ativo na partida conforme a árvore selecionada.";
   }
 
   function renderizar(containerId, tagsInimigas, campeaoAtual, onChange) {
@@ -139,52 +139,50 @@ window.CAMADA_RUNAS = (function() {
     else if (slotAtivo === "secundaria") { titulo = "SECUNDÁRIA — " + sel.arvoreS.toUpperCase(); sub = ARVORES[sel.arvoreS].sub; var oS = ARVORES[sel.arvoreS]; opcoes = oS.slot1.concat(oS.slot2, oS.slot3); }
     else { titulo = sel.arvoreP.toUpperCase() + " — " + slotAtivo.toUpperCase(); sub = ARVORES[sel.arvoreP].sub; opcoes = ARVORES[sel.arvoreP][slotAtivo]; }
 
-    var css = "<style>" +
-      ".rt-box{border:1px solid #1e293b;border-radius:10px;overflow:hidden;background:#0c1726;margin-bottom:12px;}" +
-      ".rt-tbl{width:100%;border-collapse:collapse;}.rt-td-l{width:225px;background:#09111e;border-right:1px solid #1e293b;padding:10px;vertical-align:top;}" +
-      ".rt-td-r{padding:14px;vertical-align:top;color:#fff;}.rt-slot{display:flex;align-items:center;gap:8px;padding:7px;border-radius:7px;margin-bottom:6px;cursor:pointer;background:#0f1b33;border:1px solid #1e293b;}" +
-      ".rt-slot.on{background:#132238;border:2px solid #f59e0b;}.rt-opt{display:inline-block;width:86px;vertical-align:top;margin:0 8px 8px 0;padding:7px 4px;background:#09111e;border:1px solid #1e293b;border-radius:8px;text-align:center;cursor:pointer;}" +
-      ".rt-opt.on{background:#1e293b;border:2px solid #f59e0b;}.rt-opt.rec{border:2px solid #16a34a;}" +
-      ".rt-sp-bar{background:#09111e;border-top:1px solid #1e293b;padding:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}" +
-      ".rt-sp-slot{display:inline-flex;align-items:center;gap:6px;background:#132238;padding:5px 10px;border-radius:6px;border:1px solid #334155;cursor:pointer;color:#fff;font-weight:800;font-size:0.78rem;}" +
-      ".rt-sp-slot.on{border:2px solid #f59e0b;}</style>";
-
-    var leftHtml = slots.map(function(s) {
-      return "<div class='rt-slot " + (slotAtivo===s.id?"on":"") + "' data-r-slot='" + s.id + "'>" +
-        "<img src='" + urlRuna(s.val) + "' style='width:32px;height:32px;border-radius:50%;'>" +
-        "<div><div style='font-size:0.62rem;color:#94a3b8;font-weight:700;'>" + s.label.toUpperCase() + "</div>" +
-        "<div style='font-size:0.78rem;color:#f59e0b;font-weight:800;'>" + s.val + "</div></div></div>";
-    }).join("");
+    var leftHtml = "<div style='width:225px;background:#09111e;border-right:1px solid #1e293b;padding:10px;flex-shrink:0;box-sizing:border-box;'>" +
+      slots.map(function(s) {
+        var on = slotAtivo === s.id;
+        return "<div data-r-slot='" + s.id + "' style='display:flex;align-items:center;gap:8px;padding:7px;border-radius:7px;margin-bottom:6px;cursor:pointer;background:" + (on?"#132238":"#0f1b33") + ";border:" + (on?"2px solid #f59e0b":"1px solid #1e293b") + ";'>" +
+          "<img src='" + urlRuna(s.val) + "' style='width:32px;height:32px;border-radius:50%;flex-shrink:0;'>" +
+          "<div><div style='font-size:0.62rem;color:#94a3b8;font-weight:700;'>" + s.label.toUpperCase() + "</div>" +
+          "<div style='font-size:0.78rem;color:#f59e0b;font-weight:800;'>" + s.val + "</div></div></div>";
+      }).join("") + "</div>";
 
     var arvBtns = Object.keys(ARVORES).map(function(a) {
       var on = (slotAtivo === "secundaria" ? sel.arvoreS : sel.arvoreP) === a;
-      return "<button type='button' data-r-arv='" + a + "' style='background:" + (on?"#f59e0b":"#0f1b33") + ";color:" + (on?"#000":"#cbd5e1") + ";border:1px solid #334155;padding:5px 10px;border-radius:5px;font-size:0.74rem;font-weight:800;cursor:pointer;margin-right:5px;'>" + a + "</button>";
+      return "<button type='button' data-r-arv='" + a + "' style='background:" + (on?"#f59e0b":"#0f1b33") + ";color:" + (on?"#000":"#cbd5e1") + ";border:1px solid #334155;padding:5px 10px;border-radius:5px;font-size:0.74rem;font-weight:800;cursor:pointer;'>" + a + "</button>";
     }).join("");
 
     var atualNome = sel[slotAtivo];
-    var optsHtml = opcoes.map(function(op) {
-      var on = atualNome === op;
-      var rec = (op === "Osso Revestido" && temBurst) || (op === "Perserverança" && temCC);
-      return "<div class='rt-opt " + (on?"on":"") + " " + (rec?"rec":"") + "' data-r-pick='" + op + "'>" +
-        "<img src='" + urlRuna(op) + "' style='width:38px;height:38px;border-radius:50%;display:block;margin:0 auto 4px;'>" +
-"" + op + "";
-}).join("");
-var spHtml = "FEITIÇOS (2):" +
+    var optsHtml = "<div style='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;'>" +
+      opcoes.map(function(op) {
+        var on = atualNome === op;
+        var rec = (op === "Osso Revestido" && temBurst) || (op === "Perserverança" && temCC);
+        return "<div data-r-pick='" + op + "' style='width:88px;padding:8px 4px;background:" + (on?"#1e293b":"#09111e") + ";border:" + (on?"2px solid #f59e0b":(rec?"2px solid #16a34a":"1px solid #1e293b")) + ";border-radius:8px;text-align:center;cursor:pointer;box-sizing:border-box;'>" +
+          "<img src='" + urlRuna(op) + "' style='width:38px;height:38px;border-radius:50%;display:block;margin:0 auto 4px;'>" +
+          "<div style='font-size:0.68rem;font-weight:700;color:#fff;line-height:1.2;'>" + op + "</div></div>";
+      }).join("") + "</div>";
+
+    var rightHtml = "<div style='flex:1;min-width:260px;padding:14px;color:#fff;box-sizing:border-box;'>" +
+      "<div style='display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;'><span style='font-size:0.72rem;color:#94a3b8;font-weight:800;'>CAMINHO:</span>" + arvBtns + "</div>" +
+      "<div style='font-size:0.84rem;color:#f59e0b;font-weight:800;'>" + titulo + "</div>" +
+      "<div style='font-size:0.72rem;color:#94a3b8;margin-bottom:10px;'>" + sub + "</div>" +
+      optsHtml +
+"" + atualNome + ": " + descRuna(atualNome) + "" +
+"";
+var spHtml = "" +
+"FEITIÇOS (2):" +
 [1, 2].map(function(n) {
 var nm = n === 1 ? sel.spell1 : sel.spell2;
+var on = spellAtivo === n;
 return "" +
 "" + nm + "";
 }).join("") +
 Object.keys(SPELLS).map(function(sp) {
 return "" + sp + "";
 }).join("") + "";
-el.innerHTML = css + "" + leftHtml + "" +
-"CAMINHO:" + arvBtns + "" +
-"" + titulo + "" +
-"" + sub + "" +
-"" + optsHtml + "" +
-"" + atualNome + ": " + descRuna(atualNome) + "" +
-"" + spHtml + "";
+el.innerHTML = "" +
+"" + leftHtml + rightHtml + "" + spHtml + "";
 el.querySelectorAll("[data-r-slot]").forEach(function(b) { b.onclick = function() { slotAtivo = this.getAttribute("data-r-slot"); renderizar(containerId, tagsInimigas, campeaoAtual, onChange); }; });
 el.querySelectorAll("[data-r-arv]").forEach(function(b) {
 b.onclick = function() {
