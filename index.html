@@ -46,10 +46,9 @@ var rotaAtiva = "ALL";
 
 function carregarDados(texto) {
   LISTA_COMPLETA = window.parseCampeoes(texto);
-  document.getElementById("contadorBase").textContent = LISTA_COMPLETA.length + " Campeões Carregados com Fichas Completas";
+  document.getElementById("contadorBase").textContent = LISTA_COMPLETA.length + " Campeões Carregados";
   document.getElementById("boxUploadLocal").style.display = "none";
 
-  // Verifica se a URL pede para abrir um campeao especifico em nova aba (?champ=Jinx)
   var params = new URLSearchParams(window.location.search);
   var champParam = params.get("champ");
   if (champParam) {
@@ -87,31 +86,28 @@ function desenharHome() {
     card.className = "card";
 
     var img = document.createElement("img");
-    img.setAttribute("data-champ", c.nome);
+    img.loading = "lazy";
     img.src = window.CAMADA_IMAGENS.url(c.nome);
     img.onerror = function() {
-      this.onerror = null;
-      this.src = window.CAMADA_IMAGENS.fallback(c.nome);
+      if (window.CAMADA_IMAGENS.tratarErro) window.CAMADA_IMAGENS.tratarErro(this, c.nome);
+      else this.src = window.CAMADA_IMAGENS.fallback(c.nome);
     };
 
     var nomeDiv = document.createElement("div");
     nomeDiv.className = "nome";
     nomeDiv.textContent = c.nome;
 
-    var rotaDiv = document.createElement("div");
-    rotaDiv.className = "rota";
-    rotaDiv.textContent = c.rota;
+    var classeDiv = document.createElement("div");
+    classeDiv.className = "rota";
+    classeDiv.textContent = c.classe;
 
     card.appendChild(img);
     card.appendChild(nomeDiv);
-    card.appendChild(rotaDiv);
+    card.appendChild(classeDiv);
 
-    // Clique abre a aba/ficha completa do campeao
-    card.onclick = function(ev) {
-      // Se estiver hospedado online (http), abre em nova aba com ?champ=Nome; se offline, abre na mesma janela
+    card.onclick = function() {
       if (window.location.protocol.indexOf("http") === 0) {
-        var novaUrl = window.location.pathname + "?champ=" + encodeURIComponent(c.nome);
-        window.open(novaUrl, "_blank");
+        window.open(window.location.pathname + "?champ=" + encodeURIComponent(c.nome), "_blank");
       } else {
         abrirFicha(c);
       }
@@ -132,7 +128,7 @@ function abrirFicha(c) {
   document.getElementById("topoHeroi").innerHTML =
     "<img src='" + fotoUrl + "' onerror=\"this.src='" + window.CAMADA_IMAGENS.fallback(c.nome) + "'\">" +
     "<div><h2 style='margin:0;text-transform:uppercase;'>" + c.nome + "</h2>" +
-    "<p style='margin:4px 0 6px;color:#cbd5e1;'>" + c.titulo + " • Rota: <strong>" + c.rota + "</strong></p>" +
+    "<p style='margin:4px 0 6px;color:#cbd5e1;'>" + c.titulo + " • Classe: <strong>" + c.classe + "</strong></p>" +
     "<div>" + pills + "</div></div>";
 
   document.getElementById("listaSkills").innerHTML = c.skills.map(function(s) {
