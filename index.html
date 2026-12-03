@@ -3,44 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RiftTactics — Enciclopédia Wild Rift</title>
-<style>
-  body { background: #f4f6f9; color: #0f172a; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; }
-  .home { max-width: 1120px; margin: 0 auto; padding: 35px 20px; text-align: center; }
-  h1 { color: #0f1b33; font-size: 2.1rem; margin: 0 0 6px; font-weight: 900; }
-  .sub { color: #64748b; margin: 0 0 18px; font-size: 0.95rem; font-weight: 600; }
-  .upload-bar { background: #fffbeb; border: 1px dashed #f59e0b; padding: 10px; border-radius: 6px; max-width: 540px; margin: 0 auto 16px; font-size: 0.85rem; display: none; }
-  .busca { width: 100%; max-width: 540px; padding: 13px 16px; font-size: 1rem; border: 2px solid #94a3b8; border-radius: 6px; outline: none; margin-bottom: 16px; }
-  .roles { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
-  .roles button { background: #5c7099; color: #fff; border: none; padding: 10px 16px; border-radius: 5px; font-weight: 700; font-size: 0.8rem; cursor: pointer; text-transform: uppercase; }
-  .roles button.ativo { background: #0f1b33; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 14px; }
-  .card { background: #0f1b33; color: #fff; border-radius: 6px; overflow: hidden; cursor: pointer; transition: 0.15s; box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
-  .card:hover { transform: translateY(-4px); }
-  .card img { width: 100%; height: 128px; object-fit: cover; display: block; background: #1e293b; }
-  .card .nome { padding: 8px 4px 2px; font-weight: 800; font-size: 0.85rem; text-transform: uppercase; }
-  .card .rota { padding-bottom: 8px; font-size: 0.7rem; color: #f59e0b; font-weight: 700; }
-
-  .detalhe { display: none; max-width: 1120px; margin: 0 auto; padding: 24px 20px; }
-  .voltar { background: #0f1b33; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; margin-bottom: 16px; }
-  .topo-heroi { background: #0f1b33; color: #fff; padding: 22px; border-radius: 10px; display: flex; align-items: center; gap: 18px; margin-bottom: 20px; flex-wrap: wrap; }
-  .topo-heroi img { width: 84px; height: 84px; border-radius: 10px; border: 3px solid #f59e0b; }
-  .tag-pill { display: inline-block; background: rgba(245,158,11,0.2); border: 1px solid #f59e0b; color: #f59e0b; padding: 2px 8px; border-radius: 4px; font-size: 0.74rem; font-weight: 700; margin: 4px 4px 0 0; }
-  .secao { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 20px; margin-bottom: 18px; }
-  .secao h2 { margin: 0 0 14px; font-size: 1.05rem; color: #0f1b33; border-left: 4px solid #f59e0b; padding-left: 10px; text-transform: uppercase; }
-  .skill-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
-  .skill-key { background: #0f1b33; color: #f59e0b; font-weight: 800; padding: 2px 8px; border-radius: 4px; font-size: 0.78rem; margin-right: 8px; }
-  .skill-desc { font-size: 0.88rem; color: #334155; line-height: 1.55; margin-top: 6px; }
-</style>
+<title>RiftTactics — Wild Rift</title>
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 
 <div class="home" id="telaHome">
   <h1>RIFTTACTICS</h1>
-  <p class="sub" id="contadorBase">Lendo arquivo campeoes.txt...</p>
+  <p class="sub" id="contadorBase">Selecione seu arquivo campeoes.txt abaixo para carregar os 135+ campeões</p>
 
   <div class="upload-bar" id="boxUploadLocal">
-    <strong>Modo Offline (PC):</strong> Selecione o arquivo <code>campeoes.txt</code> do seu computador:<br><br>
+    <strong>Camada 1 (Dados):</strong> Escolha o arquivo <code>campeoes.txt</code>:<br><br>
     <input type="file" id="inputTxtLocal" accept=".txt">
   </div>
 
@@ -65,40 +38,28 @@
   </div>
 </div>
 
-<script src="parser.js"></script>
+<script src="camada2_parser.js"></script>
 <script>
 var LISTA_COMPLETA = [];
 var rotaAtiva = "ALL";
 
-function iniciarComTexto(texto) {
-  if (typeof window.lerBancoCampeoes !== "function") {
-    document.getElementById("contadorBase").textContent = "Erro: arquivo parser.js não encontrado na mesma pasta.";
-    return;
-  }
-  LISTA_COMPLETA = window.lerBancoCampeoes(texto);
-  document.getElementById("contadorBase").textContent = LISTA_COMPLETA.length + " Campeões Carregados com Fichas Completas";
+function carregarDados(texto) {
+  LISTA_COMPLETA = window.parseCampeoes(texto);
+  document.getElementById("contadorBase").textContent = LISTA_COMPLETA.length + " Campeões Carregados";
   document.getElementById("boxUploadLocal").style.display = "none";
   desenharHome();
 }
 
-// 1. Tenta carregar automaticamente via GitHub Pages (campeoes.txt)
 fetch("campeoes.txt")
-  .then(function(r) {
-    if (!r.ok) throw new Error("Nao encontrado");
-    return r.text();
-  })
-  .then(function(txt) { iniciarComTexto(txt); })
-  .catch(function() {
-    // 2. Se abrir offline no PC, libera o botao para escolher o arquivo .txt
-    document.getElementById("contadorBase").textContent = "Selecione o arquivo campeoes.txt abaixo para carregar os 135+ campeões:";
-    document.getElementById("boxUploadLocal").style.display = "block";
-  });
+  .then(function(r) { return r.ok ? r.text() : Promise.reject(); })
+  .then(function(txt) { carregarDados(txt); })
+  .catch(function() {});
 
 document.getElementById("inputTxtLocal").onchange = function(e) {
   var file = e.target.files[0];
   if (!file) return;
   var reader = new FileReader();
-  reader.onload = function(ev) { iniciarComTexto(ev.target.result); };
+  reader.onload = function(ev) { carregarDados(ev.target.result); };
   reader.readAsText(file, "UTF-8");
 };
 
