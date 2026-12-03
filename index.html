@@ -38,9 +38,9 @@
   </div>
 </div>
 
-<script src="camada_imagens.js?v=15"></script>
-<script src="camada_classes.js?v=15"></script>
-<script src="camada2_parser.js?v=15"></script>
+<script src="camada_imagens.js?v=16"></script>
+<script src="camada_classes.js?v=16"></script>
+<script src="camada2_parser.js?v=16"></script>
 <script>
 var LISTA_COMPLETA = [];
 var rotaAtiva = "ALL";
@@ -51,11 +51,12 @@ function carregarDados(texto) {
   document.getElementById("contadorBase").textContent = LISTA_COMPLETA.length + " Campeões Carregados";
   document.getElementById("boxUploadLocal").style.display = "none";
 
+  criarTodosOsCardsUmaUnicaVez();
+  filtrarCardsVisiveis();
+
   if (window.CAMADA_IMAGENS && window.CAMADA_IMAGENS.coletarTodos) {
     window.CAMADA_IMAGENS.coletarTodos(LISTA_COMPLETA);
   }
-
-  desenharHome();
 
   var params = new URLSearchParams(window.location.search);
   var champParam = params.get("champ");
@@ -67,14 +68,12 @@ function carregarDados(texto) {
   }
 }
 
-// 1. Leitura instantanea do cache salvo no dispositivo
 var TXT_SALVO = "";
 try { TXT_SALVO = localStorage.getItem("rift_campeoes_txt") || ""; } catch (e) {}
 if (TXT_SALVO) {
   carregarDados(TXT_SALVO);
 }
 
-// 2. Atualizacao automatica via rede (GitHub Pages) se houver novidade
 fetch("campeoes.txt")
   .then(function(r) { return r.ok ? r.text() : Promise.reject(); })
   .then(function(txt) {
@@ -85,7 +84,6 @@ fetch("campeoes.txt")
   })
   .catch(function() {});
 
-// 3. Salvamento permanente ao escolher arquivo manual no PC
 document.getElementById("inputTxtLocal").onchange = function(e) {
   var file = e.target.files[0];
   if (!file) return;
@@ -98,16 +96,16 @@ document.getElementById("inputTxtLocal").onchange = function(e) {
   reader.readAsText(file, "UTF-8");
 };
 
-function desenharHome() {
-  var q = document.getElementById("buscaHome").value.toLowerCase();
+// Cria os 143 cards UMA UNICA VEZ para nunca destruir nem recarregar imagens
+function criarTodosOsCardsUmaUnicaVez() {
   var grade = document.getElementById("gradeHome");
   grade.innerHTML = "";
 
-  LISTA_COMPLETA.filter(function(c) {
-    return c.nome.toLowerCase().indexOf(q) !== -1 && (rotaAtiva === "ALL" || c.rota === rotaAtiva);
-  }).forEach(function(c) {
+  LISTA_COMPLETA.forEach(function(c) {
     var card = document.createElement("div");
     card.className = "card";
+    card.setAttribute("data-nome", c.nome.toLowerCase());
+    card.setAttribute("data-rota", c.rota);
 
     var img = document.createElement("img");
     window.CAMADA_IMAGENS.enfileirar(img, c.nome);
@@ -118,6 +116,7 @@ function desenharHome() {
 
     var classeDiv = document.createElement("div");
     classeDiv.className = "rota";
+    classeDiv.setAttribute("data-classe-champ", c.nome);
     classeDiv.textContent = window.CAMADA_CLASSES ? window.CAMADA_CLASSES.obter(c.nome, c.classe) : c.classe;
 
     card.appendChild(img);
@@ -135,8 +134,25 @@ function desenharHome() {
   });
 }
 
+// Apenas esconde ou mostra os cards ja existentes (zero requisicoes de rede)
+function filtrarCardsVisiveis() {
+  var q = document.getElementById("buscaHome").value.toLowerCase();
+  var cards = document.querySelectorAll("#gradeHome .card");
+
+  for (var i = 0; i < cards.length; i++) {
+    var nome = cards[i].getAttribute("data-nome");
+    var rota = cards[i].getAttribute("data-rota");
+    var visivel = (nome.indexOf(q) !== -1) && (rotaAtiva === "ALL" || rota === rotaAtiva);
+    cards[i].style.display = visivel ? "block" : "none";
+  }
+}
+
 window.atualizarClassesNaTela = function() {
-  desenharHome();
+  var labels = document.querySelectorAll("[data-classe-champ]");
+  for (var i = 0; i < labels.length; i++) {
+    var nome = labels[i].getAttribute("data-classe-champ");
+    labels[i].textContent = window.CAMADA_CLASSES.obter(nome, "Versátil");
+  }
   if (campeaoAbertoAtual) {
     abrirFicha(campeaoAbertoAtual);
   }
@@ -164,7 +180,7 @@ function abrirFicha(c) {
   }).join("");
 }
 
-document.getElementById("buscaHome").oninput = desenharHome;
+document.getElementById("buscaHome").oninput = filtrarCardsVisiveis;
 
 document.getElementById("btnVoltar").onclick = function() {
   campeaoAbertoAtual = null;
@@ -192,9 +208,10 @@ for (var i = 0; i < btns.length; i++) {
     for (var j = 0; j < btns.length; j++) btns[j].className = "";
     this.className = "ativo";
     rotaAtiva = this.getAttribute("data-r");
-    desenharHome();
+    filtrarCardsVisiveis();
   };
 }
 </script>
 </body>
 </html>
+
