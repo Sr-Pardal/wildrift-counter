@@ -1,6 +1,5 @@
 window.CAMADA_RUNAS = (function() {
   var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
-  var wikiHost = ["https://wiki", "leagueoflegends", "com"].join(".");
 
   var sel = {
     essencial: "Fortalecimento",
@@ -42,7 +41,7 @@ window.CAMADA_RUNAS = (function() {
     }
   };
 
-  var ICONES_RIOT = {
+  var ICONES = {
     "Eletrocutar": "Domination/Electrocute/Electrocute.png",
     "Colheita Sombria": "Domination/DarkHarvest/DarkHarvest.png",
     "Fortalecimento": "Precision/PressTheAttack/PressTheAttack.png",
@@ -83,24 +82,12 @@ window.CAMADA_RUNAS = (function() {
     "Tempestade Crescente": "Sorcery/GatheringStorm/GatheringStorm.png"
   };
 
-  var WIKI_RUNE_EN = {
-    "Brutal": "Brutal", "Zelo de Combate": "Battle_Zeal", "Ataque Fortalecido": "Empowered_Attack",
-    "Ataque em Sequência": "Chain_Assault", "Tirano": "Tyrant", "Húbris": "Hubris",
-    "Coleção de Olhos": "Eyeball_Collection", "Coragem do Colosso": "Courage_of_the_Colossus",
-    "Inabalável": "Unshakeable", "Orbe Anulador": "Nullifying_Orb", "Perserverança": "Perseverance",
-    "Arcanista do Axioma": "Axiom_Arcanist", "Especialista em Botânica": "Botanist",
-    "Fertilizador Ixtalense": "Ixtali_Seedjar"
-  };
-
   var SPELLS = {
     "Flash": "SummonerFlash.png", "Barreira": "SummonerBarrier.png", "Purificar": "SummonerBoost.png",
     "Exaustão": "SummonerExhaust.png", "Incendiar": "SummonerDot.png", "Curar": "SummonerHeal.png",
     "Fantasma": "SummonerHaste.png", "Golpear": "SummonerSmite.png", "Teleporte": "SummonerTeleport.png"
   };
 
-  var PRONTAS_WR = {};
-  var filaWR = [];
-  var rodandoWR = 0;
   var slotAtivo = "essencial";
   var spellAtivo = 1;
 
@@ -110,34 +97,8 @@ window.CAMADA_RUNAS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  function processarFilaWR() {
-    if (rodandoWR >= 2 || filaWR.length === 0) return;
-    var nome = filaWR.shift();
-    if (PRONTAS_WR[nome]) return processarFilaWR();
-    var en = WIKI_RUNE_EN[nome];
-    if (!en) return processarFilaWR();
-
-    rodandoWR++;
-    var dest = wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(en + "_rune_WR.png");
-    var img = new Image();
-    img.onload = function() {
-      PRONTAS_WR[nome] = dest;
-      document.querySelectorAll("img[data-rune-img='" + nome.replace(/'/g, "\\'") + "']").forEach(function(el) { el.src = dest; });
-      rodandoWR--;
-      setTimeout(processarFilaWR, 280);
-    };
-    img.onerror = function() { rodandoWR--; setTimeout(processarFilaWR, 400); };
-    img.src = dest;
-  }
-
   function urlRuna(nome) {
-    if (PRONTAS_WR[nome]) return PRONTAS_WR[nome];
-    if (ICONES_RIOT[nome]) return ddragonHost + "/cdn/img/perk-images/Styles/" + ICONES_RIOT[nome];
-    if (WIKI_RUNE_EN[nome] && filaWR.indexOf(nome) === -1) {
-      filaWR.push(nome);
-      setTimeout(processarFilaWR, 80);
-    }
-    return fallback(nome);
+    return ICONES[nome] ? (ddragonHost + "/cdn/img/perk-images/Styles/" + ICONES[nome]) : fallback(nome);
   }
 
   function urlSpell(nome) {
@@ -157,7 +118,6 @@ window.CAMADA_RUNAS = (function() {
     });
     return achada || "Efeito ativo na partida.";
   }
-
   function renderizar(containerId, tagsInimigas, campeaoAtual, onChange) {
     var el = document.getElementById(containerId);
     if (!el) return;
@@ -182,7 +142,7 @@ window.CAMADA_RUNAS = (function() {
       slots.map(function(s) {
         var on = slotAtivo === s.id;
         return "<div data-r-slot='" + s.id + "' style='display:flex;align-items:center;gap:8px;padding:7px;border-radius:7px;margin-bottom:6px;cursor:pointer;background:" + (on?"#132238":"#0f1b33") + ";border:" + (on?"2px solid #f59e0b":"1px solid #1e293b") + ";'>" +
-          "<img data-rune-img='" + s.val + "' src='" + urlRuna(s.val) + "' style='width:32px;height:32px;border-radius:50%;flex-shrink:0;'>" +
+          "<img src='" + urlRuna(s.val) + "' style='width:32px;height:32px;border-radius:50%;flex-shrink:0;'>" +
           "<div><div style='font-size:0.62rem;color:#94a3b8;font-weight:700;'>" + s.label.toUpperCase() + "</div>" +
           "<div style='font-size:0.78rem;color:#f59e0b;font-weight:800;'>" + s.val + "</div></div></div>";
       }).join("") + "</div>";
@@ -191,75 +151,82 @@ window.CAMADA_RUNAS = (function() {
       var ehSec = slotAtivo === "secundaria";
       var atualArv = ehSec ? sel.arvoreS : sel.arvoreP;
       var on = atualArv === a;
-return "" + a + "";
-}).join("");
-var atualNome = sel[slotAtivo];
-var optsHtml = "" +
-opcoes.map(function(op) {
-var on = atualNome === op;
-var rec = (op === "Osso Revestido" && temBurst) || (op === "Perserverança" && temCC);
-return "" +
-"" +
-"" + op + "";
-}).join("") + "";
-var rightHtml = "" +
-"CAMINHO:" + arvBtns + "" +
-"" + titulo + "" +
-"" + sub + "" +
-optsHtml +
-"" + atualNome + ": " + descRuna(atualNome) + "" +
-"";
-var spHtml = "" +
-"FEITIÇOS (2):" +
-[1, 2].map(function(n) {
-var nm = n === 1 ? sel.spell1 : sel.spell2;
-var on = spellAtivo === n;
-return "" +
-"" + nm + "";
-}).join("") +
-Object.keys(SPELLS).map(function(sp) {
-return "" + sp + "";
-}).join("") + "";
-el.innerHTML = "" +
-"" + leftHtml + rightHtml + "" + spHtml + "";
-el.querySelectorAll("[data-r-slot]").forEach(function(b) { b.onclick = function() { slotAtivo = this.getAttribute("data-r-slot"); renderizar(containerId, tagsInimigas, campeaoAtual, onChange); }; });
-el.querySelectorAll("[data-r-arv]").forEach(function(b) {
-b.onclick = function() {
-var nova = this.getAttribute("data-r-arv");
-var outras = Object.keys(ARVORES).filter(function(x) { return x !== nova; });
-var sorteada = outras[Math.floor(Math.random() * outras.length)];
-if (slotAtivo === "secundaria") {
-sel.arvoreS = nova;
-sel.secundaria = ARVORES[nova].slot2[0];
-if (sel.arvoreP === nova) {
-sel.arvoreP = sorteada;
-sel.slot1 = ARVORES[sorteada].slot1[0];
-sel.slot2 = ARVORES[sorteada].slot2[0];
-sel.slot3 = ARVORES[sorteada].slot3[0];
-}
-} else {
-sel.arvoreP = nova;
-sel.slot1 = ARVORES[nova].slot1[0];
-sel.slot2 = ARVORES[nova].slot2[0];
-sel.slot3 = ARVORES[nova].slot3[0];
-if (slotAtivo === "essencial") slotAtivo = "slot1";
-if (sel.arvoreS === nova) {
-sel.arvoreS = sorteada;
-sel.secundaria = ARVORES[sorteada].slot2[0];
-}
-}
-renderizar(containerId, tagsInimigas, campeaoAtual, onChange);
-};
-});
-el.querySelectorAll("[data-r-pick]").forEach(function(b) { b.onclick = function() { sel[slotAtivo] = this.getAttribute("data-r-pick"); if (onChange) onChange(); else renderizar(containerId, tagsInimigas, campeaoAtual, onChange); }; });
-el.querySelectorAll("[data-s-slot]").forEach(function(b) { b.onclick = function() { spellAtivo = Number(this.getAttribute("data-s-slot")); renderizar(containerId, tagsInimigas, campeaoAtual, onChange); }; });
-el.querySelectorAll("[data-s-pick]").forEach(function(b) {
-b.onclick = function() {
-if (spellAtivo === 1) sel.spell1 = this.getAttribute("data-s-pick");
-else sel.spell2 = this.getAttribute("data-s-pick");
-if (onChange) onChange(); else renderizar(containerId, tagsInimigas, campeaoAtual, onChange);
-};
-});
-}
-return { renderizar: renderizar, estado: function() { return sel; } };
+      return "<button type='button' data-r-arv='" + a + "' style='background:" + (on?"#f59e0b":"#0f1b33") + ";color:" + (on?"#000":"#cbd5e1") + ";border:1px solid #334155;padding:5px 10px;border-radius:5px;font-size:0.74rem;font-weight:800;cursor:pointer;'>" + a + "</button>";
+    }).join("");
+
+    var atualNome = sel[slotAtivo];
+    var optsHtml = "<div style='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;'>" +
+      opcoes.map(function(op) {
+        var on = atualNome === op;
+        var rec = (op === "Osso Revestido" && temBurst) || (op === "Perserverança" && temCC);
+        return "<div data-r-pick='" + op + "' style='width:88px;padding:8px 4px;background:" + (on?"#1e293b":"#09111e") + ";border:" + (on?"2px solid #f59e0b":(rec?"2px solid #16a34a":"1px solid #1e293b")) + ";border-radius:8px;text-align:center;cursor:pointer;box-sizing:border-box;'>" +
+          "<img src='" + urlRuna(op) + "' style='width:38px;height:38px;border-radius:50%;display:block;margin:0 auto 4px;'>" +
+          "<div style='font-size:0.68rem;font-weight:700;color:#fff;line-height:1.2;'>" + op + "</div></div>";
+      }).join("") + "</div>";
+
+    var rightHtml = "<div style='flex:1;min-width:260px;padding:14px;color:#fff;box-sizing:border-box;'>" +
+      "<div style='display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;'><span style='font-size:0.72rem;color:#94a3b8;font-weight:800;'>CAMINHO:</span>" + arvBtns + "</div>" +
+      "<div style='font-size:0.84rem;color:#f59e0b;font-weight:800;'>" + titulo + "</div>" +
+      "<div style='font-size:0.72rem;color:#94a3b8;margin-bottom:10px;'>" + sub + "</div>" +
+      optsHtml +
+      "<div style='background:#09111e;border:1px solid #1e293b;border-radius:6px;padding:10px;font-size:0.78rem;color:#cbd5e1;line-height:1.4;'><strong style='color:#f59e0b;'>" + atualNome + ":</strong> " + descRuna(atualNome) + "</div>" +
+      "</div>";
+
+    var spHtml = "<div style='background:#09111e;border-top:1px solid #1e293b;padding:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;'>" +
+      "<span style='font-size:0.74rem;font-weight:800;color:#f59e0b;'>FEITIÇOS (2):</span>" +
+      [1, 2].map(function(n) {
+        var nm = n === 1 ? sel.spell1 : sel.spell2;
+        var on = spellAtivo === n;
+        return "<div data-s-slot='" + n + "' style='display:inline-flex;align-items:center;gap:6px;background:#132238;padding:5px 10px;border-radius:6px;border:" + (on?"2px solid #f59e0b":"1px solid #334155") + ";cursor:pointer;color:#fff;font-weight:800;font-size:0.78rem;'>" +
+          "<img src='" + urlSpell(nm) + "' style='width:24px;height:24px;border-radius:4px;'><span>" + nm + "</span></div>";
+      }).join("") +
+      Object.keys(SPELLS).map(function(sp) {
+        return "<button type='button' data-s-pick='" + sp + "' style='background:#0f1b33;color:#cbd5e1;border:1px solid #334155;padding:4px 8px;border-radius:4px;font-size:0.72rem;font-weight:700;cursor:pointer;'>" + sp + "</button>";
+      }).join("") + "</div>";
+
+    el.innerHTML = "<div style='border:1px solid #1e293b;border-radius:10px;overflow:hidden;background:#0c1726;margin-bottom:12px;'>" +
+      "<div style='display:flex;flex-wrap:wrap;'>" + leftHtml + rightHtml + "</div>" + spHtml + "</div>";
+
+    el.querySelectorAll("[data-r-slot]").forEach(function(b) { b.onclick = function() { slotAtivo = this.getAttribute("data-r-slot"); renderizar(containerId, tagsInimigas, campeaoAtual, onChange); }; });
+    el.querySelectorAll("[data-r-arv]").forEach(function(b) {
+      b.onclick = function() {
+        var nova = this.getAttribute("data-r-arv");
+        var outras = Object.keys(ARVORES).filter(function(x) { return x !== nova; });
+        var sorteada = outras[Math.floor(Math.random() * outras.length)];
+
+        if (slotAtivo === "secundaria") {
+          sel.arvoreS = nova;
+          sel.secundaria = ARVORES[nova].slot2[0];
+          if (sel.arvoreP === nova) {
+            sel.arvoreP = sorteada;
+            sel.slot1 = ARVORES[sorteada].slot1[0];
+            sel.slot2 = ARVORES[sorteada].slot2[0];
+            sel.slot3 = ARVORES[sorteada].slot3[0];
+          }
+        } else {
+          sel.arvoreP = nova;
+          sel.slot1 = ARVORES[nova].slot1[0];
+          sel.slot2 = ARVORES[nova].slot2[0];
+          sel.slot3 = ARVORES[nova].slot3[0];
+          if (slotAtivo === "essencial") slotAtivo = "slot1";
+          if (sel.arvoreS === nova) {
+            sel.arvoreS = sorteada;
+            sel.secundaria = ARVORES[sorteada].slot2[0];
+          }
+        }
+        renderizar(containerId, tagsInimigas, campeaoAtual, onChange);
+      };
+    });
+    el.querySelectorAll("[data-r-pick]").forEach(function(b) { b.onclick = function() { sel[slotAtivo] = this.getAttribute("data-r-pick"); if (onChange) onChange(); else renderizar(containerId, tagsInimigas, campeaoAtual, onChange); }; });
+    el.querySelectorAll("[data-s-slot]").forEach(function(b) { b.onclick = function() { spellAtivo = Number(this.getAttribute("data-s-slot")); renderizar(containerId, tagsInimigas, campeaoAtual, onChange); }; });
+    el.querySelectorAll("[data-s-pick]").forEach(function(b) {
+      b.onclick = function() {
+        if (spellAtivo === 1) sel.spell1 = this.getAttribute("data-s-pick");
+        else sel.spell2 = this.getAttribute("data-s-pick");
+        if (onChange) onChange(); else renderizar(containerId, tagsInimigas, campeaoAtual, onChange);
+      };
+    });
+  }
+
+  return { renderizar: renderizar, estado: function() { return sel; } };
 })();
