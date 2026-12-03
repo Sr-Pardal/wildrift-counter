@@ -1,80 +1,11 @@
 window.RIFT_ROLES = {
-  "Aatrox":"BARON","Camille":"BARON","Cho'Gath":"BARON","Darius":"BARON","Dr. Mundo":"BARON",
-  "Fiora":"BARON","Garen":"BARON","Gnar":"BARON","Gwen":"BARON","Irelia":"BARON",
-  "Jax":"BARON","Jayce":"BARON","K'Sante":"BARON","Kayle":"BARON","Kennen":"BARON",
-  "Malphite":"BARON","Maokai":"BARON","Mordekaiser":"BARON","Nasus":"BARON","Olaf":"BARON",
-  "Ornn":"BARON","Pantheon":"BARON","Poppy":"BARON","Renekton":"BARON","Riven":"BARON",
-  "Rumble":"BARON","Sett":"BARON","Shen":"BARON","Singed":"BARON","Sion":"BARON",
-  "Teemo":"BARON","Tryndamere":"BARON","Urgot":"BARON","Vladimir":"BARON","Volibear":"BARON",
-  "Wukong":"BARON","Yone":"BARON","Ambessa":"BARON",
-  "Amumu":"JUNGLE","Diana":"JUNGLE","Ekko":"JUNGLE","Evelynn":"JUNGLE","Fiddlesticks":"JUNGLE",
-  "Gragas":"JUNGLE","Graves":"JUNGLE","Hecarim":"JUNGLE","Jarvan IV":"JUNGLE","Kayn":"JUNGLE",
-  "Kha'Zix":"JUNGLE","Kindred":"JUNGLE","Lee Sin":"JUNGLE","Lillia":"JUNGLE","Master Yi":"JUNGLE",
-  "Nidalee":"JUNGLE","Nocturne":"JUNGLE","Nunu e Willump":"JUNGLE","Rammus":"JUNGLE","Rengar":"JUNGLE",
-  "Shyvana":"JUNGLE","Skarner":"JUNGLE","Vi":"JUNGLE","Viego":"JUNGLE","Warwick":"JUNGLE","Xin Zhao":"JUNGLE",
-  "Ahri":"MID","Akali":"MID","Akshan":"MID","Annie":"MID","Aurelion Sol":"MID","Aurora":"MID",
-  "Brand":"MID","Corki":"MID","Fizz":"MID","Galio":"MID","Heimerdinger":"MID","Hwei":"MID",
-  "Kassadin":"MID","Katarina":"MID","Lissandra":"MID","Lux":"MID","Mel":"MID","Norra":"MID",
-  "Orianna":"MID","Ryze":"MID","Swain":"MID","Sylas":"MID","Syndra":"MID","Talon":"MID",
-  "Taliyah":"MID","Twisted Fate":"MID","Veigar":"MID","Vel'Koz":"MID","Vex":"MID","Viktor":"MID",
-  "Yasuo":"MID","Zed":"MID","Ziggs":"MID","Zoe":"MID","Zyra":"MID",
-  "Ashe":"DUO","Caitlyn":"DUO","Draven":"DUO","Ezreal":"DUO","Jhin":"DUO","Jinx":"DUO",
-  "Kai'Sa":"DUO","Kalista":"DUO","Kog'Maw":"DUO","Lucian":"DUO","Miss Fortune":"DUO","Nilah":"DUO",
-  "Samira":"DUO","Sivir":"DUO","Smolder":"DUO","Tristana":"DUO","Twitch":"DUO","Varus":"DUO",
-  "Vayne":"DUO","Xayah":"DUO","Yunara":"DUO","Zeri":"DUO",
-  "Alistar":"SUPPORT","Bardo":"SUPPORT","Blitzcrank":"SUPPORT","Braum":"SUPPORT","Janna":"SUPPORT",
-  "Karma":"SUPPORT","Leona":"SUPPORT","Lulu":"SUPPORT","Milio":"SUPPORT","Morgana":"SUPPORT",
-  "Nami":"SUPPORT","Nautilus":"SUPPORT","Pyke":"SUPPORT","Rakan":"SUPPORT","Rell":"SUPPORT",
-  "Senna":"SUPPORT","Seraphine":"SUPPORT","Sona":"SUPPORT","Soraka":"SUPPORT","Thresh":"SUPPORT",
-  "Yuumi":"SUPPORT","Zilean":"SUPPORT"
-};
-window.EXCECOES_CLASSE = {
-  "Galio": "Tanque",
-  "Corki": "Atirador",
-  "Akshan": "Atirador / Assassino",
-  "Aurelion Sol": "Mago",
-  "Aurora": "Mago",
-  "Ahri": "Mago / Assassino",
-  "Rammus": "Tanque",
-  "Ornn": "Tanque",
-  "Sion": "Tanque",
-  "Malphite": "Tanque",
-  "Shen": "Tanque",
-  "Amumu": "Tanque",
-  "Nunu e Willump": "Tanque",
-  "Maokai": "Tanque",
-  "Dr. Mundo": "Lutador / Tanque",
-  "Cho'Gath": "Tanque / Mago",
-  "Singed": "Tanque / Mago",
-  "Vladimir": "Mago",
-  "Kennen": "Mago",
-  "Rumble": "Mago / Lutador",
-  "Swain": "Mago",
-  "Sylas": "Lutador / Mago",
-  "Diana": "Lutador / Assassino",
-  "Gragas": "Tanque / Mago",
-  "Fiddlesticks": "Mago",
-  "Lillia": "Lutador / Mago",
-  "Morgana": "Mago / Suporte",
-  "Lux": "Mago / Suporte",
-  "Seraphine": "Mago / Suporte",
-  "Zyra": "Mago / Suporte",
-  "Senna": "Atirador / Suporte",
-  "Pyke": "Assassino / Suporte",
-  "Yasuo": "Lutador",
-  "Yone": "Lutador",
-  "Kayle": "Lutador / Mago",
-  "Teemo": "Mago"
+  "Aatrox":"BARON","Camille":"BARON","Cho'Gath":"BARON","Darius":"BARON","Dr. Mundo":"BARON","Fiora":"BARON","Garen":"BARON","Gnar":"BARON","Gwen":"BARON","Irelia":"BARON","Jax":"BARON","Jayce":"BARON","K'Sante":"BARON","Kayle":"BARON","Kennen":"BARON","Malphite":"BARON","Maokai":"BARON","Mordekaiser":"BARON","Nasus":"BARON","Olaf":"BARON","Ornn":"BARON","Pantheon":"BARON","Poppy":"BARON","Renekton":"BARON","Riven":"BARON","Rumble":"BARON","Sett":"BARON","Shen":"BARON","Singed":"BARON","Sion":"BARON","Teemo":"BARON","Tryndamere":"BARON","Urgot":"BARON","Vladimir":"BARON","Volibear":"BARON","Wukong":"BARON","Yone":"BARON","Ambessa":"BARON",
+  "Amumu":"JUNGLE","Diana":"JUNGLE","Ekko":"JUNGLE","Evelynn":"JUNGLE","Fiddlesticks":"JUNGLE","Gragas":"JUNGLE","Graves":"JUNGLE","Hecarim":"JUNGLE","Jarvan IV":"JUNGLE","Kayn":"JUNGLE","Kha'Zix":"JUNGLE","Kindred":"JUNGLE","Lee Sin":"JUNGLE","Lillia":"JUNGLE","Master Yi":"JUNGLE","Nidalee":"JUNGLE","Nocturne":"JUNGLE","Nunu e Willump":"JUNGLE","Rammus":"JUNGLE","Rengar":"JUNGLE","Shyvana":"JUNGLE","Skarner":"JUNGLE","Vi":"JUNGLE","Viego":"JUNGLE","Warwick":"JUNGLE","Xin Zhao":"JUNGLE",
+  "Ahri":"MID","Akali":"MID","Akshan":"MID","Annie":"MID","Aurelion Sol":"MID","Aurora":"MID","Brand":"MID","Corki":"MID","Fizz":"MID","Galio":"MID","Heimerdinger":"MID","Hwei":"MID","Kassadin":"MID","Katarina":"MID","Lissandra":"MID","Lux":"MID","Mel":"MID","Norra":"MID","Orianna":"MID","Ryze":"MID","Swain":"MID","Sylas":"MID","Syndra":"MID","Talon":"MID","Taliyah":"MID","Twisted Fate":"MID","Veigar":"MID","Vel'Koz":"MID","Vex":"MID","Viktor":"MID","Yasuo":"MID","Zed":"MID","Ziggs":"MID","Zoe":"MID","Zyra":"MID",
+  "Ashe":"DUO","Caitlyn":"DUO","Draven":"DUO","Ezreal":"DUO","Jhin":"DUO","Jinx":"DUO","Kai'Sa":"DUO","Kalista":"DUO","Kog'Maw":"DUO","Lucian":"DUO","Miss Fortune":"DUO","Nilah":"DUO","Samira":"DUO","Sivir":"DUO","Smolder":"DUO","Tristana":"DUO","Twitch":"DUO","Varus":"DUO","Vayne":"DUO","Xayah":"DUO","Yunara":"DUO","Zeri":"DUO",
+  "Alistar":"SUPPORT","Bardo":"SUPPORT","Blitzcrank":"SUPPORT","Braum":"SUPPORT","Janna":"SUPPORT","Karma":"SUPPORT","Leona":"SUPPORT","Lulu":"SUPPORT","Milio":"SUPPORT","Morgana":"SUPPORT","Nami":"SUPPORT","Nautilus":"SUPPORT","Pyke":"SUPPORT","Rakan":"SUPPORT","Rell":"SUPPORT","Senna":"SUPPORT","Seraphine":"SUPPORT","Sona":"SUPPORT","Soraka":"SUPPORT","Thresh":"SUPPORT","Yuumi":"SUPPORT","Zilean":"SUPPORT"
 };
 
-function definirClasseReal(nome, rota, tags) {
-  if (window.EXCECOES_CLASSE[nome]) return window.EXCECOES_CLASSE[nome];
-  if (rota === "DUO") return "Atirador";
-  if (rota === "SUPPORT") return tags.indexOf("cura_alta") !== -1 ? "Suporte Cura" : "Tanque / Suporte";
-  if (rota === "MID") return tags.indexOf("dano_magico") !== -1 ? "Mago" : "Assassino AD";
-  if (rota === "JUNGLE") return tags.indexOf("dano_magico") !== -1 ? "Assassino AP" : "Lutador";
-  return "Lutador";
-}
 window.parseCampeoes = function(textoBruto) {
   if (!textoBruto) return [];
   var partes = textoBruto.split("===");
@@ -116,7 +47,7 @@ window.parseCampeoes = function(textoBruto) {
         nome: nome,
         titulo: titulo,
         rota: rota,
-        classe: definirClasseReal(nome, rota, tags),
+        classe: "Carregando...",
         tags: tags,
         skills: skills
       });
