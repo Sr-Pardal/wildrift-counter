@@ -38,9 +38,9 @@
   </div>
 </div>
 
-<script src="camada_imagens.js?v=13"></script>
-<script src="camada_classes.js?v=13"></script>
-<script src="camada2_parser.js?v=13"></script>
+<script src="camada_imagens.js?v=15"></script>
+<script src="camada_classes.js?v=15"></script>
+<script src="camada2_parser.js?v=15"></script>
 <script>
 var LISTA_COMPLETA = [];
 var rotaAtiva = "ALL";
@@ -50,6 +50,10 @@ function carregarDados(texto) {
   LISTA_COMPLETA = window.parseCampeoes(texto);
   document.getElementById("contadorBase").textContent = LISTA_COMPLETA.length + " Campeões Carregados";
   document.getElementById("boxUploadLocal").style.display = "none";
+
+  if (window.CAMADA_IMAGENS && window.CAMADA_IMAGENS.coletarTodos) {
+    window.CAMADA_IMAGENS.coletarTodos(LISTA_COMPLETA);
+  }
 
   desenharHome();
 
@@ -63,16 +67,34 @@ function carregarDados(texto) {
   }
 }
 
+// 1. Leitura instantanea do cache salvo no dispositivo
+var TXT_SALVO = "";
+try { TXT_SALVO = localStorage.getItem("rift_campeoes_txt") || ""; } catch (e) {}
+if (TXT_SALVO) {
+  carregarDados(TXT_SALVO);
+}
+
+// 2. Atualizacao automatica via rede (GitHub Pages) se houver novidade
 fetch("campeoes.txt")
   .then(function(r) { return r.ok ? r.text() : Promise.reject(); })
-  .then(function(txt) { carregarDados(txt); })
+  .then(function(txt) {
+    if (txt && txt !== TXT_SALVO) {
+      try { localStorage.setItem("rift_campeoes_txt", txt); } catch (e) {}
+      carregarDados(txt);
+    }
+  })
   .catch(function() {});
 
+// 3. Salvamento permanente ao escolher arquivo manual no PC
 document.getElementById("inputTxtLocal").onchange = function(e) {
   var file = e.target.files[0];
   if (!file) return;
   var reader = new FileReader();
-  reader.onload = function(ev) { carregarDados(ev.target.result); };
+  reader.onload = function(ev) {
+    var conteudo = ev.target.result;
+    try { localStorage.setItem("rift_campeoes_txt", conteudo); } catch (err) {}
+    carregarDados(conteudo);
+  };
   reader.readAsText(file, "UTF-8");
 };
 
@@ -102,7 +124,6 @@ function desenharHome() {
     card.appendChild(nomeDiv);
     card.appendChild(classeDiv);
 
-    // Navegacao fluida na mesma aba sem abrir outra pagina
     card.onclick = function() {
       if (window.location.protocol.indexOf("http") === 0) {
         history.pushState({ champ: c.nome }, "", "?champ=" + encodeURIComponent(c.nome));
