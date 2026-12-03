@@ -57,6 +57,12 @@ var rotaAtiva = "ALL";
 var campeaoAbertoAtual = null;
 var skillsVisiveis = true;
 
+window.atualizarPainelTatico = function() {
+  if (window.CAMADA_LOJA && campeaoAbertoAtual) {
+    window.CAMADA_LOJA.renderizar(campeaoAbertoAtual, LISTA_COMPLETA);
+  }
+};
+
 function carregarDados(texto) {
   LISTA_COMPLETA = window.parseCampeoes(texto);
   document.getElementById("contadorBase").textContent = LISTA_COMPLETA.length + " Campeões Carregados";
@@ -156,12 +162,6 @@ window.atualizarClassesNaTela = function() {
   if (campeaoAbertoAtual) abrirFicha(campeaoAbertoAtual);
 };
 
-window.atualizarPainelTatico = function() {
-  if (window.CAMADA_LOJA && campeaoAbertoAtual) {
-    window.CAMADA_LOJA.renderizar(campeaoAbertoAtual, LISTA_COMPLETA);
-  }
-};
-
 function abrirFicha(c) {
   campeaoAbertoAtual = c;
   document.getElementById("telaHome").style.display = "none";
@@ -233,6 +233,12 @@ for (var i = 0; i < btns.length; i++) {
     filtrarCardsVisiveis();
   };
 }
+
+window.addEventListener("load", function() {
+  if (campeaoAbertoAtual && typeof window.atualizarPainelTatico === "function") {
+    window.atualizarPainelTatico();
+  }
+});
 </script>
 </body>
 </html>
