@@ -9,10 +9,6 @@ window.CAMADA_IMAGENS = (function() {
     "Kog'Maw": 96, "Vel'Koz": 161, "Cho'Gath": 31
   };
 
-  var JA_CARREGADAS = {};
-  var fila = [];
-  var ativas = 0;
-
   function urlWiki(nome) {
     var base = (EXCECOES[nome] || nome).replace(/ /g, "_");
     return wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(base + "_OriginalSquare_WR.png");
@@ -24,67 +20,27 @@ window.CAMADA_IMAGENS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  function processarFila() {
-    if (ativas >= 3 || fila.length === 0) return;
-
-    var item = fila.shift();
-    if (!document.body.contains(item.img)) {
-      processarFila();
-      return;
-    }
-
-    if (JA_CARREGADAS[item.nome]) {
-      item.img.src = JA_CARREGADAS[item.nome];
-      processarFila();
-      return;
-    }
-
-    ativas++;
-    var destino = urlWiki(item.nome) + (item.retry ? "?r=" + item.retry : "");
-
-    item.img.onload = function() {
-      JA_CARREGADAS[item.nome] = destino;
-      ativas--;
-      setTimeout(processarFila, 150);
-    };
-
-    item.img.onerror = function() {
-      ativas--;
-      if (!item.retry) {
-        item.retry = 1;
-        setTimeout(function() {
-          fila.unshift(item);
-          processarFila();
-        }, 1800);
-      } else if (IDS[item.nome]) {
-        var urlAlt = cdragonHost + "/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/" + IDS[item.nome] + ".png";
-        item.img.onload = function() { JA_CARREGADAS[item.nome] = urlAlt; };
-        item.img.onerror = function() { item.img.src = gerarFallback(item.nome); };
-        item.img.src = urlAlt;
-      } else {
-        item.img.src = gerarFallback(item.nome);
-      }
-      setTimeout(processarFila, 150);
-    };
-
-    item.img.src = destino;
-  }
-
   function enfileirar(img, nome) {
-    if (JA_CARREGADAS[nome]) {
-      img.src = JA_CARREGADAS[nome];
-      return;
-    }
-    img.src = gerarFallback(nome);
-    fila.push({ img: img, nome: nome, retry: 0 });
-    processarFila();
+    img.loading = "lazy";
+    img.src = urlWiki(nome);
+    img.onerror = function() {
+      if (!img.dataset.retry) {
+        img.dataset.retry = "1";
+        setTimeout(function() { img.src = urlWiki(nome) + "?r=1"; }, 1200);
+      } else if (IDS[nome]) {
+        img.onerror = function() { img.src = gerarFallback(nome); };
+        img.src = cdragonHost + "/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/" + IDS[nome] + ".png";
+      } else {
+        img.src = gerarFallback(nome);
+      }
+    };
   }
 
   return {
-    url: function(nome) { return JA_CARREGADAS[nome] || urlWiki(nome); },
+    url: urlWiki,
     fallback: gerarFallback,
     enfileirar: enfileirar,
     coletarTodos: function() {},
-    limparFila: function() { fila = []; }
+    limparFila: function() {}
   };
 })();
