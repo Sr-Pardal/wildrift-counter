@@ -33,18 +33,28 @@
   <button class="voltar" id="btnVoltar">← Voltar para Todos os Campeões</button>
   <div class="topo-heroi" id="topoHeroi"></div>
   <div class="secao">
-    <h2>Ficha Completa de Habilidades (Passiva, Q, W, E, R)</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="margin:0;">Ficha Completa de Habilidades (Passiva, Q, W, E, R)</h2>
+      <button type="button" id="btnToggleSkills" style="background:#0f1b33;color:#f59e0b;border:none;padding:6px 12px;border-radius:5px;font-weight:700;cursor:pointer;font-size:0.8rem;">Esconder Habilidades</button>
+    </div>
     <div id="listaSkills"></div>
   </div>
+  <div id="areaTaticaCamada4"></div>
 </div>
 
-<script src="camada_imagens.js?v=23"></script>
-<script src="camada_classes.js?v=17"></script>
-<script src="camada2_parser.js?v=17"></script>
+<script src="camada_imagens.js?v=26"></script>
+<script src="camada_imagens_skills.js?v=26"></script>
+<script src="camada_imagens_itens.js?v=26"></script>
+<script src="camada_classes.js?v=26"></script>
+<script src="camada_tags.js?v=26"></script>
+<script src="camada2_parser.js?v=26"></script>
+<script src="camada3_itens.js?v=26"></script>
+<script src="camada_loja_visual.js?v=26"></script>
 <script>
 var LISTA_COMPLETA = [];
 var rotaAtiva = "ALL";
 var campeaoAbertoAtual = null;
+var skillsVisiveis = true;
 
 function carregarDados(texto) {
   LISTA_COMPLETA = window.parseCampeoes(texto);
@@ -54,25 +64,17 @@ function carregarDados(texto) {
   criarTodosOsCardsUmaUnicaVez();
   filtrarCardsVisiveis();
 
-  if (window.CAMADA_IMAGENS && window.CAMADA_IMAGENS.coletarTodos) {
-    window.CAMADA_IMAGENS.coletarTodos(LISTA_COMPLETA);
-  }
-
   var params = new URLSearchParams(window.location.search);
   var champParam = params.get("champ");
   if (champParam) {
     var encontrado = LISTA_COMPLETA.find(function(x) { return x.nome.toLowerCase() === champParam.toLowerCase(); });
-    if (encontrado) {
-      abrirFicha(encontrado);
-    }
+    if (encontrado) abrirFicha(encontrado);
   }
 }
 
 var TXT_SALVO = "";
 try { TXT_SALVO = localStorage.getItem("rift_campeoes_txt") || ""; } catch (e) {}
-if (TXT_SALVO) {
-  carregarDados(TXT_SALVO);
-}
+if (TXT_SALVO) carregarDados(TXT_SALVO);
 
 fetch("campeoes.txt")
   .then(function(r) { return r.ok ? r.text() : Promise.reject(); })
@@ -96,7 +98,6 @@ document.getElementById("inputTxtLocal").onchange = function(e) {
   reader.readAsText(file, "UTF-8");
 };
 
-// Cria os 143 cards UMA UNICA VEZ para nunca destruir nem recarregar imagens
 function criarTodosOsCardsUmaUnicaVez() {
   var grade = document.getElementById("gradeHome");
   grade.innerHTML = "";
@@ -134,11 +135,9 @@ function criarTodosOsCardsUmaUnicaVez() {
   });
 }
 
-// Apenas esconde ou mostra os cards ja existentes (zero requisicoes de rede)
 function filtrarCardsVisiveis() {
   var q = document.getElementById("buscaHome").value.toLowerCase();
   var cards = document.querySelectorAll("#gradeHome .card");
-
   for (var i = 0; i < cards.length; i++) {
     var nome = cards[i].getAttribute("data-nome");
     var rota = cards[i].getAttribute("data-rota");
@@ -153,8 +152,12 @@ window.atualizarClassesNaTela = function() {
     var nome = labels[i].getAttribute("data-classe-champ");
     labels[i].textContent = window.CAMADA_CLASSES.obter(nome, "Versátil");
   }
-  if (campeaoAbertoAtual) {
-    abrirFicha(campeaoAbertoAtual);
+  if (campeaoAbertoAtual) abrirFicha(campeaoAbertoAtual);
+};
+
+window.atualizarPainelTatico = function() {
+  if (window.CAMADA_LOJA && campeaoAbertoAtual) {
+    window.CAMADA_LOJA.renderizar(campeaoAbertoAtual, LISTA_COMPLETA);
   }
 };
 
@@ -165,7 +168,8 @@ function abrirFicha(c) {
   window.scrollTo(0, 0);
 
   var classeReal = window.CAMADA_CLASSES ? window.CAMADA_CLASSES.obter(c.nome, c.classe) : c.classe;
-  var tagsReais = (window.CAMADA_CLASSES && window.CAMADA_CLASSES.tags) ? window.CAMADA_CLASSES.tags(c.nome, c.tags) : c.tags;
+  var baseTags = (window.CAMADA_CLASSES && window.CAMADA_CLASSES.tags) ? window.CAMADA_CLASSES.tags(c.nome, c.tags) : c.tags;
+  var tagsReais = (window.CAMADA_TAGS && window.CAMADA_TAGS.analisar) ? window.CAMADA_TAGS.analisar(c, baseTags) : baseTags;
   var pills = tagsReais.map(function(t) { return "<span class='tag-pill'>#" + t + "</span>"; }).join("");
   var fotoUrl = window.CAMADA_IMAGENS.url(c.nome);
 
@@ -176,17 +180,34 @@ function abrirFicha(c) {
     "<div>" + pills + "</div></div>";
 
   document.getElementById("listaSkills").innerHTML = c.skills.map(function(s) {
-    return "<div class='skill-card'><div><span class='skill-key'>" + s.tecla + "</span><strong>" + s.nome + "</strong></div><div class='skill-desc'>" + s.descricao + "</div></div>";
+    return "<div class='skill-card' style='display:flex;gap:12px;align-items:flex-start;'>" +
+      "<img id='sk-img-" + s.tecla + "' src='" + window.CAMADA_IMAGENS.fallback(s.tecla) + "' style='width:46px;height:46px;border-radius:8px;border:2px solid #0f1b33;flex-shrink:0;'>" +
+      "<div><div><span class='skill-key'>" + s.tecla + "</span><strong>" + s.nome + "</strong></div><div class='skill-desc'>" + s.descricao + "</div></div></div>";
   }).join("");
+
+  if (window.CAMADA_IMAGENS_SKILLS) {
+    window.CAMADA_IMAGENS_SKILLS.carregar(c.nome, function(icones) {
+      Object.keys(icones).forEach(function(k) {
+        var el = document.getElementById("sk-img-" + k);
+        if (el && icones[k]) el.src = icones[k];
+      });
+    });
+  }
+
+  window.atualizarPainelTatico();
 }
+
+document.getElementById("btnToggleSkills").onclick = function() {
+  skillsVisiveis = !skillsVisiveis;
+  document.getElementById("listaSkills").style.display = skillsVisiveis ? "block" : "none";
+  this.textContent = skillsVisiveis ? "Esconder Habilidades" : "Mostrar Habilidades";
+};
 
 document.getElementById("buscaHome").oninput = filtrarCardsVisiveis;
 
 document.getElementById("btnVoltar").onclick = function() {
   campeaoAbertoAtual = null;
-  if (window.location.protocol.indexOf("http") === 0) {
-    history.pushState({}, "", window.location.pathname);
-  }
+  if (window.location.protocol.indexOf("http") === 0) history.pushState({}, "", window.location.pathname);
   document.getElementById("telaDetalhe").style.display = "none";
   document.getElementById("telaHome").style.display = "block";
 };
@@ -214,4 +235,3 @@ for (var i = 0; i < btns.length; i++) {
 </script>
 </body>
 </html>
-
