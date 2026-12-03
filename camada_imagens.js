@@ -36,11 +36,24 @@ window.CAMADA_IMAGENS = (function() {
     };
   }
 
+  // Pré-carrega em lotes lentos (3 a cada 1.2s) para o navegador guardar no cache HTTP sem dar erro 429
+  function preCarregarNativo(lista) {
+    var idx = 0;
+    function lote() {
+      for (var i = 0; i < 3 && idx < lista.length; i++, idx++) {
+        var imgCache = new Image();
+        imgCache.src = urlWiki(lista[idx].nome);
+      }
+      if (idx < lista.length) setTimeout(lote, 1200);
+    }
+    setTimeout(lote, 1500);
+  }
+
   return {
     url: urlWiki,
     fallback: gerarFallback,
     enfileirar: enfileirar,
-    coletarTodos: function() {},
+    coletarTodos: preCarregarNativo,
     limparFila: function() {}
   };
 })();
