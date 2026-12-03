@@ -3,126 +3,131 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RiftTactics - Portal Tático & Analisador Wild Rift</title>
+<title>RiftTactics - Analisador Tático Wild Rift</title>
 <style>
   :root {
-    --bg: #090d16; --card: #111827; --card2: #1e293b; --border: #334155;
+    --bg: #080b12; --card: #111622; --card2: #192132; --border: #2a354b;
     --text: #f1f5f9; --muted: #94a3b8; --gold: #eab308; --green: #22c55e;
     --red: #ef4444; --yellow: #f59e0b; --blue: #3b82f6;
   }
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
-  .container { max-width: 1220px; margin: 0 auto; }
-  header { border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-  h1 { margin: 0; color: var(--gold); font-size: 1.5rem; }
-  .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-  .stats-pill { background: var(--card2); border: 1px solid var(--gold); color: var(--gold); padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 14px; }
+  .container { max-width: 1360px; margin: 0 auto; }
 
-  .section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 20px; }
-  .section h2 { margin: 0 0 12px; font-size: 1.15rem; color: #fff; border-left: 4px solid var(--gold); padding-left: 10px; }
+  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+  h1 { margin: 0; font-size: 1.3rem; color: var(--gold); }
+  .badge { background: var(--card2); border: 1px solid var(--gold); color: var(--gold); padding: 4px 10px; border-radius: 14px; font-size: 0.78rem; font-weight: bold; }
 
-  input[type="text"] { width: 100%; padding: 10px 14px; background: #0f172a; border: 1px solid var(--border); color: #fff; border-radius: 6px; font-size: 0.95rem; margin-bottom: 12px; }
+  .main-grid { display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 14px; align-items: start; }
+  @media (max-width: 950px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+  .panel h2 { margin: 0 0 10px; font-size: 1rem; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+  .panel h2 span { font-size: 0.75rem; color: var(--muted); font-weight: normal; }
+
+  input[type="text"] { width: 100%; padding: 8px 12px; background: #090d16; border: 1px solid var(--border); color: #fff; border-radius: 6px; font-size: 0.88rem; margin-bottom: 10px; }
   input[type="text"]:focus { outline: none; border-color: var(--gold); }
 
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .tab-btn { background: #0f172a; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
-  .tab-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
+  .champ-scroll { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; max-height: 190px; overflow-y: auto; padding-right: 4px; }
+  .c-btn { background: var(--card2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 4px; text-align: center; cursor: pointer; transition: 0.1s; }
+  .c-btn:hover { border-color: var(--gold); }
+  .c-btn.sel { border-color: var(--gold); background: #2c3549; color: var(--gold); font-weight: bold; }
+  .c-btn img { width: 36px; height: 36px; border-radius: 6px; display: block; margin: 0 auto 4px; background: #090d16; }
+  .c-btn div { font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .champ-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 8px; max-height: 250px; overflow-y: auto; }
-  .champ-card { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; cursor: pointer; transition: 0.15s; }
-  .champ-card:hover { border-color: var(--gold); }
-  .champ-card.active { border-color: var(--gold); background: #2d3748; }
-  .champ-card img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: #0f172a; }
-  .champ-card span { display: block; font-size: 0.78rem; font-weight: 600; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .skill-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+  .s-tab { background: #090d16; border: 1px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
+  .s-tab.active { background: var(--gold); color: #000; border-color: var(--gold); }
+  .skill-detail { background: #090d16; border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 0.83rem; line-height: 1.4; color: #cbd5e1; max-height: 150px; overflow-y: auto; }
+  .tag-mini { display: inline-block; background: #1e293b; color: var(--gold); font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; margin: 2px 2px 6px 0; }
 
-  .hero-header { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
-  .hero-header img { width: 64px; height: 64px; border-radius: 10px; border: 2px solid var(--gold); }
-  .tag-pill { display: inline-block; background: #1e293b; border: 1px solid var(--border); color: var(--gold); padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; margin: 2px; }
-  .skills-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
-  .skill-item { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
-  .skill-key { background: var(--gold); color: #000; font-weight: bold; padding: 2px 7px; border-radius: 4px; font-size: 0.8rem; margin-right: 6px; }
-  .skill-desc { font-size: 0.85rem; color: #cbd5e1; line-height: 1.45; margin-top: 6px; }
+  .enemies-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .e-chip { background: #1e293b; border: 1px solid var(--red); border-radius: 6px; padding: 5px 8px; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; }
+  .e-chip select { background: #090d16; color: #fff; border: 1px solid var(--border); font-size: 0.75rem; border-radius: 4px; padding: 2px; }
 
-  .enemy-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-  .enemy-chip { background: #1e293b; border: 1px solid var(--red); padding: 8px 12px; border-radius: 8px; display: flex; align-items: center; gap: 8px; }
-  .enemy-chip select { background: #0f172a; color: #fff; border: 1px solid var(--border); padding: 4px; border-radius: 4px; font-size: 0.8rem; }
-  .remove-x { color: var(--red); cursor: pointer; font-weight: bold; margin-left: 4px; }
+  .slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px; }
+  .slot { background: #090d16; border: 1px dashed var(--border); border-radius: 6px; padding: 6px; min-height: 54px; text-align: center; cursor: pointer; font-size: 0.75rem; display: flex; flex-direction: column; justify-content: center; }
+  .slot.filled { border-style: solid; border-color: var(--blue); background: #132240; }
 
-  .slots-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 16px; }
-  @media (max-width: 768px) { .slots-grid { grid-template-columns: repeat(3, 1fr); } }
-  .slot { background: #0f172a; border: 1px dashed var(--border); border-radius: 8px; padding: 10px; min-height: 72px; text-align: center; cursor: pointer; }
-  .slot.filled { border-style: solid; border-color: var(--blue); background: #172554; }
+  .cat-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .cat-btn { background: #090d16; border: 1px solid var(--border); color: var(--muted); padding: 4px 9px; border-radius: 5px; cursor: pointer; font-size: 0.76rem; }
+  .cat-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
 
-  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; max-height: 420px; overflow-y: auto; }
-  .shop-item { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; cursor: pointer; transition: 0.15s; }
-  .shop-item:hover { border-color: var(--blue); }
-  .shop-item.obrigatorio { border: 2px solid var(--gold); background: rgba(234, 179, 8, 0.1); }
-  .badge-obg { display: inline-block; background: var(--gold); color: #000; font-size: 0.7rem; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-bottom: 4px; }
-  .item-price { color: var(--gold); font-size: 0.78rem; float: right; }
-  .item-stats { font-size: 0.78rem; color: #cbd5e1; margin-top: 5px; line-height: 1.35; }
+  .shop-scroll { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 6px; max-height: 270px; overflow-y: auto; padding-right: 4px; }
+  .item-card { background: var(--card2); border: 1px solid var(--border); border-radius: 6px; padding: 8px; cursor: pointer; font-size: 0.8rem; }
+  .item-card:hover { border-color: var(--blue); }
+  .item-card.obg { border: 1.5px solid var(--gold); background: rgba(234,179,8,0.09); }
+  .obg-tag { background: var(--gold); color: #000; font-size: 0.65rem; font-weight: bold; padding: 1px 5px; border-radius: 3px; display: inline-block; margin-bottom: 3px; }
 
-  .alert { padding: 12px 14px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid; font-size: 0.9rem; line-height: 1.45; }
-  .alert-red { background: rgba(239, 68, 68, 0.14); border-color: var(--red); }
-  .alert-yellow { background: rgba(245, 158, 11, 0.14); border-color: var(--yellow); }
-  .alert-green { background: rgba(34, 197, 94, 0.14); border-color: var(--green); }
-  .alert-blue { background: rgba(59, 130, 246, 0.14); border-color: var(--blue); }
+  .alert { padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; border-left: 4px solid; font-size: 0.84rem; line-height: 1.4; }
+  .alert-red { background: rgba(239,68,68,0.14); border-color: var(--red); }
+  .alert-yellow { background: rgba(245,158,11,0.14); border-color: var(--yellow); }
+  .alert-green { background: rgba(34,197,94,0.14); border-color: var(--green); }
+  .alert-blue { background: rgba(59,130,246,0.14); border-color: var(--blue); }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <div>
-      <h1>⚔️ RiftTactics — Enciclopédia & Analisador Inteligente</h1>
-      <div class="sub">Leitura automática da base completa de Campeões, Itens, Runas e Feitiços</div>
-    </div>
-    <div class="stats-pill" id="dbStats">Carregando base...</div>
+    <h1>⚔️ RiftTactics — Analisador de Draft, Curva & Runas</h1>
+    <div class="badge" id="statusBadge">Carregando...</div>
   </header>
 
-  <!-- ETAPA 1: SEU CAMPEÃO -->
-  <div class="section">
-    <h2>1. Escolha o Seu Campeão</h2>
-    <input type="text" id="searchAlly" placeholder="Pesquisar seu campeão...">
-    <div class="champ-grid" id="allyGrid"></div>
-  </div>
+  <div class="main-grid">
+    <div>
+      <div class="panel">
+        <h2>1. Seu Campeão <span id="allyCount"></span></h2>
+        <input type="text" id="searchAlly" placeholder="Digite para filtrar seu campeão...">
+        <div class="champ-scroll" id="allyGrid"></div>
 
-  <!-- ETAPA 2: FICHA TÉCNICA -->
-  <div class="section" id="heroSheet" style="display:none;">
-    <h2>2. Ficha Técnica, Skills e Tags Detectadas</h2>
-    <div class="hero-header" id="heroHeader"></div>
-    <div class="skills-list" id="skillsList"></div>
-  </div>
+        <div id="skillPanel" style="display:none; margin-top:12px; border-top:1px solid var(--border); padding-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong id="heroTitle" style="color:var(--gold); font-size:0.95rem;"></strong>
+            <div id="heroTags"></div>
+          </div>
+          <div class="skill-tabs" id="skillTabs"></div>
+          <div class="skill-detail" id="skillDetail"></div>
+        </div>
+      </div>
 
-  <!-- ETAPA 3: TIME INIMIGO -->
-  <div class="section">
-    <h2>3. Selecione os 5 Campeões Inimigos (Composição Adversária)</h2>
-    <div class="enemy-bar" id="selectedEnemiesBar"></div>
-    <input type="text" id="searchEnemy" placeholder="Pesquisar campeão inimigo...">
-    <div class="champ-grid" id="enemyGrid"></div>
-  </div>
+      <div class="panel">
+        <h2>2. Composição Inimiga (Até 5) <span id="enemyCount">0/5</span></h2>
+        <div class="enemies-row" id="selectedEnemies"></div>
+        <input type="text" id="searchEnemy" placeholder="Digite para filtrar inimigo...">
+        <div class="champ-scroll" id="enemyGrid"></div>
+      </div>
+    </div>
 
-  <!-- ETAPA 4: LOJA INTELIGENTE -->
-  <div class="section">
-    <h2>4. Loja Completa & Ordem de Compra na Curva</h2>
-    <div class="slots-grid" id="buildSlots"></div>
-    <div class="tabs" id="shopTabs"></div>
-    <input type="text" id="searchItem" placeholder="Filtrar item por nome ou efeito (ex: escudo, feridas dolorosas, tenacidade)...">
-    <div class="shop-grid" id="shopGrid"></div>
-  </div>
+    <div>
+      <div class="panel">
+        <h2>3. Ordem de Compra (Curva) & Loja Inteligente</h2>
+        <div class="slots" id="buildSlots"></div>
+        <div class="cat-tabs" id="catTabs"></div>
+        <input type="text" id="searchItem" placeholder="Filtrar item por nome ou efeito...">
+        <div class="shop-scroll" id="shopGrid"></div>
+      </div>
 
-  <!-- ETAPA 5: RUNAS, FEITIÇOS E DIAGNÓSTICO -->
-  <div class="section">
-    <h2>5. Runas Ideais, Feitiços & Diagnóstico Final</h2>
-    <div id="finalAnalysis"></div>
+      <div class="panel">
+        <h2>4. Diagnóstico Tático, Counters & Runas</h2>
+        <div id="diagnosisBox"></div>
+      </div>
+    </div>
   </div>
 </div>
 
-<script src="dados_campeoes.js"></script>
+<!-- AQUI ESTAVA O ERRO: AGORA APONTA EXATAMENTE PARA OS SEUS DOIS ARQUIVOS -->
+<script src="dados_brutos.js"></script>
 <script src="dados_itens.js"></script>
 
 <script>
 const RIOT_IMG = "https://leagueoflegends.com";
+let CHAMPS = [], ITEMS = [], RUNES = [];
+let selectedAlly = null, activeSkillIdx = 0;
+let selectedEnemies = [];
+let build = [];
+let activeCat = "Todos";
 
-function getChampImg(name) {
+function getImg(name) {
   const map = {
     "K'Sante": "KSante", "Kai'Sa": "Kaisa", "Kha'Zix": "Khazix", "Kog'Maw": "KogMaw",
     "Vel'Koz": "Velkoz", "Cho'Gath": "Chogath", "Dr. Mundo": "DrMundo", "Lee Sin": "LeeSin",
@@ -130,28 +135,27 @@ function getChampImg(name) {
     "Twisted Fate": "TwistedFate", "Xin Zhao": "XinZhao", "Aurelion Sol": "AurelionSol",
     "Jarvan IV": "JarvanIV", "Wukong": "MonkeyKing", "Bardo": "Bard"
   };
-  const clean = map[name] || name.replace(/[^a-zA-Z]/g, "");
-  return RIOT_IMG + clean + ".png";
+  return RIOT_IMG + (map[name] || name.replace(/[^a-zA-Z]/g, "")) + ".png";
 }
 
-function parseChampions(raw) {
+function parseChamps(raw) {
   if (!raw) return [];
-  const blocks = raw.split("===").map(b => b.trim()).filter(Boolean);
-  const list = [];
-  for (let i = 0; i < blocks.length; i += 2) {
-    const header = blocks[i];
-    const body = blocks[i + 1] || "";
-    const mTitle = header.match(/^(.+?)\s*\((.+?)\)$/);
-    const name = mTitle ? mTitle[1].trim() : header;
-    const title = mTitle ? mTitle[2].trim() : "";
+  const parts = raw.split("===").map(s => s.trim()).filter(Boolean);
+  const out = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    const head = parts[i];
+    const body = parts[i + 1] || "";
+    const m = head.match(/^(.+?)\s*\((.+?)\)$/);
+    const name = m ? m[1].trim() : head;
+    const title = m ? m[2].trim() : "";
     const skills = [];
     const tags = new Set();
 
     body.split("\n").map(l => l.trim()).filter(Boolean).forEach(line => {
-      const m = line.match(/^\[(PASSIVE|Q|W|E|R)\]\s*(.+?):\s*(.+)$/);
-      if (m) {
-        skills.push({ key: m[1], name: m[2], text: m[3] });
-        const low = m[3].toLowerCase();
+      const sm = line.match(/^\[(PASSIVE|Q|W|E|R)\]\s*(.+?):\s*(.+)$/);
+      if (sm) {
+        skills.push({ key: sm[1], name: sm[2], text: sm[3] });
+        const low = sm[3].toLowerCase();
         if (low.includes("dano verdadeiro") || low.includes("[verdadeiro]")) tags.add("dano_real");
         if (low.includes("vida máxima")) tags.add("dano_vida_max");
         if (low.includes("[cura]") || low.includes("restaura") || low.includes("vampirismo")) tags.add("cura_alta");
@@ -165,33 +169,28 @@ function parseChampions(raw) {
 
     if (name === "Rammus") { tags.add("dano_magico_por_armadura"); tags.add("armadura_extrema"); }
     if (name === "Vayne" || name === "Fiora") tags.add("dano_real_vida_max");
-    if (name === "Ashe") tags.add("ult_dano_magico");
-
-list.push({ name, title, img: getChampImg(name), skills, tags: Array.from(tags) });
+if (name === "Ashe") tags.add("ult_dano_magico");
+out.push({ name, title, img: getImg(name), skills, tags: Array.from(tags) });
 }
-return list;
+return out.sort((a, b) => a.name.localeCompare(b.name));
 }
-function parseItemsAndRunes(raw) {
-if (!raw) return { items: [], runes: [], spells: [] };
+function parseItems(raw) {
+if (!raw) return { items: [], runes: [] };
 const p2 = raw.split("PARTE 2 - FICHA COMPLETA DOS ITENS")[1] || "";
-const [itemsSec, restSec] = p2.split("PARTE 3 - RUNAS");
-const [runesSec, spellsSec] = (restSec || "").split("PARTE 4 - FEITIÇOS");
+const [secItems, rest] = p2.split("PARTE 3 - RUNAS");
 const items = [];
-(itemsSec || "").split("### ").slice(1).forEach(block => {
-const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+(secItems || "").split("### ").slice(1).forEach(b => {
+const lines = b.split("\n").map(l => l.trim()).filter(Boolean);
 const name = lines[0];
-let price = "", cats = "", descLines = [];
+let price = "", cats = "", desc = [];
 lines.slice(1).forEach(l => {
 if (l.startsWith("Preço:")) price = l.replace("Preço:", "").trim();
 else if (l.startsWith("Categorias:")) cats = l.replace("Categorias:", "").trim();
-else if (!l.startsWith("Receita:") && !l.startsWith("Aprimora") && !l.startsWith("Usado em:") && !l.startsWith("Descrição:")) {
-descLines.push(l);
-}
+else if (!l.startsWith("Receita:") && !l.startsWith("Aprimora") && !l.startsWith("Usado em:") && !l.startsWith("Descrição:")) desc.push(l);
 });
-// Ignora componentes básicos e médios para manter apenas itens finais/botas na loja principal
 if (cats.includes("Tier Base") || cats.includes("Tier Médio") || cats === "-") return;
-const fullDesc = descLines.join(" | ");
-const low = fullDesc.toLowerCase();
+const text = desc.join(" | ");
+const low = text.toLowerCase();
 const tags = new Set();
 if (low.includes("salva-vidas")) tags.add("salva_vidas");
 if (low.includes("escudo")) tags.add("escudo_emergencia");
@@ -200,153 +199,138 @@ if (low.includes("resistência mágica") || low.includes("resistencia magica")) 
 if (low.includes("armadura")) tags.add("armadura");
 if (low.includes("tenacidade")) tags.add("tenacidade");
 if (low.includes("penetração de armadura")) tags.add("penetracao_armadura");
-if (low.includes("penetração mágica")) tags.add("penetracao_magica");
-if (low.includes("taxa de crítico") || low.includes("taxa de critico")) tags.add("critico");
-if (low.includes("velocidade de ataque")) tags.add("velocidade_ataque");
 if (low.includes("reduz quaisquer escudos")) tags.add("quebra_escudo");
-items.push({ name, price, cats, desc: fullDesc, tags: Array.from(tags) });
+items.push({ name, price, cats, text, tags: Array.from(tags) });
 });
-const runes = [];
-(runesSec || "").split("### ").slice(1).forEach(block => {
-const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
-runes.push({ name: lines[0], text: lines.slice(1).join(" ") });
-});
-const spells = [];
-(spellsSec || "").split("### ").slice(1).forEach(block => {
-const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
-spells.push({ name: lines[0], text: lines.slice(1).join(" ") });
-});
-return { items, runes, spells };
+const runes = (rest || "").split("### ").slice(1).map(b => b.split("\n")[0].trim());
+return { items, runes };
 }
-let CHAMPS = [], ITEMS = [], RUNES = [], SPELLS = [];
-let selectedAlly = null;
-let selectedEnemies = [];
-let build = [];
-let activeShopCat = "Todos";
-function boot() {
-CHAMPS = parseChampions(window.TEXTO_CAMPEOES || "");
-const parsed = parseItemsAndRunes(window.TEXTO_ITENS || "");
-ITEMS = parsed.items;
-RUNES = parsed.runes;
-SPELLS = parsed.spells;
-document.getElementById("dbStats").textContent = ${CHAMPS.length} Campeões | ${ITEMS.length} Itens Finais | ${RUNES.length} Runas;
+function setupTabs() {
 const cats = ["Todos", "Atirador", "Lutador", "Assassino", "Mágico", "Defesa", "Suporte", "Botas"];
-const tabsDiv = document.getElementById("shopTabs");
+const div = document.getElementById("catTabs");
+div.innerHTML = "";
 cats.forEach(c => {
 const b = document.createElement("button");
-b.className = "tab-btn" + (c === activeShopCat ? " active" : "");
+b.className = "cat-btn" + (c === activeCat ? " active" : "");
 b.textContent = c;
-b.onclick = () => {
-activeShopCat = c;
-document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
-b.classList.add("active");
-render();
-};
-tabsDiv.appendChild(b);
+b.onclick = () => { activeCat = c; setupTabs(); render(); };
+div.appendChild(b);
 });
-render();
 }
-document.getElementById("searchAlly").addEventListener("input", render);
-document.getElementById("searchEnemy").addEventListener("input", render);
-document.getElementById("searchItem").addEventListener("input", render);
+document.getElementById("searchAlly").oninput = render;
+document.getElementById("searchEnemy").oninput = render;
+document.getElementById("searchItem").oninput = render;
 function render() {
-// 1. Aliados
 const qA = document.getElementById("searchAlly").value.toLowerCase();
+const filteredA = CHAMPS.filter(c => c.name.toLowerCase().includes(qA));
+document.getElementById("allyCount").textContent = ${filteredA.length} disponíveis;
 const allyGrid = document.getElementById("allyGrid");
 allyGrid.innerHTML = "";
-CHAMPS.filter(c => c.name.toLowerCase().includes(qA)).forEach(c => {
-const d = document.createElement("div");
-d.className = "champ-card" + (selectedAlly && selectedAlly.name === c.name ? " active" : "");
-d.innerHTML = <img src="${c.img}" onerror="this.style.opacity=0.2"><span>${c.name}</span>;
-d.onclick = () => { selectedAlly = c; render(); };
-allyGrid.appendChild(d);
+filteredA.forEach(c => {
+const b = document.createElement("div");
+b.className = "c-btn" + (selectedAlly && selectedAlly.name === c.name ? " sel" : "");
+b.innerHTML = <img src="${c.img}" onerror="this.style.visibility='hidden'"><div>${c.name}</div>;
+b.onclick = () => { selectedAlly = c; activeSkillIdx = 0; render(); };
+allyGrid.appendChild(b);
 });
-// 2. Ficha
-const sheet = document.getElementById("heroSheet");
+const sp = document.getElementById("skillPanel");
 if (selectedAlly) {
-sheet.style.display = "block";
-document.getElementById("heroHeader").innerHTML = <img src="${selectedAlly.img}"> <div> <h3 style="margin:0; color:var(--gold);">${selectedAlly.name} — ${selectedAlly.title}</h3> <div style="margin-top:6px;">${selectedAlly.tags.map(t =>#${t}).join("")}</div> </div> ;
-document.getElementById("skillsList").innerHTML = selectedAlly.skills.map(s => <div class="skill-item"> <div><span class="skill-key">${s.key}</span><strong>${s.name}</strong></div> <div class="skill-desc">${s.text}</div> </div>).join("");
+sp.style.display = "block";
+document.getElementById("heroTitle").textContent = ${selectedAlly.name} (${selectedAlly.title});
+document.getElementById("heroTags").innerHTML = selectedAlly.tags.slice(0, 4).map(t => <span class="tag-mini">#${t}</span>).join("");
+const st = document.getElementById("skillTabs");
+st.innerHTML = "";
+selectedAlly.skills.forEach((s, idx) => {
+const btn = document.createElement("button");
+btn.className = "s-tab" + (idx === activeSkillIdx ? " active" : "");
+btn.textContent = ${s.key}: ${s.name};
+btn.onclick = () => { activeSkillIdx = idx; render(); };
+st.appendChild(btn);
+});
+const curS = selectedAlly.skills[activeSkillIdx];
+document.getElementById("skillDetail").innerHTML = curS ? <strong>[${curS.key}] ${curS.name}:</strong> ${curS.text} : "";
 }
-// 3. Inimigos
 const qE = document.getElementById("searchEnemy").value.toLowerCase();
 const enemyGrid = document.getElementById("enemyGrid");
 enemyGrid.innerHTML = "";
 CHAMPS.filter(c => c.name.toLowerCase().includes(qE)).forEach(c => {
-const sel = selectedEnemies.some(e => e.champ.name === c.name);
-const d = document.createElement("div");
-d.className = "champ-card" + (sel ? " active" : "");
-d.innerHTML = <img src="${c.img}" onerror="this.style.opacity=0.2"><span>${c.name}</span>;
-d.onclick = () => {
+const isSel = selectedEnemies.some(e => e.champ.name === c.name);
+const b = document.createElement("div");
+b.className = "c-btn" + (isSel ? " sel" : "");
+b.innerHTML = <img src="${c.img}" onerror="this.style.visibility='hidden'"><div>${c.name}</div>;
+b.onclick = () => {
 const idx = selectedEnemies.findIndex(e => e.champ.name === c.name);
 if (idx > -1) selectedEnemies.splice(idx, 1);
 else if (selectedEnemies.length < 5) selectedEnemies.push({ champ: c, state: "normal" });
 render();
 };
-enemyGrid.appendChild(d);
+enemyGrid.appendChild(b);
 });
-document.getElementById("selectedEnemiesBar").innerHTML = selectedEnemies.map((e, i) => <div class="enemy-chip"> <strong>${e.champ.name}</strong> <select onchange="window.setState(${i}, this.value)"> <option value="normal" ${e.state==='normal'?'selected':''}>Normal</option> <option value="fed" ${e.state==='fed'?'selected':''}>🔥 Feedado</option> <option value="weak" ${e.state==='weak'?'selected':''}>💤 Fraco</option> </select> <span class="remove-x" onclick="window.remEnemy(${i})">✕</span> </div>).join("");
-// 4. Slots & Loja
+document.getElementById("enemyCount").textContent = ${selectedEnemies.length}/5;
+document.getElementById("selectedEnemies").innerHTML = selectedEnemies.map((e, i) => <div class="e-chip"> <strong>${e.champ.name}</strong> <select onchange="window.setEState(${i}, this.value)"> <option value="normal" ${e.state==='normal'?'selected':''}>Normal</option> <option value="fed" ${e.state==='fed'?'selected':''}>🔥 Feedado</option> <option value="weak" ${e.state==='weak'?'selected':''}>💤 Fraco</option> </select> <span style="color:var(--red);cursor:pointer;font-weight:bold" onclick="window.remE(${i})">✕</span> </div>).join("");
 const slotsDiv = document.getElementById("buildSlots");
 slotsDiv.innerHTML = "";
 for (let i = 0; i < 6; i++) {
 const it = build[i];
 const d = document.createElement("div");
 d.className = "slot" + (it ? " filled" : "");
-d.innerHTML = it ? <small style="color:var(--gold)">Slot ${i+1}</small><br><strong>${it.name}</strong> : <small style="color:var(--muted)">Slot ${i+1}</small><br><span style="font-size:0.8rem;color:var(--muted)">Vazio</span>;
+d.innerHTML = it ? <span style="color:var(--gold);font-size:0.65rem">Slot ${i+1}</span><strong>${it.name}</strong> : <span style="color:var(--muted)">Slot ${i+1}</span>;
 if (it) d.onclick = () => { build.splice(i, 1); render(); };
 slotsDiv.appendChild(d);
 }
-const activeEnemies = selectedEnemies.filter(e => e.state !== "weak");
-const enemyTags = activeEnemies.flatMap(e => e.champ.tags);
-const countTag = t => enemyTags.filter(x => x === t).length;
+const activeE = selectedEnemies.filter(e => e.state !== "weak");
+const eTags = activeE.flatMap(e => e.champ.tags);
+const countT = t => eTags.filter(x => x === t).length;
 const qI = document.getElementById("searchItem").value.toLowerCase();
 const shopGrid = document.getElementById("shopGrid");
 shopGrid.innerHTML = "";
-ITEMS.filter(it => {
-const matchCat = activeShopCat === "Todos" || it.cats.includes(activeShopCat);
-const matchText = it.name.toLowerCase().includes(qI) || it.desc.toLowerCase().includes(qI);
-return matchCat && matchText;
-}).forEach(it => {
+ITEMS.filter(it => (activeCat === "Todos" || it.cats.includes(activeCat)) && (it.name.toLowerCase().includes(qI) || it.text.toLowerCase().includes(qI)))
+.forEach(it => {
 let obg = "";
-if (it.tags.includes("corta_cura") && countTag("cura_alta") >= 1) obg = "COUNTER: Corta-Cura Necessário";
-if (it.tags.includes("quebra_escudo") && countTag("escudo") >= 2) obg = "COUNTER: Quebra Escudos";
-if (it.name === "Limite da Razão" && (countTag("dano_magico") >= 2 || enemyTags.includes("dano_magico_por_armadura"))) obg = "ALTA PRIORIDADE: MR + AS";
-if (it.tags.includes("salva_vidas") && countTag("mobilidade_burst") >= 2) obg = "SOBREVIVÊNCIA: Anti-Burst";
-const card = document.createElement("div");
-card.className = "shop-item" + (obg ? " obrigatorio" : "");
-card.innerHTML = ${obg ?${obg}
-: ""} <strong>${it.name}</strong> <span class="item-price">${it.price}</span> <div class="item-stats">${it.desc.slice(0, 140)}${it.desc.length > 140 ? "..." : ""}</div>;
-card.onclick = () => { if (build.length < 6) { build.push(it); render(); } };
-shopGrid.appendChild(card);
+if (it.tags.includes("corta_cura") && countT("cura_alta") >= 1) obg = "COUNTER: Corta-Cura";
+if (it.tags.includes("quebra_escudo") && countT("escudo") >= 2) obg = "COUNTER: Quebra Escudo";
+if (it.name === "Limite da Razão" && (countT("dano_magico") >= 2 || eTags.includes("dano_magico_por_armadura"))) obg = "ALTA PRIORIDADE: MR+AS";
+if (it.tags.includes("salva_vidas") && countT("mobilidade_burst") >= 2) obg = "OBRIGATÓRIO: Anti-Burst";
+const c = document.createElement("div");
+c.className = "item-card" + (obg ? " obg" : "");
+c.innerHTML = ${obg ?${obg}
+: ""} <strong>${it.name}</strong> <span style="color:var(--gold);float:right;font-size:0.72rem">${it.price}</span> <div style="color:var(--muted);font-size:0.72rem;margin-top:4px">${it.text.slice(0, 85)}...</div>;
+c.onclick = () => { if (build.length < 6) { build.push(it); render(); } };
+shopGrid.appendChild(c);
 });
-// 5. Diagnóstico Final
 const alerts = [];
-if (countTag("mobilidade_burst") >= 1) {
-alerts.push({ type: "green", title: "🛡️ Runa Recomendada: Osso Revestido (Determinação)", msg: Detectados ${countTag("mobilidade_burst")} inimigos com mobilidade/explosão. A runa já está paga desde o minuto 0 mesmo se sair atrás na rota. Jogue respeitando o tempo de recarga (40s). });
+if (countT("mobilidade_burst") >= 1) {
+alerts.push({ t: "green", h: "🛡️ Runa Obrigatória: Osso Revestido", m: Detectados ${countT("mobilidade_burst")} inimigos de avanço/burst. Já está paga desde o minuto 0 mesmo se sair atrás na rota. Respeite o tempo de recarga (40s). });
 }
-if (countTag("controle_grupo") >= 2) {
-alerts.push({ type: "blue", title: "⛓️ Runa & Feitiço Anti-CC: Perseverança / Purificar", msg: Inimigos acumulam ${countTag("controle_grupo")} fontes de Controle de Grupo. Considere Purificar ou Botas Passos de Mercúrio. });
+if (countT("controle_grupo") >= 2) {
+alerts.push({ t: "blue", h: "⛓️ Runa & Feitiço Anti-CC: Perseverança / Purificar", m: Inimigos acumulam ${countT("controle_grupo")} fontes de Controle de Grupo. });
 }
 if (build.filter(i => i.tags.includes("salva_vidas")).length >= 2) {
-alerts.push({ type: "red", title: "⛔ Erro Crítico: Passiva Salva-Vidas Duplicada", msg: "Você selecionou dois itens com Salva-Vidas (ex: Sterak + Arco-escudo + Malmortius). Eles NÃO acumulam o escudo." });
+alerts.push({ t: "red", h: "⛔ Erro: Passiva Salva-Vidas Duplicada", m: "Dois itens com Salva-Vidas não acumulam escudo." });
 }
 if (build.filter(i => i.tags.includes("escudo_emergencia")).length >= 2) {
-alerts.push({ type: "yellow", title: "⚠️ Redundância de Efeito: Excesso de Escudo", msg: "Dois itens de escudo de emergência ocupam slots preciosos e atrasam seu pico de dano." });
+alerts.push({ t: "yellow", h: "⚠️ Excesso de Mesmo Efeito (Escudos)", m: "Dois itens de escudo de emergência ocupam slots preciosos e atrasam sua curva." });
 }
 if (build[0] && build[0].name === "Gume do Infinito") {
-alerts.push({ type: "yellow", title: "📉 Curva Ruim: Gume do Infinito de 1º Item", msg: "O Gume (3400 ouro) precisa de taxa de crítico acumulada para multiplicar o dano. Deixe para o 3º+ slot." });
+alerts.push({ t: "yellow", h: "📉 Curva Ruim: Gume de 1º Item", m: "Deixe o Gume para o 3º+ slot após acumular crítico." });
 }
-if (enemyTags.includes("dano_real") && build.some(i => i.name === "Dança da Morte")) {
-alerts.push({ type: "red", title: "💀 Armadilha: Dança da Morte contra Dano Real", msg: "A passiva Cauterização da Dança da Morte não mitiga Dano Verdadeiro. Prefira escudos." });
+if (eTags.includes("dano_real") && build.some(i => i.name === "Dança da Morte")) {
+alerts.push({ t: "red", h: "💀 Armadilha: Dança da Morte vs Dano Real", m: "Não reduz dano real. Use escudo (Sterak ou Arco-escudo)." });
 }
-if (enemyTags.includes("dano_magico_por_armadura") && !build.some(i => i.tags.includes("resistencia_magica"))) {
-alerts.push({ type: "red", title: "🐢 Armadilha do Rammus: Sem Resistência Mágica", msg: "O dano refletido do Rammus é MÁGICO e escala com a armadura dele. Adicione Resistência Mágica." });
+if (eTags.includes("dano_magico_por_armadura") && !build.some(i => i.tags.includes("resistencia_magica"))) {
+alerts.push({ t: "red", h: "🐢 Armadilha Rammus: Sem Resistência Mágica", m: "O reflexo do Rammus é DANO MÁGICO baseado na armadura dele." });
 }
-document.getElementById("finalAnalysis").innerHTML = alerts.length
-? alerts.map(a => <div class="alert alert-${a.type}"><strong>${a.title}</strong><br>${a.msg}</div>).join("")
-: <div class="alert alert-blue"><strong>Base Carregada com Sucesso!</strong>Escolha seu campeão na Etapa 1, selecione os 5 inimigos na Etapa 3 e monte sua ordem de compra na Etapa 4.</div>;
+document.getElementById("diagnosisBox").innerHTML = alerts.length
+? alerts.map(a => <div class="alert alert-${a.t}"><strong>${a.h}</strong><br>${a.m}</div>).join("")
+: <div class="alert alert-blue"><strong>Pronto!</strong> Clique no seu campeão à esquerda, marque os inimigos e clique nos itens da loja.</div>;
 }
-window.setState = (i, v) => { selectedEnemies[i].state = v; render(); };
-window.remEnemy = (i) => { selectedEnemies.splice(i, 1); render(); };
-boot();
+window.setEState = (i, v) => { selectedEnemies[i].state = v; render(); };
+window.remE = (i) => { selectedEnemies.splice(i, 1); render(); };
+CHAMPS = parseChamps(window.TEXTO_CAMPEOES || "");
+const parsedI = parseItems(window.TEXTO_ITENS || "");
+ITEMS = parsedI.items;
+RUNES = parsedI.runes;
+document.getElementById("statusBadge").textContent = ${CHAMPS.length} Campeões | ${ITEMS.length} Itens | ${RUNES.length} Runas;
+setupTabs();
+render();
+
