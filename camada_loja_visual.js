@@ -102,7 +102,6 @@ window.CAMADA_LOJA = (function() {
     var itensDb = window.CAMADA_ITENS ? window.CAMADA_ITENS.itens() : [];
     var avisoTxt = itensDb.length === 0 ? "<div style='background:#fffbeb;border:1px dashed #f59e0b;padding:10px;border-radius:6px;margin-bottom:12px;font-size:0.85rem;'><strong>Carregar Itens:</strong> Escolha o arquivo <code>itens.txt</code>: <input type='file' id='inItensLocal' accept='.txt'></div>" : "";
     var tagsInim = obterTagsInimigas();
-    var contar = function(t) { return tagsInim.filter(function(x) { return x === t; }).length; };
 
     var cats = ["Lutador", "Assassino", "Atirador", "Mágico", "Defesa", "Suporte", "Botas"];
     var colEsqHtml = "<div style='width:125px;background:#09111e;border-right:1px solid #1e293b;padding:8px 0;display:flex;flex-direction:column;gap:4px;flex-shrink:0;'>" +
@@ -115,9 +114,9 @@ window.CAMADA_LOJA = (function() {
     var blocosCentro = "";
 
     if (catAtiva === "Botas" && !filtroItem) {
-      var todasBotas = itensDb.filter(function(x) { return x.cats.indexOf("Botas") !== -1 || x.tier === "ATIVO"; });
-      var botasAprimoradas = todasBotas.filter(function(x) { return Number(x.preco) >= 1800 || x.tier === "ATIVO"; });
-      var botasMedias = todasBotas.filter(function(x) { return Number(x.preco) >= 900 && Number(x.preco) < 1800 && x.tier !== "ATIVO"; });
+      var todasBotas = itensDb.filter(function(x) { return x.cats.indexOf("Botas") !== -1 || x.nome === "Botas da Velocidade"; });
+      var botasAprimoradas = todasBotas.filter(function(x) { return Number(x.preco) >= 1800; });
+      var botasMedias = todasBotas.filter(function(x) { return Number(x.preco) >= 900 && Number(x.preco) < 1800; });
       var botaBasica = todasBotas.filter(function(x) { return Number(x.preco) > 0 && Number(x.preco) < 900; });
       blocosCentro = blocoItensTier("BOTAS APRIMORADAS (ENCANTAMENTOS)", botasAprimoradas, tagsInim) +
                      blocoItensTier("TIER MÉDIO (BOTAS FECHADAS)", botasMedias, tagsInim) +
@@ -131,7 +130,7 @@ window.CAMADA_LOJA = (function() {
         return x.tier === "MEDIO" && (filtroItem ? true : mapaReceitas[x.nome.toLowerCase().trim()]) && matchTxt(x);
       });
       var basicos = itensDb.filter(function(x) {
-        return x.tier === "BASICO" && x.cats.indexOf("Botas") === -1 && (filtroItem ? true : mapaReceitas[x.nome.toLowerCase().trim()]) && matchTxt(x);
+        return x.tier === "BASICO" && x.nome !== "Botas da Velocidade" && (filtroItem ? true : mapaReceitas[x.nome.toLowerCase().trim()]) && matchTxt(x);
       });
       blocosCentro = blocoItensTier("APRIMORADO(A) — " + catAtiva.toUpperCase(), completos, tagsInim) +
                      blocoItensTier("TIER MÉDIO (COMPONENTES)", medios, tagsInim) +
@@ -177,30 +176,32 @@ window.CAMADA_LOJA = (function() {
         return "<div data-tog-inim='" + escHtml(c.nome) + "' style='background:#0f1b33;color:#fff;border-radius:6px;padding:4px;text-align:center;cursor:pointer;border:" + (sel?"2px solid #dc2626":"1px solid #cbd5e1") + ";opacity:" + (sel?"0.45":"1") + ";'><img data-fb-champ='" + escHtml(c.nome) + "' src='" + fotoCampeao(c.nome) + "' style='width:42px;height:42px;border-radius:5px;display:block;margin:0 auto 2px;'><div style='font-size:0.64rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + escHtml(c.nome) + "</div></div>";
       }).join("") + "</div>";
 
-    var alertas = [];
-    if (contar("mobilidade_burst") >= 1) alertas.push({ c: "#16a34a", bg: "#f0fdf4", t: "#14532d", h: "🛡️ Runa Recomendada: Osso Revestido", b: "Segura o burst inicial mesmo se sair atrás na rota." });
-    if (contar("controle_grupo") >= 2) alertas.push({ c: "#2563eb", bg: "#eff6ff", t: "#1e3a8a", h: "⛓️ Runa & Feitiço Anti-CC: Perseverança / Purificar", b: "O time inimigo acumula múltiplas fontes de Controle de Grupo." });
-    if (build.filter(function(x) { return x.tags.indexOf("salva_vidas") !== -1; }).length >= 2) alertas.push({ c: "#dc2626", bg: "#fef2f2", t: "#7f1d1d", h: "⛔ Erro: Passiva Salva-Vidas Duplicada", b: "Dois itens com Salva-Vidas não acumulam escudo." });
-    if (build[0] && build[0].tags.indexOf("gume") !== -1) alertas.push({ c: "#f59e0b", bg: "#fffbeb", t: "#78350f", h: "📉 Curva Ruim: Gume de 1º Item", b: "Deixe o Gume do Infinito para o 3º ou 4º slot após acumular crítico." });
-    if (tagsInim.indexOf("dano_real") !== -1 && build.some(function(x) { return x.tags.indexOf("danca_morte") !== -1; })) alertas.push({ c: "#dc2626", bg: "#fef2f2", t: "#7f1d1d", h: "💀 Dança da Morte vs Dano Real", b: "Dança da Morte não mitiga dano real. Prefira escudo." });
+    var estadoR = window.CAMADA_RUNAS ? window.CAMADA_RUNAS.estado() : {};
+    var alertas = window.CAMADA_JULGAMENTO ? window.CAMADA_JULGAMENTO.avaliar(campeaoAtual, build, inimigos, tagsInim, estadoR) : [];
 
-    var diagHtml = alertas.length ? alertas.map(function(a) { return "<div style='background:" + a.bg + ";border-left:5px solid " + a.c + ";color:" + a.t + ";padding:10px 12px;border-radius:6px;margin-bottom:8px;font-size:0.86rem;'><strong>" + a.h + "</strong><br>" + a.b + "</div>"; }).join("") : "<div style='background:#eff6ff;border-left:5px solid #2563eb;color:#1e3a8a;padding:10px 12px;border-radius:6px;font-size:0.86rem;'>Selecione os 5 inimigos abaixo da loja e monte sua prévia de itemização.</div>";
+    var diagHtml = alertas.length
+      ? alertas.map(function(a) { return "<div style='background:" + a.bg + ";border-left:5px solid " + a.c + ";color:" + a.t + ";padding:10px 12px;border-radius:6px;margin-bottom:8px;font-size:0.86rem;'><strong>" + a.h + "</strong><br>" + a.b + "</div>"; }).join("")
+      : "<div style='background:#eff6ff;border-left:5px solid #2563eb;color:#1e3a8a;padding:10px 12px;border-radius:6px;font-size:0.86rem;'>Selecione os 5 inimigos, monte sua prévia de itemização e escolha suas runas e feitiços para receber o julgamento final.</div>";
 
     box.innerHTML = "<div class='secao'><h2>Loja de Itens (Wild Rift)</h2>" + avisoTxt + lojaHtml + "</div>" +
       "<div class='secao'><h2>Time Inimigo (Selecione até 5 oponentes)</h2>" + barraInimHtml +
       "<div style='margin-bottom:10px;'><input type='text' id='inBuscaInimLoja' value='" + escHtml(filtroInimigo) + "' placeholder='🔍 Pesquisar campeão inimigo pelo nome...' style='width:100%;padding:10px 12px;border:2px solid #0f1b33;border-radius:6px;font-size:0.9rem;box-sizing:border-box;background:#fff;color:#0f172a;'></div>" + miniInimHtml + "</div>" +
-"Runas, Feitiços & Diagnóstico Tático" + diagHtml + "";
-if (window.CAMADA_RUNAS) window.CAMADA_RUNAS.renderizar("boxRunasCamada", tagsInim);
-vincularEventos(box, campeaoAtual, todosCampeoes);
-}
-function vincularEventos(box, campeaoAtual, todosCampeoes) {
-box.querySelectorAll("img[data-fb-item]").forEach(function(img) {
-img.onerror = function() { this.onerror = null; this.src = window.CAMADA_IMAGENS_ITENS.fallback(this.getAttribute("data-fb-item")); };
-});
-box.querySelectorAll("img[data-fb-champ]").forEach(function(img) {
-img.onerror = function() { this.onerror = null; this.src = window.CAMADA_IMAGENS.fallback(this.getAttribute("data-fb-champ")); };
-});
-box.querySelectorAll("[data-aba-insp]").forEach(function(el) { el.onclick = function() { abaInsp = this.getAttribute("data-aba-insp"); renderizar(campeaoAtual, todosCampeoes); }; });
+      "<div class='secao'><h2>Runas, Feitiços & Julgamento Final</h2><div id='boxRunasCamada'></div>" + diagHtml + "</div>";
+
+    if (window.CAMADA_RUNAS) {
+      window.CAMADA_RUNAS.renderizar("boxRunasCamada", tagsInim, campeaoAtual, function() { renderizar(campeaoAtual, todosCampeoes); });
+    }
+    vincularEventos(box, campeaoAtual, todosCampeoes);
+  }
+
+  function vincularEventos(box, campeaoAtual, todosCampeoes) {
+    box.querySelectorAll("img[data-fb-item]").forEach(function(img) {
+      img.onerror = function() { this.onerror = null; this.src = window.CAMADA_IMAGENS_ITENS.fallback(this.getAttribute("data-fb-item")); };
+    });
+    box.querySelectorAll("img[data-fb-champ]").forEach(function(img) {
+      img.onerror = function() { this.onerror = null; this.src = window.CAMADA_IMAGENS.fallback(this.getAttribute("data-fb-champ")); };
+    });
+    box.querySelectorAll("[data-aba-insp]").forEach(function(el) { el.onclick = function() { abaInsp = this.getAttribute("data-aba-insp"); renderizar(campeaoAtual, todosCampeoes); }; });
 box.querySelectorAll("[data-cat-loja]").forEach(function(el) { el.onclick = function() { catAtiva = this.getAttribute("data-cat-loja"); renderizar(campeaoAtual, todosCampeoes); }; });
 box.querySelectorAll("[data-insp-item]").forEach(function(el) {
 el.onclick = function() { var n = this.getAttribute("data-insp-item"); var it = window.CAMADA_ITENS.itens().find(function(x) { return x.nome.toLowerCase() === n.toLowerCase(); }); if (it) { itemInspecionado = it; renderizar(campeaoAtual, todosCampeoes); } };
