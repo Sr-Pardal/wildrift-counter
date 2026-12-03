@@ -10,7 +10,7 @@
 
 <div class="home" id="telaHome">
   <h1>RIFTTACTICS</h1>
-  <p class="sub" id="contadorBase">Selecione seu arquivo campeoes.txt abaixo para carregar os 135+ campeões</p>
+  <p class="sub" id="contadorBase">Selecione seu arquivo campeoes.txt abaixo para carregar os 143 campeões</p>
 
   <div class="upload-bar" id="boxUploadLocal">
     <strong>Camada 1 (Dados):</strong> Escolha o arquivo <code>campeoes.txt</code>:<br><br>
@@ -38,6 +38,7 @@
   </div>
 </div>
 
+<script src="camada_imagens.js"></script>
 <script src="camada2_parser.js"></script>
 <script>
 var LISTA_COMPLETA = [];
@@ -45,8 +46,19 @@ var rotaAtiva = "ALL";
 
 function carregarDados(texto) {
   LISTA_COMPLETA = window.parseCampeoes(texto);
-  document.getElementById("contadorBase").textContent = LISTA_COMPLETA.length + " Campeões Carregados";
+  document.getElementById("contadorBase").textContent = LISTA_COMPLETA.length + " Campeões Carregados com Fichas Completas";
   document.getElementById("boxUploadLocal").style.display = "none";
+
+  // Verifica se a URL pede para abrir um campeao especifico em nova aba (?champ=Jinx)
+  var params = new URLSearchParams(window.location.search);
+  var champParam = params.get("champ");
+  if (champParam) {
+    var encontrado = LISTA_COMPLETA.find(function(x) { return x.nome.toLowerCase() === champParam.toLowerCase(); });
+    if (encontrado) {
+      abrirFicha(encontrado);
+      return;
+    }
+  }
   desenharHome();
 }
 
@@ -73,8 +85,38 @@ function desenharHome() {
   }).forEach(function(c) {
     var card = document.createElement("div");
     card.className = "card";
-    card.innerHTML = "<img src='" + window.pegarFotoRiot(c.nome) + "'><div class='nome'>" + c.nome + "</div><div class='rota'>" + c.rota + "</div>";
-    card.onclick = function() { abrirFicha(c); };
+
+    var img = document.createElement("img");
+    img.setAttribute("data-champ", c.nome);
+    img.src = window.CAMADA_IMAGENS.url(c.nome);
+    img.onerror = function() {
+      this.onerror = null;
+      this.src = window.CAMADA_IMAGENS.fallback(c.nome);
+    };
+
+    var nomeDiv = document.createElement("div");
+    nomeDiv.className = "nome";
+    nomeDiv.textContent = c.nome;
+
+    var rotaDiv = document.createElement("div");
+    rotaDiv.className = "rota";
+    rotaDiv.textContent = c.rota;
+
+    card.appendChild(img);
+    card.appendChild(nomeDiv);
+    card.appendChild(rotaDiv);
+
+    // Clique abre a aba/ficha completa do campeao
+    card.onclick = function(ev) {
+      // Se estiver hospedado online (http), abre em nova aba com ?champ=Nome; se offline, abre na mesma janela
+      if (window.location.protocol.indexOf("http") === 0) {
+        var novaUrl = window.location.pathname + "?champ=" + encodeURIComponent(c.nome);
+        window.open(novaUrl, "_blank");
+      } else {
+        abrirFicha(c);
+      }
+    };
+
     grade.appendChild(card);
   });
 }
@@ -85,7 +127,13 @@ function abrirFicha(c) {
   window.scrollTo(0, 0);
 
   var pills = c.tags.map(function(t) { return "<span class='tag-pill'>#" + t + "</span>"; }).join("");
-  document.getElementById("topoHeroi").innerHTML = "<img src='" + window.pegarFotoRiot(c.nome) + "'><div><h2 style='margin:0;text-transform:uppercase;'>" + c.nome + "</h2><p style='margin:4px 0 6px;color:#cbd5e1;'>" + c.titulo + " • Rota: <strong>" + c.rota + "</strong></p><div>" + pills + "</div></div>";
+  var fotoUrl = window.CAMADA_IMAGENS.url(c.nome);
+
+  document.getElementById("topoHeroi").innerHTML =
+    "<img src='" + fotoUrl + "' onerror=\"this.src='" + window.CAMADA_IMAGENS.fallback(c.nome) + "'\">" +
+    "<div><h2 style='margin:0;text-transform:uppercase;'>" + c.nome + "</h2>" +
+    "<p style='margin:4px 0 6px;color:#cbd5e1;'>" + c.titulo + " • Rota: <strong>" + c.rota + "</strong></p>" +
+    "<div>" + pills + "</div></div>";
 
   document.getElementById("listaSkills").innerHTML = c.skills.map(function(s) {
     return "<div class='skill-card'><div><span class='skill-key'>" + s.tecla + "</span><strong>" + s.nome + "</strong></div><div class='skill-desc'>" + s.descricao + "</div></div>";
@@ -94,8 +142,12 @@ function abrirFicha(c) {
 
 document.getElementById("buscaHome").oninput = desenharHome;
 document.getElementById("btnVoltar").onclick = function() {
-  document.getElementById("telaDetalhe").style.display = "none";
-  document.getElementById("telaHome").style.display = "block";
+  if (window.location.search.indexOf("champ=") !== -1) {
+    window.location.href = window.location.pathname;
+  } else {
+    document.getElementById("telaDetalhe").style.display = "none";
+    document.getElementById("telaHome").style.display = "block";
+  }
 };
 
 var btns = document.querySelectorAll("#rotasBar button");
