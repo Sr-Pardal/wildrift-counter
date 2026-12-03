@@ -38,9 +38,9 @@
   </div>
 </div>
 
-<script src="camada_imagens.js?v=12"></script>
-<script src="camada_classes.js?v=12"></script>
-<script src="camada2_parser.js?v=12"></script>
+<script src="camada_imagens.js?v=13"></script>
+<script src="camada_classes.js?v=13"></script>
+<script src="camada2_parser.js?v=13"></script>
 <script>
 var LISTA_COMPLETA = [];
 var rotaAtiva = "ALL";
@@ -51,16 +51,16 @@ function carregarDados(texto) {
   document.getElementById("contadorBase").textContent = LISTA_COMPLETA.length + " Campeões Carregados";
   document.getElementById("boxUploadLocal").style.display = "none";
 
+  desenharHome();
+
   var params = new URLSearchParams(window.location.search);
   var champParam = params.get("champ");
   if (champParam) {
     var encontrado = LISTA_COMPLETA.find(function(x) { return x.nome.toLowerCase() === champParam.toLowerCase(); });
     if (encontrado) {
       abrirFicha(encontrado);
-      return;
     }
   }
-  desenharHome();
 }
 
 fetch("campeoes.txt")
@@ -102,12 +102,12 @@ function desenharHome() {
     card.appendChild(nomeDiv);
     card.appendChild(classeDiv);
 
+    // Navegacao fluida na mesma aba sem abrir outra pagina
     card.onclick = function() {
       if (window.location.protocol.indexOf("http") === 0) {
-        window.open(window.location.pathname + "?champ=" + encodeURIComponent(c.nome), "_blank");
-      } else {
-        abrirFicha(c);
+        history.pushState({ champ: c.nome }, "", "?champ=" + encodeURIComponent(c.nome));
       }
+      abrirFicha(c);
     };
 
     grade.appendChild(card);
@@ -144,11 +144,22 @@ function abrirFicha(c) {
 }
 
 document.getElementById("buscaHome").oninput = desenharHome;
+
 document.getElementById("btnVoltar").onclick = function() {
   campeaoAbertoAtual = null;
-  if (window.location.search.indexOf("champ=") !== -1) {
-    window.location.href = window.location.pathname;
+  if (window.location.protocol.indexOf("http") === 0) {
+    history.pushState({}, "", window.location.pathname);
+  }
+  document.getElementById("telaDetalhe").style.display = "none";
+  document.getElementById("telaHome").style.display = "block";
+};
+
+window.onpopstate = function(event) {
+  if (event.state && event.state.champ) {
+    var enc = LISTA_COMPLETA.find(function(x) { return x.nome === event.state.champ; });
+    if (enc) abrirFicha(enc);
   } else {
+    campeaoAbertoAtual = null;
     document.getElementById("telaDetalhe").style.display = "none";
     document.getElementById("telaHome").style.display = "block";
   }
