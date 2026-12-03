@@ -1,20 +1,17 @@
 window.CAMADA_ITENS = (function() {
-  var CACHE_ITENS_KEY = "rift_itens_txt_v2";
+  var CACHE_KEY = "rift_itens_txt_v3";
   var LISTA_ITENS = [];
-  var LISTA_RUNAS = [];
 
   function parseItensTexto(texto) {
     if (!texto) return;
     var p2 = texto.split("PARTE 2 - FICHA COMPLETA DOS ITENS")[1] || "";
-    var partes = p2.split("PARTE 3 - RUNAS");
-    var secItens = partes[0] || "";
-    var secRunas = partes[1] || "";
-
+    var secItens = p2.split("PARTE 3 - RUNAS")[0] || "";
     var itens = [];
+
     secItens.split("### ").slice(1).forEach(function(bloco) {
       var linhas = bloco.split("\n").map(function(l) { return l.trim(); }).filter(Boolean);
       var nome = linhas[0];
-      var preco = "", cats = "", desc = [];
+      var preco = "0", cats = "", desc = [];
 
       linhas.slice(1).forEach(function(l) {
         if (l.indexOf("Preço:") === 0) preco = l.replace("Preço:", "").replace("ouro", "").trim();
@@ -25,6 +22,10 @@ window.CAMADA_ITENS = (function() {
       });
 
       if (!nome || cats === "-") return;
+
+      var tier = "COMPLETO";
+      if (cats.indexOf("Tier Base") !== -1) tier = "BASICO";
+      else if (cats.indexOf("Tier Médio") !== -1) tier = "MEDIO";
 
       var textoCompleto = desc.join(" | ");
       var low = textoCompleto.toLowerCase();
@@ -41,34 +42,28 @@ window.CAMADA_ITENS = (function() {
       if (nome === "Gume do Infinito") tags.push("gume");
       if (nome === "Dança da Morte") tags.push("danca_morte");
 
-      itens.push({ nome: nome, preco: preco || "0", cats: cats, tags: tags, desc: textoCompleto });
+      itens.push({ nome: nome, preco: preco, cats: cats, tier: tier, tags: tags, desc: textoCompleto });
     });
 
     LISTA_ITENS = itens;
-    LISTA_RUNAS = secRunas.split("### ").slice(1).map(function(b) { return b.split("\n")[0].trim(); });
   }
 
   var salvo = "";
-  try { salvo = localStorage.getItem(CACHE_ITENS_KEY) || ""; } catch (e) {}
+  try { salvo = localStorage.getItem(CACHE_KEY) || ""; } catch (e) {}
   if (salvo) parseItensTexto(salvo);
 
   fetch("itens.txt")
     .then(function(r) { return r.ok ? r.text() : Promise.reject(); })
     .then(function(txt) {
       if (txt && txt !== salvo) {
-        try { localStorage.setItem(CACHE_ITENS_KEY, txt); } catch (e) {}
+        try { localStorage.setItem(CACHE_KEY, txt); } catch (e) {}
         parseItensTexto(txt);
         if (typeof window.atualizarPainelTatico === "function") window.atualizarPainelTatico();
       }
-    })
-    .catch(function() {});
+    }).catch(function() {});
 
   return {
     itens: function() { return LISTA_ITENS; },
-    runas: function() { return LISTA_RUNAS; },
-    carregarManual: function(txt) {
-      try { localStorage.setItem(CACHE_ITENS_KEY, txt); } catch (e) {}
-      parseItensTexto(txt);
-    }
+    carregarManual: function(txt) { try { localStorage.setItem(CACHE_KEY, txt); } catch (e) {} parseItensTexto(txt); }
   };
 })();
