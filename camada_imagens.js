@@ -4,8 +4,7 @@ window.CAMADA_IMAGENS = (function() {
   var versaoRiot = localStorage.getItem("rift_versao_riot") || "16.23.1";
 
   var EXCLUSIVOS_WR = ["Norra", "Yunara"];
-  var MAPA_ITENS_RIOT = {};
-
+  var EXCECOES_WIKI = { "Bardo": "Bard", "Nunu e Willump": "Nunu" };
   var EXCECOES_RIOT = {
     "K'Sante": "KSante", "Kai'Sa": "Kaisa", "Kha'Zix": "Khazix", "Kog'Maw": "KogMaw",
     "Vel'Koz": "Velkoz", "Cho'Gath": "Chogath", "Dr. Mundo": "DrMundo", "Lee Sin": "LeeSin",
@@ -14,54 +13,20 @@ window.CAMADA_IMAGENS = (function() {
     "Jarvan IV": "JarvanIV", "Wukong": "MonkeyKing", "Bardo": "Bard"
   };
 
-  // Busca a versao mais recente da Riot e atualiza todos os icones na tela na hora
-  fetch(ddragonHost + "/api/versions.json")
-    .then(function(r) { return r.json(); })
-    .then(function(v) {
-      if (v && v[0]) {
-        versaoRiot = v[0];
-        try { localStorage.setItem("rift_versao_riot", versaoRiot); } catch (e) {}
-
-        var imgs = document.querySelectorAll("img[data-champ]");
-        for (var i = 0; i < imgs.length; i++) {
-          var nome = imgs[i].getAttribute("data-champ");
-          imgs[i].src = urlRiot(nome);
-        }
-      }
-      return fetch(ddragonHost + "/cdn/" + versaoRiot + "/data/pt_BR/item.json");
-    })
-    .then(function(r) { return r.json(); })
-    .then(function(json) {
-      var dados = json.data || {};
-      Object.keys(dados).forEach(function(id) {
-        var nomePt = (dados[id].name || "").toLowerCase().trim();
-        if (nomePt && !MAPA_ITENS_RIOT[nomePt]) {
-          MAPA_ITENS_RIOT[nomePt] = id + ".png";
-        }
-      });
-      if (typeof window.atualizarPainelTatico === "function") {
-        window.atualizarPainelTatico();
-      }
-    })
-    .catch(function() {});
+  var FOTOS_WR_PRONTAS = {};
+  var filaWiki = [];
+  var rodandoWiki = 0;
 
   function urlWiki(nome) {
-    var base = nome.replace(/ /g, "_");
+    var base = (EXCECOES_WIKI[nome] || nome).replace(/ /g, "_");
     return wikiHost + "/en-us/Special:FilePath/" + encodeURIComponent(base + "_OriginalSquare_WR.png");
   }
 
   function urlRiot(nome) {
+    if (FOTOS_WR_PRONTAS[nome]) return FOTOS_WR_PRONTAS[nome];
     if (EXCLUSIVOS_WR.indexOf(nome) !== -1) return urlWiki(nome);
     var chave = EXCECOES_RIOT[nome] || nome.replace(/[^a-zA-Z]/g, "");
     return ddragonHost + "/cdn/" + versaoRiot + "/img/champion/" + chave + ".png";
-  }
-
-  function urlItem(nomeItem) {
-    var limpo = (nomeItem || "").toLowerCase().trim();
-    if (MAPA_ITENS_RIOT[limpo]) {
-      return ddragonHost + "/cdn/" + versaoRiot + "/img/item/" + MAPA_ITENS_RIOT[limpo];
-    }
-    return gerarFallback(nomeItem);
   }
 
   function gerarFallback(nome) {
@@ -70,23 +35,59 @@ window.CAMADA_IMAGENS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
+  function processarUpgradeWiki() {
+    if (rodandoWiki >= 2 || filaWiki.length === 0) return;
+
+    var item = filaWiki.shift();
+    if (FOTOS_WR_PRONTAS[item.nome]) {
+      item.img.src = FOTOS_WR_PRONTAS[item.nome];
+      processarUpgradeWiki();
+      return;
+    }
+
+    rodandoWiki++;
+    var destinoWR = urlWiki(item.nome);
+    var preLoader = new Image();
+
+    preLoader.onload = function() {
+      FOTOS_WR_PRONTAS[item.nome] = destinoWR;
+      item.img.src = destinoWR;
+      rodandoWiki--;
+      setTimeout(processarUpgradeWiki, 400);
+    };
+
+    preLoader.onerror = function() {
+      rodandoWiki--;
+      setTimeout(processarUpgradeWiki, 600);
+    };
+
+    preLoader.src = destinoWR;
+  }
+
   function enfileirar(img, nome) {
     img.setAttribute("data-champ", nome);
+
+    if (FOTOS_WR_PRONTAS[nome]) {
+      img.src = FOTOS_WR_PRONTAS[nome];
+      return;
+    }
+
+    // 1. Abre instantaneamente com a foto da Riot (zero espera e zero icone quebrado)
     img.src = urlRiot(nome);
     img.onerror = function() {
-      if (img.src.indexOf("wiki.") === -1 && !img.dataset.tentouWiki) {
-        img.dataset.tentouWiki = "1";
-        img.src = urlWiki(nome);
-      } else {
-        img.onerror = null;
-        img.src = gerarFallback(nome);
-      }
+      img.onerror = null;
+      img.src = gerarFallback(nome);
     };
+
+    // 2. Agenda a substituicao silenciosa pela arte exclusiva do Wild Rift
+    if (EXCLUSIVOS_WR.indexOf(nome) === -1) {
+      filaWiki.push({ img: img, nome: nome });
+      processarUpgradeWiki();
+    }
   }
 
   return {
     url: urlRiot,
-    item: urlItem,
     fallback: gerarFallback,
     enfileirar: enfileirar,
     coletarTodos: function() {},
