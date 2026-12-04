@@ -1,0 +1,1064 @@
+[
+  {
+    "id": "Amplifying Tome",
+    "nome": "Amplifying Tome",
+    "tier": "Basic items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Amplifying_Tome_WR_item.png"
+  },
+  {
+    "id": "Brawler's Gloves",
+    "nome": "Brawler's Gloves",
+    "tier": "Basic items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Brawler%27s_Gloves_WR_item.png"
+  },
+  {
+    "id": "Cloth Armor",
+    "nome": "Cloth Armor",
+    "tier": "Basic items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Cloth_Armor_WR_item.png"
+  },
+  {
+    "id": "Dagger",
+    "nome": "Dagger",
+    "tier": "Basic items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Dagger_WR_item.png"
+  },
+  {
+    "id": "Long Sword",
+    "nome": "Long Sword",
+    "tier": "Basic items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Long_Sword_WR_item.png"
+  },
+  {
+    "id": "Null-Magic Mantle",
+    "nome": "Null-Magic Mantle",
+    "tier": "Basic items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Null-Magic_Mantle_WR_item.png"
+  },
+  {
+    "id": "Relic Shield",
+    "nome": "Relic Shield",
+    "tier": "Basic items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Relic_Shield_WR_item.png"
+  },
+  {
+    "id": "Ring of Revelation",
+    "nome": "Ring of Revelation",
+    "tier": "Basic items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Ring_of_Revelation_WR_item.png"
+  },
+  {
+    "id": "Ruby Crystal",
+    "nome": "Ruby Crystal",
+    "tier": "Basic items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Ruby_Crystal_WR_item.png"
+  },
+  {
+    "id": "Spectral Sickle",
+    "nome": "Spectral Sickle",
+    "tier": "Basic items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Spectral_Sickle_WR_item.png"
+  },
+  {
+    "id": "Tear of the Goddess",
+    "nome": "Tear of the Goddess",
+    "tier": "Basic items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Tear_of_the_Goddess_WR_item.png"
+  },
+  {
+    "id": "Aether Wisp",
+    "nome": "Aether Wisp",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Aether_Wisp_WR_item.png"
+  },
+  {
+    "id": "B. F. Sword",
+    "nome": "B. F. Sword",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/B._F._Sword_WR_item.png"
+  },
+  {
+    "id": "Bami's Cinder",
+    "nome": "Bami's Cinder",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Bami%27s_Cinder_WR_item.png"
+  },
+  {
+    "id": "Bandleglass Mirror",
+    "nome": "Bandleglass Mirror",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Bandleglass_Mirror_WR_item.png"
+  },
+  {
+    "id": "Blasting Wand",
+    "nome": "Blasting Wand",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Blasting_Wand_WR_item.png"
+  },
+  {
+    "id": "Bramble Vest",
+    "nome": "Bramble Vest",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Bramble_Vest_WR_item.png"
+  },
+  {
+    "id": "Catalyst of Aeons",
+    "nome": "Catalyst of Aeons",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Catalyst_of_Aeons_WR_item.png"
+  },
+  {
+    "id": "Caulfield's Warhammer",
+    "nome": "Caulfield's Warhammer",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Caulfield%27s_Warhammer_WR_item.png"
+  },
+  {
+    "id": "Chain Vest",
+    "nome": "Chain Vest",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Chain_Vest_WR_item.png"
+  },
+  {
+    "id": "Executioner's Calling",
+    "nome": "Executioner's Calling",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Executioner%27s_Calling_WR_item.png"
+  },
+  {
+    "id": "Fated Ashes",
+    "nome": "Fated Ashes",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Fated_Ashes_WR_item.png"
+  },
+  {
+    "id": "Fiendish Codex",
+    "nome": "Fiendish Codex",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Fiendish_Codex_WR_item.png"
+  },
+  {
+    "id": "Forbidden Idol",
+    "nome": "Forbidden Idol",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Forbidden_Idol_WR_item.png"
+  },
+  {
+    "id": "Giant's Belt",
+    "nome": "Giant's Belt",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Giant%27s_Belt_WR_item.png"
+  },
+  {
+    "id": "Glacial Shroud",
+    "nome": "Glacial Shroud",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Glacial_Shroud_WR_item.png"
+  },
+  {
+    "id": "Haunting Guise",
+    "nome": "Haunting Guise",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Haunting_Guise_WR_item.png"
+  },
+  {
+    "id": "Hearthbound Axe",
+    "nome": "Hearthbound Axe",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Hearthbound_Axe_WR_item.png"
+  },
+  {
+    "id": "Hexdrinker",
+    "nome": "Hexdrinker",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Hexdrinker_WR_item.png"
+  },
+  {
+    "id": "Hextech Alternator",
+    "nome": "Hextech Alternator",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Hextech_Alternator_WR_item.png"
+  },
+  {
+    "id": "Jaurim's Fist",
+    "nome": "Jaurim's Fist",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Jaurim%27s_Fist_WR_item.png"
+  },
+  {
+    "id": "Kindlegem",
+    "nome": "Kindlegem",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Kindlegem_WR_item.png"
+  },
+  {
+    "id": "Kircheis Shard",
+    "nome": "Kircheis Shard",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Kircheis_Shard_WR_item.png"
+  },
+  {
+    "id": "Last Whisper",
+    "nome": "Last Whisper",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Last_Whisper_WR_item.png"
+  },
+  {
+    "id": "Lost Chapter",
+    "nome": "Lost Chapter",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Lost_Chapter_WR_item.png"
+  },
+  {
+    "id": "Mejai's Soulstealer",
+    "nome": "Mejai's Soulstealer",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Mejai%27s_Soulstealer_WR_item.png"
+  },
+  {
+    "id": "Needlessly Large Rod",
+    "nome": "Needlessly Large Rod",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Needlessly_Large_Rod_WR_item.png"
+  },
+  {
+    "id": "Negatron Cloak",
+    "nome": "Negatron Cloak",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Negatron_Cloak_WR_item.png"
+  },
+  {
+    "id": "Noonquiver",
+    "nome": "Noonquiver",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Noonquiver_WR_item.png"
+  },
+  {
+    "id": "Oblivion Orb",
+    "nome": "Oblivion Orb",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Oblivion_Orb_WR_item.png"
+  },
+  {
+    "id": "Phage",
+    "nome": "Phage",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Phage_WR_item.png"
+  },
+  {
+    "id": "Pickaxe",
+    "nome": "Pickaxe",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Pickaxe_WR_item.png"
+  },
+  {
+    "id": "Quicksilver Sash",
+    "nome": "Quicksilver Sash",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Quicksilver_Sash_WR_item.png"
+  },
+  {
+    "id": "Recurve Bow",
+    "nome": "Recurve Bow",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Recurve_Bow_WR_item.png"
+  },
+  {
+    "id": "Seeker's Armguard",
+    "nome": "Seeker's Armguard",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Seeker%27s_Armguard_WR_item.png"
+  },
+  {
+    "id": "Serrated Dirk",
+    "nome": "Serrated Dirk",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Serrated_Dirk_WR_item.png"
+  },
+  {
+    "id": "Sheen",
+    "nome": "Sheen",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Sheen_WR_item.png"
+  },
+  {
+    "id": "Spectre's Cowl",
+    "nome": "Spectre's Cowl",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Spectre%27s_Cowl_WR_item.png"
+  },
+  {
+    "id": "Vampiric Scepter",
+    "nome": "Vampiric Scepter",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Vampiric_Scepter_WR_item.png"
+  },
+  {
+    "id": "Verdant Barrier",
+    "nome": "Verdant Barrier",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Verdant_Barrier_WR_item.png"
+  },
+  {
+    "id": "Void Amethyst",
+    "nome": "Void Amethyst",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Void_Amethyst_WR_item.png"
+  },
+  {
+    "id": "Warden's Mail",
+    "nome": "Warden's Mail",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Warden%27s_Mail_WR_item.png"
+  },
+  {
+    "id": "Winged Moonplate",
+    "nome": "Winged Moonplate",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Winged_Moonplate_WR_item.png"
+  },
+  {
+    "id": "Zeal",
+    "nome": "Zeal",
+    "tier": "Mid tier items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Zeal_WR_item.png"
+  },
+  {
+    "id": "Abyssal Mask",
+    "nome": "Abyssal Mask",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Abyssal_Mask_WR_item.png"
+  },
+  {
+    "id": "Amaranth's Twinguard",
+    "nome": "Amaranth's Twinguard",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Amaranth%27s_Twinguard_WR_item.png"
+  },
+  {
+    "id": "Archangel's Staff",
+    "nome": "Archangel's Staff",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Archangel%27s_Staff_WR_item.png"
+  },
+  {
+    "id": "Ardent Censer",
+    "nome": "Ardent Censer",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Ardent_Censer_WR_item.png"
+  },
+  {
+    "id": "Banshee's Veil",
+    "nome": "Banshee's Veil",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Banshee%27s_Veil_WR_item.png"
+  },
+  {
+    "id": "Black Cleaver",
+    "nome": "Black Cleaver",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Black_Cleaver_WR_item.png"
+  },
+  {
+    "id": "Black Mist Scythe",
+    "nome": "Black Mist Scythe",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Black_Mist_Scythe_WR_item.png"
+  },
+  {
+    "id": "Blackfire Torch",
+    "nome": "Blackfire Torch",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Blackfire_Torch_WR_item.png"
+  },
+  {
+    "id": "Blade of the Ruined King",
+    "nome": "Blade of the Ruined King",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Blade_of_the_Ruined_King_WR_item.png"
+  },
+  {
+    "id": "Bloodletter's Curse",
+    "nome": "Bloodletter's Curse",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Bloodletter%27s_Curse_WR_item.png"
+  },
+  {
+    "id": "Bloodthirster",
+    "nome": "Bloodthirster",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Bloodthirster_WR_item.png"
+  },
+  {
+    "id": "Bulwark of the Mountain",
+    "nome": "Bulwark of the Mountain",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Bulwark_of_the_Mountain_WR_item.png"
+  },
+  {
+    "id": "Chempunk Chainsword",
+    "nome": "Chempunk Chainsword",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Chempunk_Chainsword_WR_item.png"
+  },
+  {
+    "id": "Cosmic Drive",
+    "nome": "Cosmic Drive",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Cosmic_Drive_WR_item.png"
+  },
+  {
+    "id": "Cryptbloom",
+    "nome": "Cryptbloom",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Cryptbloom_WR_item.png"
+  },
+  {
+    "id": "Dawnshroud",
+    "nome": "Dawnshroud",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Dawnshroud_WR_item.png"
+  },
+  {
+    "id": "Dead Man's Plate",
+    "nome": "Dead Man's Plate",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Dead_Man%27s_Plate_WR_item.png"
+  },
+  {
+    "id": "Death's Dance",
+    "nome": "Death's Dance",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Death%27s_Dance_WR_item.png"
+  },
+  {
+    "id": "Diadem of Songs",
+    "nome": "Diadem of Songs",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Diadem_of_Songs_WR_item.png"
+  },
+  {
+    "id": "Divine Sunderer",
+    "nome": "Divine Sunderer",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Divine_Sunderer_WR_item.png"
+  },
+  {
+    "id": "Dusk and Dawn",
+    "nome": "Dusk and Dawn",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Dusk_and_Dawn_WR_item.png"
+  },
+  {
+    "id": "Duskblade of Draktharr",
+    "nome": "Duskblade of Draktharr",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Duskblade_of_Draktharr_WR_item.png"
+  },
+  {
+    "id": "Echoes of Helia",
+    "nome": "Echoes of Helia",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Echoes_of_Helia_WR_item.png"
+  },
+  {
+    "id": "Eclipse",
+    "nome": "Eclipse",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Eclipse_WR_item.png"
+  },
+  {
+    "id": "Edge of Night",
+    "nome": "Edge of Night",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Edge_of_Night_WR_item.png"
+  },
+  {
+    "id": "Essence Reaver",
+    "nome": "Essence Reaver",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Essence_Reaver_WR_item.png"
+  },
+  {
+    "id": "Experimental Hexplate",
+    "nome": "Experimental Hexplate",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Experimental_Hexplate_WR_item.png"
+  },
+  {
+    "id": "Fiendhunter Bolts",
+    "nome": "Fiendhunter Bolts",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Fiendhunter_Bolts_WR_item.png"
+  },
+  {
+    "id": "Fimbulwinter",
+    "nome": "Fimbulwinter",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Fimbulwinter_WR_item.png"
+  },
+  {
+    "id": "Force of Nature",
+    "nome": "Force of Nature",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Force_of_Nature_WR_item.png"
+  },
+  {
+    "id": "Frozen Heart",
+    "nome": "Frozen Heart",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Frozen_Heart_WR_item.png"
+  },
+  {
+    "id": "Galeforce",
+    "nome": "Galeforce",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Galeforce_WR_item.png"
+  },
+  {
+    "id": "Gargoyle Stoneplate",
+    "nome": "Gargoyle Stoneplate",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Gargoyle_Stoneplate_WR_item.png"
+  },
+  {
+    "id": "Goredrinker",
+    "nome": "Goredrinker",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Goredrinker_WR_item.png"
+  },
+  {
+    "id": "Guardian Angel",
+    "nome": "Guardian Angel",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Guardian_Angel_WR_item.png"
+  },
+  {
+    "id": "Guinsoo's Rageblade",
+    "nome": "Guinsoo's Rageblade",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Guinsoo%27s_Rageblade_WR_item.png"
+  },
+  {
+    "id": "Harmonic Echo",
+    "nome": "Harmonic Echo",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Harmonic_Echo_WR_item.png"
+  },
+  {
+    "id": "Heartsteel",
+    "nome": "Heartsteel",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Heartsteel_WR_item.png"
+  },
+  {
+    "id": "Hexoptics C44",
+    "nome": "Hexoptics C44",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Hexoptics_C44_WR_item.png"
+  },
+  {
+    "id": "Hextech Rocketbelt",
+    "nome": "Hextech Rocketbelt",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Hextech_Rocketbelt_WR_item.png"
+  },
+  {
+    "id": "Hollow Radiance",
+    "nome": "Hollow Radiance",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Hollow_Radiance_WR_item.png"
+  },
+  {
+    "id": "Horizon Focus",
+    "nome": "Horizon Focus",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Horizon_Focus_WR_item.png"
+  },
+  {
+    "id": "Hullbreaker",
+    "nome": "Hullbreaker",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Hullbreaker_WR_item.png"
+  },
+  {
+    "id": "Iceborn Gauntlet",
+    "nome": "Iceborn Gauntlet",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Iceborn_Gauntlet_WR_item.png"
+  },
+  {
+    "id": "Immortal Shieldbow",
+    "nome": "Immortal Shieldbow",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Immortal_Shieldbow_WR_item.png"
+  },
+  {
+    "id": "Imperial Mandate",
+    "nome": "Imperial Mandate",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Imperial_Mandate_WR_item.png"
+  },
+  {
+    "id": "Infinity Edge",
+    "nome": "Infinity Edge",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Infinity_Edge_WR_item.png"
+  },
+  {
+    "id": "Infinity Orb",
+    "nome": "Infinity Orb",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Infinity_Orb_WR_item.png"
+  },
+  {
+    "id": "Kaenic Rookern",
+    "nome": "Kaenic Rookern",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Kaenic_Rookern_WR_item.png"
+  },
+  {
+    "id": "Knight's Vow",
+    "nome": "Knight's Vow",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Knight%27s_Vow_WR_item.png"
+  },
+  {
+    "id": "Kraken Slayer",
+    "nome": "Kraken Slayer",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Kraken_Slayer_WR_item.png"
+  },
+  {
+    "id": "Liandry's Torment",
+    "nome": "Liandry's Torment",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Liandry%27s_Torment_WR_item.png"
+  },
+  {
+    "id": "Lich Bane",
+    "nome": "Lich Bane",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Lich_Bane_WR_item.png"
+  },
+  {
+    "id": "Locket of the Iron Solari",
+    "nome": "Locket of the Iron Solari",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Locket_of_the_Iron_Solari_WR_item.png"
+  },
+  {
+    "id": "Lord Dominik's Regards",
+    "nome": "Lord Dominik's Regards",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Lord_Dominik%27s_Regards_WR_item.png"
+  },
+  {
+    "id": "Luden's Echo",
+    "nome": "Luden's Echo",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Luden%27s_Echo_WR_item.png"
+  },
+  {
+    "id": "Malignance",
+    "nome": "Malignance",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Malignance_WR_item.png"
+  },
+  {
+    "id": "Manamune",
+    "nome": "Manamune",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Manamune_WR_item.png"
+  },
+  {
+    "id": "Mantle of the Twelfth Hour",
+    "nome": "Mantle of the Twelfth Hour",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Mantle_of_the_Twelfth_Hour_WR_item.png"
+  },
+  {
+    "id": "Maw of Malmortius",
+    "nome": "Maw of Malmortius",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Maw_of_Malmortius_WR_item.png"
+  },
+  {
+    "id": "Mercurial Scimitar",
+    "nome": "Mercurial Scimitar",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Mercurial_Scimitar_WR_item.png"
+  },
+  {
+    "id": "Mikael's Blessing",
+    "nome": "Mikael's Blessing",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Mikael%27s_Blessing_WR_item.png"
+  },
+  {
+    "id": "Morellonomicon",
+    "nome": "Morellonomicon",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Morellonomicon_WR_item.png"
+  },
+  {
+    "id": "Mortal Reminder",
+    "nome": "Mortal Reminder",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Mortal_Reminder_WR_item.png"
+  },
+  {
+    "id": "Muramana",
+    "nome": "Muramana",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Muramana_WR_item.png"
+  },
+  {
+    "id": "Nashor's Tooth",
+    "nome": "Nashor's Tooth",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Nashor%27s_Tooth_WR_item.png"
+  },
+  {
+    "id": "Navori Quickblades",
+    "nome": "Navori Quickblades",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Navori_Quickblades_WR_item.png"
+  },
+  {
+    "id": "Oceanid's Trident",
+    "nome": "Oceanid's Trident",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Oceanid%27s_Trident_WR_item.png"
+  },
+  {
+    "id": "Overlord's Bloodmail",
+    "nome": "Overlord's Bloodmail",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Overlord%27s_Bloodmail_WR_item.png"
+  },
+  {
+    "id": "Phantom Dancer",
+    "nome": "Phantom Dancer",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Phantom_Dancer_WR_item.png"
+  },
+  {
+    "id": "Rabadon's Deathcap",
+    "nome": "Rabadon's Deathcap",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Rabadon%27s_Deathcap_WR_item.png"
+  },
+  {
+    "id": "Radiant Virtue",
+    "nome": "Radiant Virtue",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Radiant_Virtue_WR_item.png"
+  },
+  {
+    "id": "Randuin's Omen",
+    "nome": "Randuin's Omen",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Randuin%27s_Omen_WR_item.png"
+  },
+  {
+    "id": "Rapid Firecannon",
+    "nome": "Rapid Firecannon",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Rapid_Firecannon_WR_item.png"
+  },
+  {
+    "id": "Redemption",
+    "nome": "Redemption",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Redemption_WR_item.png"
+  },
+  {
+    "id": "Riftmaker",
+    "nome": "Riftmaker",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Riftmaker_WR_item.png"
+  },
+  {
+    "id": "Rod of Ages",
+    "nome": "Rod of Ages",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Rod_of_Ages_WR_item.png"
+  },
+  {
+    "id": "Runaan's Hurricane",
+    "nome": "Runaan's Hurricane",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Runaan%27s_Hurricane_WR_item.png"
+  },
+  {
+    "id": "Rylai's Crystal Scepter",
+    "nome": "Rylai's Crystal Scepter",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Rylai%27s_Crystal_Scepter_WR_item.png"
+  },
+  {
+    "id": "Seraph's Embrace",
+    "nome": "Seraph's Embrace",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Seraph%27s_Embrace_WR_item.png"
+  },
+  {
+    "id": "Serpent's Fang",
+    "nome": "Serpent's Fang",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Serpent%27s_Fang_WR_item.png"
+  },
+  {
+    "id": "Serylda's Grudge",
+    "nome": "Serylda's Grudge",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Serylda%27s_Grudge_WR_item.png"
+  },
+  {
+    "id": "Shurelya's Battlesong",
+    "nome": "Shurelya's Battlesong",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Shurelya%27s_Battlesong_WR_item.png"
+  },
+  {
+    "id": "Spear of Shojin",
+    "nome": "Spear of Shojin",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Spear_of_Shojin_WR_item.png"
+  },
+  {
+    "id": "Staff of Flowing Waters",
+    "nome": "Staff of Flowing Waters",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Staff_of_Flowing_Waters_WR_item.png"
+  },
+  {
+    "id": "Statikk Shiv",
+    "nome": "Statikk Shiv",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Statikk_Shiv_WR_item.png"
+  },
+  {
+    "id": "Sterak's Gage",
+    "nome": "Sterak's Gage",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Sterak%27s_Gage_WR_item.png"
+  },
+  {
+    "id": "Stormrazor",
+    "nome": "Stormrazor",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Stormrazor_WR_item.png"
+  },
+  {
+    "id": "Stormsurge",
+    "nome": "Stormsurge",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Stormsurge_WR_item.png"
+  },
+  {
+    "id": "Stridebreaker",
+    "nome": "Stridebreaker",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Stridebreaker_WR_item.png"
+  },
+  {
+    "id": "Sundered Sky",
+    "nome": "Sundered Sky",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Sundered_Sky_WR_item.png"
+  },
+  {
+    "id": "Sunfire Aegis",
+    "nome": "Sunfire Aegis",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Sunfire_Aegis_WR_item.png"
+  },
+  {
+    "id": "Terminus",
+    "nome": "Terminus",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Terminus_WR_item.png"
+  },
+  {
+    "id": "The Collector",
+    "nome": "The Collector",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/The_Collector_WR_item.png"
+  },
+  {
+    "id": "Thornmail",
+    "nome": "Thornmail",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Thornmail_WR_item.png"
+  },
+  {
+    "id": "Titanic Hydra",
+    "nome": "Titanic Hydra",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Titanic_Hydra_WR_item.png"
+  },
+  {
+    "id": "Trinity Force",
+    "nome": "Trinity Force",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Trinity_Force_WR_item.png"
+  },
+  {
+    "id": "Unending Despair",
+    "nome": "Unending Despair",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Unending_Despair_WR_item.png"
+  },
+  {
+    "id": "Void Staff",
+    "nome": "Void Staff",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Void_Staff_WR_item.png"
+  },
+  {
+    "id": "Warmog's Armor",
+    "nome": "Warmog's Armor",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Warmog%27s_Armor_WR_item.png"
+  },
+  {
+    "id": "Whispering Circlet",
+    "nome": "Whispering Circlet",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Whispering_Circlet_WR_item.png"
+  },
+  {
+    "id": "Winter's Approach",
+    "nome": "Winter's Approach",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Winter%27s_Approach_WR_item.png"
+  },
+  {
+    "id": "Wit's End",
+    "nome": "Wit's End",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Wit%27s_End_WR_item.png"
+  },
+  {
+    "id": "Yordle Trap",
+    "nome": "Yordle Trap",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Yordle_Trap_WR_item.png"
+  },
+  {
+    "id": "Youmuu's Ghostblade",
+    "nome": "Youmuu's Ghostblade",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Youmuu%27s_Ghostblade_WR_item.png"
+  },
+  {
+    "id": "Yun Tal Wildarrows",
+    "nome": "Yun Tal Wildarrows",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Yun_Tal_Wildarrows_WR_item.png"
+  },
+  {
+    "id": "Zeke's Convergence",
+    "nome": "Zeke's Convergence",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Zeke%27s_Convergence_WR_item.png"
+  },
+  {
+    "id": "Zhonya's Hourglass",
+    "nome": "Zhonya's Hourglass",
+    "tier": "Upgraded items",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Zhonya%27s_Hourglass_WR_item.png"
+  },
+  {
+    "id": "Armorcrusher Boots",
+    "nome": "Armorcrusher Boots",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Armorcrusher_Boots_WR_item.png"
+  },
+  {
+    "id": "Armored Advance",
+    "nome": "Armored Advance",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Armored_Advance_WR_item.png"
+  },
+  {
+    "id": "Berserker's Greaves",
+    "nome": "Berserker's Greaves",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Berserker%27s_Greaves_WR_item.png"
+  },
+  {
+    "id": "Boots of Dynamism",
+    "nome": "Boots of Dynamism",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Boots_of_Dynamism_WR_item.png"
+  },
+  {
+    "id": "Boots of Mana",
+    "nome": "Boots of Mana",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Boots_of_Mana_WR_item.png"
+  },
+  {
+    "id": "Boots of Speed",
+    "nome": "Boots of Speed",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Boots_of_Speed_WR_item.png"
+  },
+  {
+    "id": "Chainlaced Crushers",
+    "nome": "Chainlaced Crushers",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Chainlaced_Crushers_WR_item.png"
+  },
+  {
+    "id": "Crimson Lucidity",
+    "nome": "Crimson Lucidity",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Crimson_Lucidity_WR_item.png"
+  },
+  {
+    "id": "Gluttonous Greaves",
+    "nome": "Gluttonous Greaves",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Gluttonous_Greaves_WR_item.png"
+  },
+  {
+    "id": "Gunmetal Greaves",
+    "nome": "Gunmetal Greaves",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Gunmetal_Greaves_WR_item.png"
+  },
+  {
+    "id": "Immortal Treads",
+    "nome": "Immortal Treads",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Immortal_Treads_WR_item.png"
+  },
+  {
+    "id": "Ionian Boots of Lucidity",
+    "nome": "Ionian Boots of Lucidity",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Ionian_Boots_of_Lucidity_WR_item.png"
+  },
+  {
+    "id": "Mercury's Treads",
+    "nome": "Mercury's Treads",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Mercury%27s_Treads_WR_item.png"
+  },
+  {
+    "id": "Plated Steelcaps",
+    "nome": "Plated Steelcaps",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Plated_Steelcaps_WR_item.png"
+  },
+  {
+    "id": "Spellslinger's Shoes",
+    "nome": "Spellslinger's Shoes",
+    "tier": "Boots",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Spellslinger%27s_Shoes_WR_item.png"
+  }
+]
