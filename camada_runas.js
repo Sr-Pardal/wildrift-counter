@@ -125,7 +125,7 @@ function urlSpell(nome) {
       slots.map(function(s) {
         var on = slotAtivo === s.id;
         return "<div data-r-slot='" + s.id + "' style='display:flex;align-items:center;gap:8px;padding:7px;border-radius:7px;margin-bottom:6px;cursor:pointer;background:" + (on?"#132238":"#0f1b33") + ";border:" + (on?"2px solid #f59e0b":"1px solid #1e293b") + ";'>" +
-          "<img data-r-name='" + s.val + "' alt='" + s.val + "' src='" + urlRuna(s.val) + "' style='width:32px;height:32px;border-radius:50%;flex-shrink:0;'>" +
+          "<img referrerpolicy='no-referrer' data-r-name='" + s.val + "' alt='" + s.val + "' src='" + urlRuna(s.val) + "' style='width:32px;height:32px;border-radius:50%;flex-shrink:0;'>" +
           "<div><div style='font-size:0.62rem;color:#94a3b8;font-weight:700;'>" + s.label.toUpperCase() + "</div>" +
           "<div style='font-size:0.78rem;color:#f59e0b;font-weight:800;'>" + s.val + "</div></div></div>";
       }).join("") + "</div>";
@@ -143,7 +143,7 @@ function urlSpell(nome) {
         var on = atualNome === op;
         var rec = (op === "Bone Plating" && temBurst) || (op === "Perseverance" && temCC);
         return "<div data-r-pick='" + op + "' style='width:88px;padding:8px 4px;background:" + (on?"#1e293b":"#09111e") + ";border:" + (on?"2px solid #f59e0b":(rec?"2px solid #16a34a":"1px solid #1e293b")) + ";border-radius:8px;text-align:center;cursor:pointer;box-sizing:border-box;'>" +
-          "<img data-r-name='" + op + "' alt='" + op + "' src='" + urlRuna(op) + "' style='width:38px;height:38px;border-radius:50%;display:block;margin:0 auto 4px;'>" +
+          "<img referrerpolicy='no-referrer' data-r-name='" + op + "' alt='" + op + "' src='" + urlRuna(op) + "' style='width:38px;height:38px;border-radius:50%;display:block;margin:0 auto 4px;'>" +
           "<div style='font-size:0.68rem;font-weight:700;color:#fff;line-height:1.2;'>" + op + "</div></div>";
       }).join("") + "</div>";
 
@@ -161,7 +161,7 @@ function urlSpell(nome) {
         var nm = n === 1 ? sel.spell1 : sel.spell2;
         var on = spellAtivo === n;
         return "<div data-s-slot='" + n + "' style='display:inline-flex;align-items:center;gap:6px;background:#132238;padding:5px 10px;border-radius:6px;border:" + (on?"2px solid #f59e0b":"1px solid #334155") + ";cursor:pointer;color:#fff;font-weight:800;font-size:0.78rem;'>" +
-          "<img alt='" + nm + "' src='" + urlSpell(nm) + "' style='width:24px;height:24px;border-radius:4px;'><span>" + nm + "</span></div>";
+          "<img referrerpolicy='no-referrer' alt='" + nm + "' src='" + urlSpell(nm) + "' style='width:24px;height:24px;border-radius:4px;'><span>" + nm + "</span></div>";
       }).join("") +
       SPELLS_LISTA.map(function(sp) {
         return "<button type='button' data-s-pick='" + sp + "' style='background:#0f1b33;color:#cbd5e1;border:1px solid #334155;padding:4px 8px;border-radius:4px;font-size:0.72rem;font-weight:700;cursor:pointer;'>" + sp + "</button>";
