@@ -6,11 +6,18 @@ window.CAMADA_IMAGENS_ITENS = (function() {
   }
 
   function pegarUrl(nome) {
-    var db = window.DADOS_WR_ITENS || {};
-    if (db[nome] && db[nome].img) return db[nome].img;
+    if (window.CAMADA_DADOS_WR && window.CAMADA_DADOS_WR.imgItem) {
+      var uJson = window.CAMADA_DADOS_WR.imgItem(nome);
+      if (uJson) return uJson;
+    }
 
+    var db = window.DADOS_WR_ITENS || {};
+    var inv = (window.CAMADA_ITENS && window.CAMADA_ITENS.mapaEn) ? window.CAMADA_ITENS.mapaEn() : {};
     var alvo = (nome || "").toLowerCase().trim();
-    var k = Object.keys(db).find(function(x) { return x.toLowerCase().trim() === alvo; });
+    var nomeEn = inv[alvo] || nome;
+
+    if (db[nomeEn] && db[nomeEn].img) return db[nomeEn].img;
+    var k = Object.keys(db).find(function(x) { return x.toLowerCase().trim() === nomeEn.toLowerCase(); });
     if (k && db[k].img) return db[k].img;
 
     return gerarFallback(nome);
