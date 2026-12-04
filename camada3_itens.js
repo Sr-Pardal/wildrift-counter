@@ -1,5 +1,5 @@
 window.CAMADA_ITENS = (function() {
-  var CACHE_KEY = "rift_itens_txt_v8";
+  var CACHE_KEY = "rift_itens_txt_v9";
   var LISTA_ITENS = [];
 
   var NOMES_PT = {
@@ -78,30 +78,16 @@ window.CAMADA_ITENS = (function() {
     return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
   }
 
-  function construirLista(txt, jsonItens) {
-    if (!txt) return;
-    var ativosWiki = null;
-    if (Array.isArray(jsonItens) && jsonItens.length > 0) {
-      ativosWiki = {};
-      jsonItens.forEach(function(it) {
-        if (it && it.nome) {
-          ativosWiki[norm(it.nome)] = it;
-          if (NOMES_PT[it.nome]) ativosWiki[norm(NOMES_PT[it.nome])] = it;
-        }
-      });
-    }
-
+  function mapearTxt(txt) {
+    var mapa = {};
+    if (!txt) return mapa;
     var p2 = txt.split("PARTE 2 - FICHA COMPLETA DOS ITENS")[1] || "";
     var secItens = (p2.split("PARTE 3 - RUNAS")[0]) || "";
-    var lista = [];
 
     secItens.split("### ").slice(1).forEach(function(bloco) {
       var linhas = bloco.split("\n").map(function(l) { return l.trim(); }).filter(Boolean);
       var nome = linhas[0];
       if (!nome) return;
-
-      // Se o dados/itens.json ja carregou, filtra para manter apenas os itens ativos no jogo
-
       var preco = "", cats = "", receita = "", desc = [];
       linhas.slice(1).forEach(function(l) {
         if (l.indexOf("Preço:") === 0) preco = l.replace("Preço:", "").replace("ouro", "").trim();
@@ -109,61 +95,89 @@ window.CAMADA_ITENS = (function() {
         else if (l.indexOf("Receita:") === 0) receita = l.replace("Receita:", "").trim();
         else if (l.indexOf("Aprimora") !== 0 && l.indexOf("Usado em:") !== 0 && l.indexOf("Descrição:") !== 0) desc.push(l);
       });
-
       var listaRec = (receita && receita !== "-" && receita.indexOf("sem receita") === -1)
         ? receita.split("+").map(function(x) { return x.trim(); }).filter(Boolean)
         : [];
-
-      var tier = listaRec.length >= 2 ? "COMPLETO" : (listaRec.length === 1 ? "MEDIO" : "BASICO");
-      if ((cats || "").toLowerCase().indexOf("botas") !== -1) tier = "COMPLETO";
-
-      var low = (nome + " " + desc.join(" ")).toLowerCase();
-      var tags = [];
-      if (low.indexOf("salva-vidas") !== -1 || low.indexOf("lifeline") !== -1) tags.push("salva_vidas");
-      if (low.indexOf("escudo") !== -1) tags.push("escudo");
-      if (low.indexOf("feridas dolorosas") !== -1 || low.indexOf("corta cura") !== -1) tags.push("corta_cura");
-      if (low.indexOf("resistência mágica") !== -1) tags.push("mr");
-      if (low.indexOf("armadura") !== -1 && low.indexOf("penetração") === -1) tags.push("armadura");
-      if (low.indexOf("tenacidade") !== -1) tags.push("tenacidade");
-      if (low.indexOf("penetração de armadura") !== -1) tags.push("penetracao_armadura");
-      if (low.indexOf("penetração mágica") !== -1) tags.push("penetracao_magica");
-      if (low.indexOf("reduz escudos") !== -1 || nome.indexOf("Tridente") !== -1 || nome.indexOf("Serpente") !== -1) tags.push("quebra_escudo");
-      if (low.indexOf("crítico") !== -1) tags.push("critico");
-      if (low.indexOf("poder de habilidade") !== -1) tags.push("ap");
-      if (low.indexOf("dano de ataque") !== -1) tags.push("ad");
-      if (nome === "Gume do Infinito") tags.push("gume");
-      if (nome === "Capuz da Morte de Rabadon") tags.push("rabadon");
-      if (nome === "Dança da Morte") tags.push("danca_morte");
-
-      lista.push({
-        nome: nome,
-        preco: preco || "0",
-        cats: cats || "Lutador",
-        tier: tier,
-        receita: listaRec,
-        tags: tags,
-        desc: desc.join(" | ")
-      });
+      mapa[norm(nome)] = { nomePt: nome, preco: preco, cats: cats, receita: listaRec, desc: desc.join(" | ") };
     });
-
-    if (lista.length > 0) LISTA_ITENS = lista;
+    return mapa;
   }
 
-  var salvoTxt = "";
-  try { salvoTxt = localStorage.getItem(CACHE_KEY) || ""; } catch (e) {}
-  construirLista(salvoTxt, null);
+  function inferirCategoriaNovo(nomeEn, tierSec) {
+    if (tierSec === "Boots") return "Botas";
+    var n = nomeEn.toLowerCase();
+    if (/(rookern|despair|radiance|aegis|mail|heartsteel|visage|nature|warmog|plate|gauntlet|mask|winter|fimbulwinter|twinguard|crown|dawnshroud|mantle|vest|cowl|cloak|belt|armor|shroud|bracer)/.test(n)) return "Defesa";
+    if (/(torch|malignance|cryptbloom|stormsurge|rabadon|orb|trident|liandry|riftmaker|nashor|lich|luden|rocketbelt|horizon|rylai|morello|void|cosmic|queen|ages|archangel|seraph|rod|wand|codex|wisp|guise|alternator|chapter|ashes|amethyst|barrier|armguard|tome)/.test(n)) return "Mágico";
+    if (/(echo|censer|flowing|mandate|zeke|vow|redemption|circlet|helia|virtue|shurelya|mikael|locket|sickle|shield|scythe|bulwark|idol|mirror|chalice|tear)/.test(n)) return "Suporte";
+    if (/(wildarrows|collector|infinity|ruined|bloodthirster|reaver|navori|firecannon|phantom|runaan|shieldbow|hexoptics|fiendhunter|terminus|wit|kraken|dominik|stormrazor|guinsoo|galeforce|bow|quiver|zeal|shard|gloves|dagger)/.test(n)) return "Atirador";
+    if (/(duskblade|youmuu|edge of night|serpent|dirk|eclipse)/.test(n)) return "Assassino";
+    return "Lutador";
+  }
 
-  Promise.all([
-    fetch("itens.txt").then(function(r) { return r.ok ? r.text() : ""; }).catch(function() { return ""; }),
-    fetch("dados/itens.json").then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; })
-  ]).then(function(res) {
-    var txt = res[0] || salvoTxt;
-    if (res[0]) { try { localStorage.setItem(CACHE_KEY, res[0]); } catch (e) {} }
+  function construirLista(txt, jsonItens) {
+    var mapaTxt = mapearTxt(txt);
+    var lista = [];
+
+    if (Array.isArray(jsonItens) && jsonItens.length > 0) {
+      jsonItens.forEach(function(it) {
+        if (!it || !it.nome) return;
+        var nomeEn = it.nome;
+        var nomePt = NOMES_PT[nomeEn] || nomeEn;
+        var infoTxt = mapaTxt[norm(nomePt)] || mapaTxt[norm(nomeEn)] || null;
+
+        var tier = "COMPLETO";
+        if (it.tier === "Basic items") tier = "BASICO";
+        else if (it.tier === "Mid tier items") tier = "MEDIO";
+
+        var cats = (infoTxt && infoTxt.cats && infoTxt.cats !== "-") ? infoTxt.cats : inferirCategoriaNovo(nomeEn, it.tier);
+        var desc = (infoTxt && infoTxt.desc) ? infoTxt.desc : ("Item oficial do patch atual (" + (it.tier || "Wild Rift") + ").");
+        var preco = (infoTxt && infoTxt.preco) ? infoTxt.preco : (tier === "BASICO" ? "500" : (tier === "MEDIO" ? "1100" : "3000"));
+        var receita = (infoTxt && infoTxt.receita) ? infoTxt.receita : [];
+
+        var low = (nomePt + " " + nomeEn + " " + desc).toLowerCase();
+        var tags = [];
+        if (low.indexOf("salva-vidas") !== -1 || low.indexOf("lifeline") !== -1 || low.indexOf("shieldbow") !== -1 || low.indexOf("sterak") !== -1 || low.indexOf("malmortius") !== -1) tags.push("salva_vidas");
+        if (low.indexOf("escudo") !== -1 || low.indexOf("shield") !== -1) tags.push("escudo");
+if (low.indexOf("feridas dolorosas") !== -1 || low.indexOf("corta cura") !== -1 || low.indexOf("mortal") !== -1 || low.indexOf("morello") !== -1 || low.indexOf("chempunk") !== -1 || low.indexOf("thornmail") !== -1) tags.push("corta_cura");
+if (low.indexOf("resistência mágica") !== -1 || cats === "Defesa" && /(rookern|visage|nature|mask|maw)/.test(nomeEn.toLowerCase())) tags.push("mr");
+if (low.indexOf("armadura") !== -1 && low.indexOf("penetração") === -1) tags.push("armadura");
+if (low.indexOf("tenacidade") !== -1 || low.indexOf("mercury") !== -1 || low.indexOf("immortal treads") !== -1) tags.push("tenacidade");
+if (low.indexOf("penetração de armadura") !== -1 || /(dominik|mortal|serylda|cleaver|terminus)/.test(nomeEn.toLowerCase())) tags.push("penetracao_armadura");
+if (low.indexOf("penetração mágica") !== -1 || /(void|cryptbloom|orb|malignance)/.test(nomeEn.toLowerCase())) tags.push("penetracao_magica");
+if (low.indexOf("reduz escudos") !== -1 || nomeEn.indexOf("Oceanid") !== -1 || nomeEn.indexOf("Serpent") !== -1) tags.push("quebra_escudo");
+if (low.indexOf("crítico") !== -1 || low.indexOf("critical") !== -1) tags.push("critico");
+if (cats.indexOf("Mágico") !== -1) tags.push("ap");
+if (cats.indexOf("Lutador") !== -1 || cats.indexOf("Atirador") !== -1 || cats.indexOf("Assassino") !== -1) tags.push("ad");
+if (nomeEn === "Infinity Edge") tags.push("gume");
+if (nomeEn === "Rabadon's Deathcap") tags.push("rabadon");
+if (nomeEn === "Death's Dance") tags.push("danca_morte");
+lista.push({
+nome: nomePt,
+nomeEn: nomeEn,
+preco: preco,
+cats: cats,
+tier: tier,
+receita: receita,
+tags: tags,
+desc: desc
+});
+});
+}
+if (lista.length > 0) LISTA_ITENS = lista;
+}
+var salvoTxt = "";
+try { salvoTxt = localStorage.getItem(CACHE_KEY) || ""; } catch (e) {}
+Promise.all([
+fetch("itens.txt").then(function(r) { return r.ok ? r.text() : ""; }).catch(function() { return ""; }),
+fetch("dados/itens.json").then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; })
+]).then(function(res) {
+var txt = res[0] || salvoTxt;
+if (res[0]) { try { localStorage.setItem(CACHE_KEY, res[0]); } catch (e) {} }
 construirLista(txt, res[1]);
 if (typeof window.atualizarPainelTatico === "function") window.atualizarPainelTatico();
 });
 return {
-itens: function() { if (!LISTA_ITENS.length) construirLista(salvoTxt, null); return LISTA_ITENS; },
+itens: function() { return LISTA_ITENS; },
 arvoresRunas: function() { return {}; },
 feiticos: function() { return []; },
 carregarManual: function(txt) { construirLista(txt || salvoTxt, null); },
