@@ -3,7 +3,8 @@ window.CAMADA_IMAGENS = (function() {
   var versaoRiot = localStorage.getItem("rift_versao_riot") || "16.23.1";
 
   var MAPA_ID_RIOT = {
-    "bardo": "Bard", "wukong": "MonkeyKing", "nunu & willump": "Nunu",
+    "bardo": "Bard", "wukong": "MonkeyKing",
+    "nunu & willump": "Nunu", "nunu e willump": "Nunu",
     "dr. mundo": "DrMundo", "aurelion sol": "AurelionSol", "lee sin": "LeeSin",
     "master yi": "MasterYi", "miss fortune": "MissFortune", "twisted fate": "TwistedFate",
     "xin zhao": "XinZhao", "jarvan iv": "JarvanIV", "kai'sa": "Kaisa",
@@ -11,6 +12,7 @@ window.CAMADA_IMAGENS = (function() {
     "kog'maw": "KogMaw", "rek'sai": "RekSai", "bel'veth": "Belveth",
     "k'sante": "KSante", "renata glasc": "Renata"
   };
+
 
   function gerarFallback(nome) {
     var ini = (nome || "?").slice(0, 2).toUpperCase();
