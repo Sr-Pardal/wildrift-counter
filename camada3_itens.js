@@ -1,115 +1,143 @@
 window.CAMADA_ITENS = (function() {
-  var CACHE_KEY = "rift_itens_txt_v6";
   var LISTA_ITENS = [];
-  var ARVORES_RUNAS = {};
-  var LISTA_FEITICOS = [];
 
-  function parseItensTexto(texto) {
-    if (!texto) return;
-    var p2 = texto.split("PARTE 2 - FICHA COMPLETA DOS ITENS")[1] || "";
-    var p3Split = p2.split("PARTE 3 - RUNAS");
-    var secItens = p3Split[0] || "";
-    var p4Split = (p3Split[1] || "").split("PARTE 4 - FEITIÇOS");
-    var secRunas = p4Split[0] || "";
-    var secFeiticos = p4Split[1] || "";
+  var EN_PARA_PT = {
+    "Infinity Orb": "Orbe do Infinito",
+    "Oceanid's Trident": "Tridente da Oceânide",
+    "Dawnshroud": "Manto da Aurora",
+    "Harmonic Echo": "Eco Harmônico",
+    "Yordle Trap": "Armadilha de Yordle",
+    "Amaranth's Twinguard": "Duplaguarda de Amaranto",
+    "Searing Crown": "Coroa Calcinante",
+    "Boots of Dynamism": "Botas do Dinamismo",
+    "Boots of Mana": "Botas de Mana",
+    "Plated Steelcaps": "Botas Galvanizadas de Aço",
+    "Mercury's Treads": "Passos de Mercúrio",
+    "Ionian Boots of Lucidity": "Botas Ionianas da Lucidez",
+    "Berserker's Greaves": "Grevas do Berserker",
+    "Gluttonous Greaves": "Grevás Vorazes",
+    "Boots of Speed": "Botas da Velocidade",
+    "Demonhunter Darts": "Dardos de Caça-Demônios",
+    "Magnetic Blaster": "Hexótica C44",
+    "Glacial Shroud": "Proteção Glacial",
+    "Ring of Revelation": "Anel da Revelação",
+    "Jaurim's Fist": "Punho de Jaurim",
+    "Mantle of the Twelfth Hour": "Manto da Meia-noite",
+    "Navori Quickblades": "Adagas Rápidas Navori",
+    "Sunfire Aegis": "Égide de Fogo Solar",
+    "Imperial Mandate": "Mandato Imperial",
+    "Staff of Flowing Water": "Cajado Aquafluxo",
+    "Zeke's Convergence": "Convergência de Zeke",
+    "Ardent Censer": "Turíbulo Ardente",
+    "Shurelya's Battlesong": "Hino Bélico de Shurelya",
+    "Thornmail": "Armadura de Espinhos",
+    "Rabadon's Deathcap": "Capuz da Morte de Rabadon",
+    "Infinity Edge": "Gume do Infinito",
+    "Blade of the Ruined King": "Espada do Rei Destruído",
+    "Trinity Force": "Força da Trindade",
+    "Black Cleaver": "Cutelo Negro",
+    "Guardian Angel": "Anjo Guardião",
+    "Mortal Reminder": "Lembrete Mortal",
+    "Morellonomicon": "Morellonomicon",
+    "Serpent's Fang": "Presa da Serpente",
+    "Wit's End": "Limite da Razão",
+    "Death's Dance": "Dança da Morte",
+    "Sterak's Gage": "Sinal de Sterak",
+    "Frozen Heart": "Coração Congelado",
+    "Heartsteel": "Coração de Aço",
+    "Spirit Visage": "Semblante Espiritual",
+    "Force of Nature": "Força da Natureza",
+    "Randuin's Omen": "Presságio de Randuin",
+    "Liandry's Torment": "Tormento de Liandry",
+    "Riftmaker": "Criafendas",
+    "Nashor's Tooth": "Dente de Na'Shor",
+    "Lich Bane": "Perdição de Lich",
+    "Void Staff": "Cajado do Vazio",
+    "Bloodthirster": "Sedenta por Sangue",
+    "The Collector": "A Coletora",
+    "Essence Reaver": "Colhedor de Essência",
+    "Rapid Firecannon": "Canhão Fumegante",
+    "Phantom Dancer": "Dançarina Fantasma",
+    "Runaan's Hurricane": "Furacão de Runaan",
+    "Immortal Shieldbow": "Arco-Escudo Imortal",
+    "Duskblade of Draktharr": "Crepúsculo de Draktharr",
+    "Youmuu's Ghostblade": "Lâmina Fantasma de Youmuu",
+    "Edge of Night": "Limiar da Noite",
+    "Serylda's Grudge": "Rancor de Serylda",
+    "Locket Enchant": "Medalhão dos Solari de Ferro",
+    "Gargoyle Enchant": "Placa Gargolítica",
+    "Stasis Enchant": "Estase",
+    "Redemption Enchant": "Redenção",
+    "Protobelt Enchant": "Protocentro",
+    "Quicksilver Enchant": "Mercúrio",
+    "Teleport Enchant": "Teleporte"
+  };
 
-    var itens = [];
-    secItens.split("### ").slice(1).forEach(function(bloco) {
-      var linhas = bloco.split("\n").map(function(l) { return l.trim(); }).filter(Boolean);
-      var nome = linhas[0];
-      var preco = "0", cats = "", receita = "", desc = [];
+  function carregarDoBancoNovo() {
+    var db = window.DADOS_WR_ITENS || {};
+    var lista = [];
 
-      linhas.slice(1).forEach(function(l) {
-        if (l.indexOf("Preço:") === 0) preco = l.replace("Preço:", "").replace("ouro", "").trim();
-        else if (l.indexOf("Categorias:") === 0) cats = l.replace("Categorias:", "").trim();
-        else if (l.indexOf("Receita:") === 0) receita = l.replace("Receita:", "").trim();
-        else if (l.indexOf("Aprimora") !== 0 && l.indexOf("Usado em:") !== 0 && l.indexOf("Descrição:") !== 0) desc.push(l);
-      });
+    Object.keys(db).forEach(function(nomeEn) {
+      var obj = db[nomeEn];
+      if (!obj || !obj.texto) return;
+      var grupo = (obj.grupo || "").toLowerCase();
+      if (grupo.indexOf("removed") !== -1 || grupo.indexOf("trinket") !== -1 || grupo.indexOf("special") !== -1) return;
 
-      if (!nome || cats === "-") return;
-      var nomeLow = nome.toLowerCase();
-      if (nomeLow.indexOf("removido") !== -1 || nomeLow === "escamas emergentes" || nomeLow === "ladrão de almas desperto") return;
+      var nomePt = EN_PARA_PT[nomeEn] || nomeEn;
+      var txt = obj.texto;
+      var matchPreco = txt.match(/\b(\d{3,4})\b/);
+      var preco = matchPreco ? matchPreco[1] : "0";
 
       var tier = "COMPLETO";
-      if (cats.indexOf("Tier Base") !== -1) tier = "BASICO";
-      else if (cats.indexOf("Tier Médio") !== -1) tier = "MEDIO";
+      if (grupo.indexOf("basic") !== -1) tier = "BASICO";
+      else if (grupo.indexOf("mid") !== -1) tier = "MEDIO";
 
-      var textoCompleto = desc.join(" | ");
-      var low = textoCompleto.toLowerCase();
-      var tags = [];
-
-      if (low.indexOf("salva-vidas") !== -1) tags.push("salva_vidas");
-      if (low.indexOf("escudo") !== -1) tags.push("escudo");
-      if (low.indexOf("feridas dolorosas") !== -1) tags.push("corta_cura");
-      if (low.indexOf("resistência mágica") !== -1 || low.indexOf("resistencia magica") !== -1) tags.push("mr");
-      if (low.indexOf("armadura") !== -1) tags.push("armadura");
-      if (low.indexOf("tenacidade") !== -1) tags.push("tenacidade");
-      if (low.indexOf("penetração de armadura") !== -1) tags.push("penetracao_armadura");
-      if (low.indexOf("penetração mágica") !== -1) tags.push("penetracao_magica");
-      if (low.indexOf("reduz quaisquer escudos") !== -1) tags.push("quebra_escudo");
-      if (low.indexOf("taxa de crítico") !== -1 || low.indexOf("taxa de critico") !== -1 || low.indexOf("acerto critico") !== -1) tags.push("critico");
-      if (low.indexOf("poder de habilidade") !== -1) tags.push("ap");
-      if (low.indexOf("dano de ataque") !== -1) tags.push("ad");
-      if (nome === "Gume do Infinito") tags.push("gume");
-      if (nome === "Capuz da Morte de Rabadon") tags.push("rabadon");
-      if (nome === "Dança da Morte") tags.push("danca_morte");
-
-      var listaReceita = (receita && receita !== "-" && receita.indexOf("sem receita") === -1)
-        ? receita.split("+").map(function(x) { return x.trim(); }).filter(Boolean)
-        : [];
-
-      itens.push({ nome: nome, preco: preco, cats: cats, tier: tier, receita: listaReceita, tags: tags, desc: textoCompleto });
-    });
-
-    var arvores = {};
-    secRunas.split("--- ").slice(1).forEach(function(sec) {
-      var cab = sec.split(" ---")[0] || "";
-      var nomeArvore = cab.replace(/\(\d+\)/, "").trim();
-      var listaR = [];
-      sec.split("### ").slice(1).forEach(function(bloco) {
-        var linhas = bloco.split("\n").map(function(l) { return l.trim(); }).filter(Boolean);
-        var nomeR = linhas[0];
-        var resumo = "", descR = [];
-        linhas.slice(1).forEach(function(l) {
-          if (l.indexOf("Resumo:") === 0) resumo = l.replace("Resumo:", "").trim();
-          else if (l.indexOf("Descrição:") !== 0) descR.push(l);
-        });
-        if (nomeR) listaR.push({ nome: nomeR, resumo: resumo, desc: descR.join(" ") });
-      });
-      if (nomeArvore) arvores[nomeArvore] = listaR;
-    });
-
-    var feiticos = [];
-    secFeiticos.split("### ").slice(1).forEach(function(bloco) {
-      var linhas = bloco.split("\n").map(function(l) { return l.trim(); }).filter(Boolean);
-      if (linhas[0] && linhas[0] !== "Golpe Congelante") {
-        feiticos.push({ nome: linhas[0], desc: linhas.slice(1).join(" ") });
+      var low = txt.toLowerCase();
+      var cats = [];
+      if (grupo.indexOf("boot") !== -1 || nomeEn.toLowerCase().indexOf("enchant") !== -1) cats.push("Botas");
+      else {
+        if (low.indexOf("attack damage") !== -1 || low.indexOf("attack speed") !== -1) cats.push("Lutador", "Atirador");
+        if (low.indexOf("armor penetration") !== -1) cats.push("Assassino");
+        if (low.indexOf("ability power") !== -1 || low.indexOf("magic penetration") !== -1) cats.push("Mágico");
+        if (low.indexOf("armor") !== -1 || low.indexOf("magic resistance") !== -1 || low.indexOf("max health") !== -1) cats.push("Defesa");
+        if (low.indexOf("heal and shield") !== -1 || low.indexOf("ability haste") !== -1 || low.indexOf("mana") !== -1) cats.push("Suporte");
+        if (cats.length === 0) cats.push("Lutador");
       }
+
+      var tags = [];
+      if (low.indexOf("lifeline") !== -1) tags.push("salva_vidas");
+      if (low.indexOf("shield") !== -1) tags.push("escudo");
+      if (low.indexOf("grievous wounds") !== -1) tags.push("corta_cura");
+      if (low.indexOf("magic resistance") !== -1) tags.push("mr");
+      if (low.indexOf("armor") !== -1 && low.indexOf("penetration") === -1) tags.push("armadura");
+      if (low.indexOf("tenacity") !== -1) tags.push("tenacidade");
+      if (low.indexOf("armor penetration") !== -1) tags.push("penetracao_armadura");
+      if (low.indexOf("magic penetration") !== -1) tags.push("penetracao_magica");
+      if (low.indexOf("reduce shields") !== -1 || nomeEn === "Oceanid's Trident" || nomeEn === "Serpent's Fang") tags.push("quebra_escudo");
+      if (low.indexOf("critical") !== -1) tags.push("critico");
+      if (low.indexOf("ability power") !== -1) tags.push("ap");
+      if (low.indexOf("attack damage") !== -1) tags.push("ad");
+
+      lista.push({
+        nome: nomePt,
+        preco: preco,
+        cats: cats.join(", "),
+        tier: tier,
+        receita: [],
+        tags: tags,
+        desc: txt.replace(/\n+/g, " | ")
+      });
     });
 
-    LISTA_ITENS = itens;
-    ARVORES_RUNAS = arvores;
-    LISTA_FEITICOS = feiticos;
+    LISTA_ITENS = lista;
   }
 
-  var salvo = "";
-  try { salvo = localStorage.getItem(CACHE_KEY) || ""; } catch (e) {}
-  if (salvo) parseItensTexto(salvo);
-
-  fetch("itens.txt")
-    .then(function(r) { return r.ok ? r.text() : Promise.reject(); })
-    .then(function(txt) {
-      if (txt && txt !== salvo) {
-        try { localStorage.setItem(CACHE_KEY, txt); } catch (e) {}
-        parseItensTexto(txt);
-        if (typeof window.atualizarPainelTatico === "function") window.atualizarPainelTatico();
-      }
-    }).catch(function() {});
+  carregarDoBancoNovo();
 
   return {
-    itens: function() { return LISTA_ITENS; },
-    arvoresRunas: function() { return ARVORES_RUNAS; },
-    feiticos: function() { return LISTA_FEITICOS; },
-    carregarManual: function(txt) { try { localStorage.setItem(CACHE_KEY, txt); } catch (e) {} parseItensTexto(txt); }
+    itens: function() { if (!LISTA_ITENS.length) carregarDoBancoNovo(); return LISTA_ITENS; },
+    arvoresRunas: function() { return {}; },
+    feiticos: function() { return []; },
+    carregarManual: function() { carregarDoBancoNovo(); }
   };
 })();
