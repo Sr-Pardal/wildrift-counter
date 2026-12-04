@@ -65,12 +65,20 @@ window.CAMADA_RUNAS = (function() {
   }
 
   function urlRuna(nome) {
+    if (window.CAMADA_DADOS_WR && window.CAMADA_DADOS_WR.imgRuna) {
+      var uJson = window.CAMADA_DADOS_WR.imgRuna(nome);
+      if (uJson) return uJson;
+    }
     var db = (window.DADOS_WR_RUNAS && window.DADOS_WR_RUNAS.runas) ? window.DADOS_WR_RUNAS.runas : {};
     var item = buscarNoArquivo(db, nome);
     return (item && item.img) ? item.img : fallback(nome);
   }
 
-  function urlSpell(nome) {
+function urlSpell(nome) {
+    if (window.CAMADA_DADOS_WR && window.CAMADA_DADOS_WR.imgSpell) {
+      var uJson = window.CAMADA_DADOS_WR.imgSpell(nome);
+      if (uJson) return uJson;
+    }
     var db = (window.DADOS_WR_RUNAS && window.DADOS_WR_RUNAS.feiticos) ? window.DADOS_WR_RUNAS.feiticos : {};
     var item = buscarNoArquivo(db, nome);
     return (item && item.img) ? item.img : fallback(nome);
