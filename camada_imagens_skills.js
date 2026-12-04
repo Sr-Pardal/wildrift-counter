@@ -24,35 +24,59 @@ window.CAMADA_IMAGENS_SKILLS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  function aplicarSkill(imgEl, campeao, tecla) {
-    if (!imgEl) return;
-    var t = (tecla || "P").toLowerCase();
-    if (t === "1") t = "q";
-    if (t === "2") t = "w";
-    if (t === "3") t = "e";
-    if (t === "4" || t === "ult") t = "r";
-    var chaveApi = (t === "p") ? "passive" : t;
+  // Preenche o container de habilidades de um campeao selecionado
+  function renderizarSkills(containerEl, campeao, onSelectSkill) {
+    if (!containerEl) return;
+    var ordem = [
+      { key: "passive", label: "P" },
+      { key: "q", label: "1 (Q)" },
+      { key: "w", label: "2 (W)" },
+      { key: "e", label: "3 (E)" },
+      { key: "r", label: "ULT (R)" }
+    ];
 
-    imgEl.src = fallbackSkill(t);
+    containerEl.innerHTML = "<div style='color:#94a3b8;font-size:0.8rem;'>Carregando habilidades oficiais de " + campeao + "...</div>";
 
-    // 1. Tenta buscar direto da API oficial do Wild Rift
     if (window.API_WILDRIFT && window.API_WILDRIFT.buscarCampeao) {
       window.API_WILDRIFT.buscarCampeao(campeao).then(function(dados) {
-        if (dados && dados.abilities && dados.abilities[chaveApi] && dados.abilities[chaveApi].icon_url) {
-          imgEl.src = dados.abilities[chaveApi].icon_url;
-          imgEl.title = dados.abilities[chaveApi].name + ": " + dados.abilities[chaveApi].description;
-          return;
+        if (!dados || !dados.abilities) return carregarFallbackRiot(containerEl, campeao);
+
+        var ativa = "passive";
+        function pintar() {
+          var ab = dados.abilities[ativa] || dados.abilities.passive;
+          var botoes = ordem.map(function(o) {
+            var item = dados.abilities[o.key];
+            if (!item) return "";
+            var on = ativa === o.key;
+            return "<div data-sk-key='" + o.key + "' style='cursor:pointer;text-align:center;padding:6px;border-radius:8px;background:" + (on ? "#1e293b" : "#09111e") + ";border:" + (on ? "2px solid #f59e0b" : "1px solid #1e293b") + ";width:68px;'>" +
+              "<img src='" + item.icon_url + "' style='width:42px;height:42px;border-radius:6px;display:block;margin:0 auto 4px;'>" +
+              "<div style='font-size:0.68rem;font-weight:800;color:" + (on ? "#f59e0b" : "#cbd5e1") + ";'>" + o.label + "</div></div>";
+          }).join("");
+
+          containerEl.innerHTML =
+            "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;'>" + botoes + "</div>" +
+            "<div style='background:#09111e;border:1px solid #1e293b;border-radius:8px;padding:12px;color:#e2e8f0;font-size:0.82rem;line-height:1.45;'>" +
+            "<div style='color:#f59e0b;font-weight:800;margin-bottom:4px;'>" + ab.name + "</div>" +
+            "<div>" + ab.description + "</div></div>";
+
+          containerEl.querySelectorAll("[data-sk-key]").forEach(function(b) {
+            b.onclick = function() {
+              ativa = this.getAttribute("data-sk-key");
+              if (onSelectSkill) onSelectSkill(dados.abilities[ativa]);
+              pintar();
+            };
+          });
         }
-        usarReservaRiot(imgEl, campeao, t);
+        pintar();
       }).catch(function() {
-        usarReservaRiot(imgEl, campeao, t);
+        carregarFallbackRiot(containerEl, campeao);
       });
     } else {
-      usarReservaRiot(imgEl, campeao, t);
+      carregarFallbackRiot(containerEl, campeao);
     }
   }
 
-  function usarReservaRiot(imgEl, campeao, t) {
+  function carregarFallbackRiot(containerEl, campeao) {
     var id = idRiot(campeao);
     if (!id) return;
     fetch(ddragonHost + "/cdn/" + versaoRiot + "/data/pt_BR/champion/" + id + ".json")
@@ -60,13 +84,37 @@ window.CAMADA_IMAGENS_SKILLS = (function() {
       .then(function(json) {
         var d = json && json.data && json.data[id];
         if (!d) return;
-        if (t === "p" && d.passive) imgEl.src = ddragonHost + "/cdn/" + versaoRiot + "/img/passive/" + d.passive.image.full;
-        else {
-          var idx = { q: 0, w: 1, e: 2, r: 3 }[t];
-          if (d.spells && d.spells[idx]) imgEl.src = ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + d.spells[idx].image.full;
+        var lista = [
+          { label: "P", name: d.passive.name, desc: d.passive.description, img: ddragonHost + "/cdn/" + versaoRiot + "/img/passive/" + d.passive.image.full }
+        ].concat(d.spells.map(function(s, i) {
+          return { label: ["1 (Q)", "2 (W)", "3 (E)", "ULT (R)"][i], name: s.name, desc: s.description, img: ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + s.image.full };
+        }));
+
+        var idxAtivo = 0;
+        function pintarRiot() {
+          var atual = lista[idxAtivo];
+          containerEl.innerHTML =
+            "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;'>" +
+            lista.map(function(it, idx) {
+              var on = idx === idxAtivo;
+              return "<div data-r-idx='" + idx + "' style='cursor:pointer;text-align:center;padding:6px;border-radius:8px;background:" + (on ? "#1e293b" : "#09111e") + ";border:" + (on ? "2px solid #f59e0b" : "1px solid #1e293b") + ";width:68px;'>" +
+                "<img src='" + it.img + "' style='width:42px;height:42px;border-radius:6px;display:block;margin:0 auto 4px;'>" +
+                "<div style='font-size:0.68rem;font-weight:800;color:" + (on ? "#f59e0b" : "#cbd5e1") + ";'>" + it.label + "</div></div>";
+            }).join("") + "</div>" +
+            "<div style='background:#09111e;border:1px solid #1e293b;border-radius:8px;padding:12px;color:#e2e8f0;font-size:0.82rem;line-height:1.45;'>" +
+            "<div style='color:#f59e0b;font-weight:800;margin-bottom:4px;'>" + atual.name + "</div>" +
+            "<div>" + atual.desc + "</div></div>";
+
+          containerEl.querySelectorAll("[data-r-idx]").forEach(function(b) {
+            b.onclick = function() { idxAtivo = Number(this.getAttribute("data-r-idx")); pintarRiot(); };
+          });
         }
+        pintarRiot();
       }).catch(function() {});
   }
 
-  return { aplicar: aplicarSkill, fallback: fallbackSkill };
+  return {
+    renderizar: renderizarSkills,
+    fallback: fallbackSkill
+  };
 })();
