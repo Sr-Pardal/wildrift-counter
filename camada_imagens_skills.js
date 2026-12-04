@@ -21,48 +21,53 @@ window.CAMADA_IMAGENS_SKILLS = (function() {
 
   function fallbackSkill(tecla) {
     var txt = (tecla || "SK").toUpperCase();
-    var svg = "<svg xmlns='http://w3.org' width='64' height='64'><rect width='64' height='64' rx='8' fill='#132238' stroke='#38bdf8' stroke-width='2'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='#38bdf8' font-family='sans-serif' font-size='22' font-weight='bold'>" + txt + "</text></svg>";
+    var svg = "<svg xmlns='http://w3.org' width='64' height='64'><rect width='64' height='64' rx='8' fill='#132238' stroke='#f59e0b' stroke-width='2'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='#f59e0b' font-family='sans-serif' font-size='22' font-weight='bold'>" + txt + "</text></svg>";
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  function buscarDadosRiot(campeao, cb) {
+  function carregar(campeao) {
     var id = idRiot(campeao);
-    if (!id) return cb(null);
+    if (!id) return;
+
     fetch(ddragonHost + "/cdn/" + versaoRiot + "/data/pt_BR/champion/" + id + ".json")
       .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function(json) { cb(json && json.data ? json.data[id] : null); })
-      .catch(function() { cb(null); });
-  }
+      .then(function(json) {
+        var d = json && json.data && json.data[id];
+        if (!d) return;
 
-  function carregar(campeao) {
-    buscarDadosRiot(campeao, function(d) {
-      if (!d) return;
-      var urls = {
-        P: d.passive ? ddragonHost + "/cdn/" + versaoRiot + "/img/passive/" + d.passive.image.full : "",
-        Q: d.spells && d.spells[0] ? ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + d.spells[0].image.full : "",
-        W: d.spells && d.spells[1] ? ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + d.spells[1].image.full : "",
-        E: d.spells && d.spells[2] ? ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + d.spells[2].image.full : "",
-        R: d.spells && d.spells[3] ? ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + d.spells[3].image.full : ""
-      };
+        var listaUrls = [
+          d.passive ? ddragonHost + "/cdn/" + versaoRiot + "/img/passive/" + d.passive.image.full : "",
+          d.spells && d.spells[0] ? ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + d.spells[0].image.full : "",
+          d.spells && d.spells[1] ? ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + d.spells[1].image.full : "",
+          d.spells && d.spells[2] ? ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + d.spells[2].image.full : "",
+          d.spells && d.spells[3] ? ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + d.spells[3].image.full : ""
+        ];
 
-      document.querySelectorAll("[data-skill-icon], .skill-icon, #ficha-skills img").forEach(function(img) {
-        var tecla = (img.getAttribute("data-skill-icon") || img.getAttribute("data-tecla") || img.alt || "").toUpperCase();
-        if (tecla === "1") tecla = "Q";
-        if (tecla === "2") tecla = "W";
-        if (tecla === "3") tecla = "E";
-        if (tecla === "4" || tecla === "ULT") tecla = "R";
-        if (urls[tecla]) {
-          img.referrerPolicy = "no-referrer";
-          img.src = urls[tecla];
-        }
-      });
-    });
+        // Localiza a caixa da "FICHA COMPLETA DE HABILIDADES" e preenche os 5 <img> na ordem
+        var titulos = Array.from(document.querySelectorAll("h1, h2, h3, h4, div, span"));
+        var cabecalho = titulos.find(function(el) {
+          return el.children.length === 0 && (el.textContent || "").indexOf("FICHA COMPLETA DE HABILIDADES") !== -1;
+        });
+
+        var secaoSkills = cabecalho ? (cabecalho.closest("section, .card, div[style*='background']") || cabecalho.parentElement.parentElement) : document.body;
+        var imgsSkills = Array.from(secaoSkills.querySelectorAll("img")).filter(function(img) {
+          return img.width >= 30 && img.width <= 80;
+        });
+
+        imgsSkills.slice(0, 5).forEach(function(img, idx) {
+          if (listaUrls[idx]) {
+            img.referrerPolicy = "no-referrer";
+            img.onerror = function() { this.onerror = null; this.src = fallbackSkill(["P", "Q", "W", "E", "R"][idx]); };
+            img.src = listaUrls[idx];
+          }
+        });
+      })
+      .catch(function() {});
   }
 
   return {
     carregar: carregar,
-    aplicar: function(img, c, t) { carregar(c); },
+    aplicar: function(img, c) { carregar(c); },
     fallback: fallbackSkill
   };
 })();
-
