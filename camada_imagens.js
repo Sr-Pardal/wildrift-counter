@@ -27,9 +27,20 @@ window.CAMADA_IMAGENS = (function() {
     return gerarFallback(nome);
   }
 
+  // Mantem compatibilidade com a chamada do index.html aplicando a foto local na hora
+  function enfileirar(imgEl, nome) {
+    if (!imgEl) return;
+    imgEl.onerror = function() {
+      this.onerror = null;
+      this.src = gerarFallback(nome);
+    };
+    imgEl.src = pegarUrlCampeao(nome);
+  }
+
   return {
     urlCampeao: pegarUrlCampeao,
     campeao: pegarUrlCampeao,
+    enfileirar: enfileirar,
     fallback: gerarFallback
   };
 })();
