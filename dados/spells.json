@@ -1,0 +1,82 @@
+[
+  {
+    "id": "Barrier",
+    "nome": "Barrier",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Barrier_WR.png?9c37e"
+  },
+  {
+    "id": "Chilling Smite",
+    "nome": "Chilling Smite",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Chilling_Smite_WR.png?16734"
+  },
+  {
+    "id": "Clarity",
+    "nome": "Clarity",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Clarity_WR.png?b25b5"
+  },
+  {
+    "id": "Cleanse",
+    "nome": "Cleanse",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Cleanse_WR.png?fca60"
+  },
+  {
+    "id": "Dash",
+    "nome": "Dash",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Dash_WR.png?68ef6"
+  },
+  {
+    "id": "Exhaust",
+    "nome": "Exhaust",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Exhaust_WR.png?d8911"
+  },
+  {
+    "id": "Flash",
+    "nome": "Flash",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Flash_WR.png?aa205"
+  },
+  {
+    "id": "Ghost",
+    "nome": "Ghost",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Ghost_WR.png?ecaec"
+  },
+  {
+    "id": "Heal",
+    "nome": "Heal",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Heal_WR.png?fe0a3"
+  },
+  {
+    "id": "Hexflash",
+    "nome": "Hexflash",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Hexflash.png?ad256"
+  },
+  {
+    "id": "Ignite",
+    "nome": "Ignite",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Ignite_WR.png?f73bd"
+  },
+  {
+    "id": "Mark",
+    "nome": "Mark",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Mark_WR.png?0d6af"
+  },
+  {
+    "id": "Root icon",
+    "nome": "Root icon",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Root_icon_WR.png?2e698"
+  },
+  {
+    "id": "Smite",
+    "nome": "Smite",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Smite_WR.png?1ce4c"
+  },
+  {
+    "id": "Suppression icon",
+    "nome": "Suppression icon",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Suppression_icon_WR.png?ede38"
+  },
+  {
+    "id": "Teleport",
+    "nome": "Teleport",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Teleport_WR.png?0d319"
+  }
+]

@@ -1,0 +1,727 @@
+[
+  {
+    "id": "Aatrox",
+    "nome": "Aatrox",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Aatrox_OriginalSquare_WR.png?b044f"
+  },
+  {
+    "id": "Ahri",
+    "nome": "Ahri",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Ahri_OriginalSquare_WR.png?d192e"
+  },
+  {
+    "id": "Akali",
+    "nome": "Akali",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Akali_OriginalSquare_WR.png?ab81a"
+  },
+  {
+    "id": "Akshan",
+    "nome": "Akshan",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Akshan_OriginalSquare_WR.png?294b0"
+  },
+  {
+    "id": "Alistar",
+    "nome": "Alistar",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Alistar_OriginalSquare_WR.png?72054"
+  },
+  {
+    "id": "Ambessa",
+    "nome": "Ambessa",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Ambessa_OriginalSquare_WR.png?e6b4d"
+  },
+  {
+    "id": "Amumu",
+    "nome": "Amumu",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Amumu_OriginalSquare_WR.png?23ca0"
+  },
+  {
+    "id": "Annie",
+    "nome": "Annie",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Annie_OriginalSquare_WR.png?7e887"
+  },
+  {
+    "id": "Ashe",
+    "nome": "Ashe",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Ashe_OriginalSquare_WR.png?0c0a3"
+  },
+  {
+    "id": "Aurelion Sol",
+    "nome": "Aurelion Sol",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Aurelion_Sol_OriginalSquare_WR.png?0bfa3"
+  },
+  {
+    "id": "Aurora",
+    "nome": "Aurora",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Aurora_OriginalSquare_WR.png?8198c"
+  },
+  {
+    "id": "Bard",
+    "nome": "Bard",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Bard_OriginalSquare_WR.png?e1913"
+  },
+  {
+    "id": "Blitzcrank",
+    "nome": "Blitzcrank",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Blitzcrank_OriginalSquare_WR.png?2bed6"
+  },
+  {
+    "id": "Brand",
+    "nome": "Brand",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Brand_OriginalSquare_WR.png?d269b"
+  },
+  {
+    "id": "Braum",
+    "nome": "Braum",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Braum_OriginalSquare_WR.png?30c4b"
+  },
+  {
+    "id": "Caitlyn",
+    "nome": "Caitlyn",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Caitlyn_OriginalSquare_WR.png?2f4e9"
+  },
+  {
+    "id": "Camille",
+    "nome": "Camille",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Camille_OriginalSquare_WR.png?b0a60"
+  },
+  {
+    "id": "Cho'Gath",
+    "nome": "Cho'Gath",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Cho%27Gath_OriginalSquare_WR.png?892a8"
+  },
+  {
+    "id": "Corki",
+    "nome": "Corki",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Corki_OriginalSquare_WR.png?5e5c6"
+  },
+  {
+    "id": "Darius",
+    "nome": "Darius",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Darius_OriginalSquare_WR.png?300ea"
+  },
+  {
+    "id": "Diana",
+    "nome": "Diana",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Diana_OriginalSquare_WR.png?4550d"
+  },
+  {
+    "id": "Dr. Mundo",
+    "nome": "Dr. Mundo",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Dr._Mundo_OriginalSquare_WR.png?ab48f"
+  },
+  {
+    "id": "Draven",
+    "nome": "Draven",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Draven_OriginalSquare_WR.png?c8e39"
+  },
+  {
+    "id": "Ekko",
+    "nome": "Ekko",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Ekko_OriginalSquare_WR.png?d051b"
+  },
+  {
+    "id": "Evelynn",
+    "nome": "Evelynn",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Evelynn_OriginalSquare_WR.png?23a71"
+  },
+  {
+    "id": "Ezreal",
+    "nome": "Ezreal",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Ezreal_OriginalSquare_WR.png?d9c23"
+  },
+  {
+    "id": "Fiddlesticks",
+    "nome": "Fiddlesticks",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Fiddlesticks_OriginalSquare_WR.png?4847d"
+  },
+  {
+    "id": "Fiora",
+    "nome": "Fiora",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Fiora_OriginalSquare_WR.png?9bb0d"
+  },
+  {
+    "id": "Fizz",
+    "nome": "Fizz",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Fizz_OriginalSquare_WR.png?25ce7"
+  },
+  {
+    "id": "Galio",
+    "nome": "Galio",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Galio_OriginalSquare_WR.png?2c7a2"
+  },
+  {
+    "id": "Garen",
+    "nome": "Garen",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Garen_OriginalSquare_WR.png?652f3"
+  },
+  {
+    "id": "Gnar",
+    "nome": "Gnar",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Gnar_OriginalSquare_WR.png?c035f"
+  },
+  {
+    "id": "Gragas",
+    "nome": "Gragas",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Gragas_OriginalSquare_WR.png?a9103"
+  },
+  {
+    "id": "Graves",
+    "nome": "Graves",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Graves_OriginalSquare_WR.png?f4bba"
+  },
+  {
+    "id": "Gwen",
+    "nome": "Gwen",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Gwen_OriginalSquare_WR.png?15e53"
+  },
+  {
+    "id": "Hecarim",
+    "nome": "Hecarim",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Hecarim_OriginalSquare_WR.png?38c62"
+  },
+  {
+    "id": "Heimerdinger",
+    "nome": "Heimerdinger",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Heimerdinger_OriginalSquare_WR.png?d6e8c"
+  },
+  {
+    "id": "Hwei",
+    "nome": "Hwei",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Hwei_OriginalSquare_WR.png?09a52"
+  },
+  {
+    "id": "Irelia",
+    "nome": "Irelia",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Irelia_OriginalSquare_WR.png?bcbd1"
+  },
+  {
+    "id": "Janna",
+    "nome": "Janna",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Janna_OriginalSquare_WR.png?9ac57"
+  },
+  {
+    "id": "Jarvan IV",
+    "nome": "Jarvan IV",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Jarvan_IV_OriginalSquare_WR.png?a5e57"
+  },
+  {
+    "id": "Jax",
+    "nome": "Jax",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Jax_OriginalSquare_WR.png?4853d"
+  },
+  {
+    "id": "Jayce",
+    "nome": "Jayce",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Jayce_OriginalSquare_WR.png?3f4a5"
+  },
+  {
+    "id": "Jhin",
+    "nome": "Jhin",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Jhin_OriginalSquare_WR.png?642c7"
+  },
+  {
+    "id": "Jinx",
+    "nome": "Jinx",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Jinx_OriginalSquare_WR.png?d4bce"
+  },
+  {
+    "id": "K'Sante",
+    "nome": "K'Sante",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/K%27Sante_OriginalSquare_WR.png?6e25a"
+  },
+  {
+    "id": "Kai'Sa",
+    "nome": "Kai'Sa",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Kai%27Sa_OriginalSquare_WR.png?321ab"
+  },
+  {
+    "id": "Kalista",
+    "nome": "Kalista",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Kalista_OriginalSquare_WR.png?2b60e"
+  },
+  {
+    "id": "Karma",
+    "nome": "Karma",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Karma_OriginalSquare_WR.png?36ce7"
+  },
+  {
+    "id": "Kassadin",
+    "nome": "Kassadin",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Kassadin_OriginalSquare_WR.png?7c4a4"
+  },
+  {
+    "id": "Katarina",
+    "nome": "Katarina",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Katarina_OriginalSquare_WR.png?5a002"
+  },
+  {
+    "id": "Kayle",
+    "nome": "Kayle",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Kayle_OriginalSquare_WR.png?6b43f"
+  },
+  {
+    "id": "Kayn",
+    "nome": "Kayn",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Kayn_OriginalSquare_WR.png?9b7a4"
+  },
+  {
+    "id": "Kennen",
+    "nome": "Kennen",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Kennen_OriginalSquare_WR.png?ed413"
+  },
+  {
+    "id": "Kha'Zix",
+    "nome": "Kha'Zix",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Kha%27Zix_OriginalSquare_WR.png?270cb"
+  },
+  {
+    "id": "Kindred",
+    "nome": "Kindred",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Kindred_OriginalSquare_WR.png?7a98a"
+  },
+  {
+    "id": "Kog'Maw",
+    "nome": "Kog'Maw",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Kog%27Maw_OriginalSquare_WR.png?8c6d4"
+  },
+  {
+    "id": "Lee Sin",
+    "nome": "Lee Sin",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Lee_Sin_OriginalSquare_WR.png?f44c2"
+  },
+  {
+    "id": "Leona",
+    "nome": "Leona",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Leona_OriginalSquare_WR.png?07542"
+  },
+  {
+    "id": "Lillia",
+    "nome": "Lillia",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Lillia_OriginalSquare_WR.png?af003"
+  },
+  {
+    "id": "Lissandra",
+    "nome": "Lissandra",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Lissandra_OriginalSquare_WR.png?7edec"
+  },
+  {
+    "id": "Lucian",
+    "nome": "Lucian",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Lucian_OriginalSquare_WR.png?03d63"
+  },
+  {
+    "id": "Lulu",
+    "nome": "Lulu",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Lulu_OriginalSquare_WR.png?dc86c"
+  },
+  {
+    "id": "Lux",
+    "nome": "Lux",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Lux_OriginalSquare_WR.png?aa217"
+  },
+  {
+    "id": "Malphite",
+    "nome": "Malphite",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Malphite_OriginalSquare_WR.png?ddc1a"
+  },
+  {
+    "id": "Maokai",
+    "nome": "Maokai",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Maokai_OriginalSquare_WR.png?1731b"
+  },
+  {
+    "id": "Master Yi",
+    "nome": "Master Yi",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Master_Yi_OriginalSquare_WR.png?0a114"
+  },
+  {
+    "id": "Mel",
+    "nome": "Mel",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Mel_OriginalSquare_WR.png?2aa15"
+  },
+  {
+    "id": "Milio",
+    "nome": "Milio",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Milio_OriginalSquare_WR.png?20434"
+  },
+  {
+    "id": "Miss Fortune",
+    "nome": "Miss Fortune",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Miss_Fortune_OriginalSquare_WR.png?64361"
+  },
+  {
+    "id": "Mordekaiser",
+    "nome": "Mordekaiser",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Mordekaiser_OriginalSquare_WR.png?15b88"
+  },
+  {
+    "id": "Morgana",
+    "nome": "Morgana",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Morgana_OriginalSquare_WR.png?6be35"
+  },
+  {
+    "id": "Nami",
+    "nome": "Nami",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Nami_OriginalSquare_WR.png?ad2b9"
+  },
+  {
+    "id": "Nasus",
+    "nome": "Nasus",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Nasus_OriginalSquare_WR.png?7708e"
+  },
+  {
+    "id": "Nautilus",
+    "nome": "Nautilus",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Nautilus_OriginalSquare_WR.png?56d74"
+  },
+  {
+    "id": "Nidalee",
+    "nome": "Nidalee",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Nidalee_OriginalSquare_WR.png?1202d"
+  },
+  {
+    "id": "Nilah",
+    "nome": "Nilah",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Nilah_OriginalSquare_WR.png?982c8"
+  },
+  {
+    "id": "Nocturne",
+    "nome": "Nocturne",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Nocturne_OriginalSquare_WR.png?500ea"
+  },
+  {
+    "id": "Norra",
+    "nome": "Norra",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Norra_OriginalSquare_WR.png?76779"
+  },
+  {
+    "id": "Nunu & Willump",
+    "nome": "Nunu & Willump",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Nunu_OriginalSquare_WR.png?47c59"
+  },
+  {
+    "id": "Nunu",
+    "nome": "Nunu",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Nunu_OriginalSquare_WR.png?47c59"
+  },
+  {
+    "id": "Olaf",
+    "nome": "Olaf",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Olaf_OriginalSquare_WR.png?25919"
+  },
+  {
+    "id": "Orianna",
+    "nome": "Orianna",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Orianna_OriginalSquare_WR.png?ff740"
+  },
+  {
+    "id": "Ornn",
+    "nome": "Ornn",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Ornn_OriginalSquare_WR.png?c9e38"
+  },
+  {
+    "id": "Pantheon",
+    "nome": "Pantheon",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Pantheon_OriginalSquare_WR.png?ae123"
+  },
+  {
+    "id": "Poppy",
+    "nome": "Poppy",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Poppy_OriginalSquare_WR.png?dc0e7"
+  },
+  {
+    "id": "Pyke",
+    "nome": "Pyke",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Pyke_OriginalSquare_WR.png?f6c8e"
+  },
+  {
+    "id": "Rakan",
+    "nome": "Rakan",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Rakan_OriginalSquare_WR.png?9dc76"
+  },
+  {
+    "id": "Rammus",
+    "nome": "Rammus",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Rammus_OriginalSquare_WR.png?2aa17"
+  },
+  {
+    "id": "Rek'Sai",
+    "nome": "Rek'Sai",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Rek%27Sai_OriginalSquare_WR.png?92130"
+  },
+  {
+    "id": "Rell",
+    "nome": "Rell",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Rell_OriginalSquare_WR.png?f4efc"
+  },
+  {
+    "id": "Renekton",
+    "nome": "Renekton",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Renekton_OriginalSquare_WR.png?427e2"
+  },
+  {
+    "id": "Rengar",
+    "nome": "Rengar",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Rengar_OriginalSquare_WR.png?720fc"
+  },
+  {
+    "id": "Riven",
+    "nome": "Riven",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Riven_OriginalSquare_WR.png?b60ec"
+  },
+  {
+    "id": "Rumble",
+    "nome": "Rumble",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Rumble_OriginalSquare_WR.png?b3fc0"
+  },
+  {
+    "id": "Ryze",
+    "nome": "Ryze",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Ryze_OriginalSquare_WR.png?81572"
+  },
+  {
+    "id": "Samira",
+    "nome": "Samira",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Samira_OriginalSquare_WR.png?809aa"
+  },
+  {
+    "id": "Senna",
+    "nome": "Senna",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Senna_OriginalSquare_WR.png?76dca"
+  },
+  {
+    "id": "Seraphine",
+    "nome": "Seraphine",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Seraphine_OriginalSquare_WR.png?a7ccd"
+  },
+  {
+    "id": "Sett",
+    "nome": "Sett",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Sett_OriginalSquare_WR.png?f7463"
+  },
+  {
+    "id": "Shen",
+    "nome": "Shen",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Shen_OriginalSquare_WR.png?b0b8d"
+  },
+  {
+    "id": "Shyvana",
+    "nome": "Shyvana",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Shyvana_OriginalSquare_WR.png?9c411"
+  },
+  {
+    "id": "Singed",
+    "nome": "Singed",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Singed_OriginalSquare_WR.png?3ef03"
+  },
+  {
+    "id": "Sion",
+    "nome": "Sion",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Sion_OriginalSquare_WR.png?199c1"
+  },
+  {
+    "id": "Sivir",
+    "nome": "Sivir",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Sivir_OriginalSquare_WR.png?352f7"
+  },
+  {
+    "id": "Skarner",
+    "nome": "Skarner",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Skarner_OriginalSquare_WR.png?6982b"
+  },
+  {
+    "id": "Smolder",
+    "nome": "Smolder",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Smolder_OriginalSquare_WR.png?8a8bd"
+  },
+  {
+    "id": "Sona",
+    "nome": "Sona",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Sona_OriginalSquare_WR.png?dba9a"
+  },
+  {
+    "id": "Soraka",
+    "nome": "Soraka",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Soraka_OriginalSquare_WR.png?141d4"
+  },
+  {
+    "id": "Swain",
+    "nome": "Swain",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Swain_OriginalSquare_WR.png?609f2"
+  },
+  {
+    "id": "Sylas",
+    "nome": "Sylas",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Sylas_OriginalSquare_WR.png?5c9a4"
+  },
+  {
+    "id": "Syndra",
+    "nome": "Syndra",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Syndra_OriginalSquare_WR.png?82e11"
+  },
+  {
+    "id": "Taliyah",
+    "nome": "Taliyah",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Taliyah_OriginalSquare_WR.png?78f47"
+  },
+  {
+    "id": "Talon",
+    "nome": "Talon",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Talon_OriginalSquare_WR.png?98671"
+  },
+  {
+    "id": "Teemo",
+    "nome": "Teemo",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Teemo_OriginalSquare_WR.png?10f08"
+  },
+  {
+    "id": "Thresh",
+    "nome": "Thresh",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Thresh_OriginalSquare_WR.png?a353c"
+  },
+  {
+    "id": "Tristana",
+    "nome": "Tristana",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Tristana_OriginalSquare_WR.png?b0953"
+  },
+  {
+    "id": "Tryndamere",
+    "nome": "Tryndamere",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Tryndamere_OriginalSquare_WR.png?271c8"
+  },
+  {
+    "id": "Twisted Fate",
+    "nome": "Twisted Fate",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Twisted_Fate_OriginalSquare_WR.png?1420b"
+  },
+  {
+    "id": "Twitch",
+    "nome": "Twitch",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Twitch_OriginalSquare_WR.png?b368d"
+  },
+  {
+    "id": "Urgot",
+    "nome": "Urgot",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Urgot_OriginalSquare_WR.png?68808"
+  },
+  {
+    "id": "Varus",
+    "nome": "Varus",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Varus_OriginalSquare_WR.png?71051"
+  },
+  {
+    "id": "Vayne",
+    "nome": "Vayne",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Vayne_OriginalSquare_WR.png?688b2"
+  },
+  {
+    "id": "Veigar",
+    "nome": "Veigar",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Veigar_OriginalSquare_WR.png?35b7a"
+  },
+  {
+    "id": "Vel'Koz",
+    "nome": "Vel'Koz",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Vel%27Koz_OriginalSquare_WR.png?23c50"
+  },
+  {
+    "id": "Vex",
+    "nome": "Vex",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Vex_OriginalSquare_WR.png?346ee"
+  },
+  {
+    "id": "Vi",
+    "nome": "Vi",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Vi_OriginalSquare_WR.png?010ef"
+  },
+  {
+    "id": "Viego",
+    "nome": "Viego",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Viego_OriginalSquare_WR.png?58265"
+  },
+  {
+    "id": "Viktor",
+    "nome": "Viktor",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Viktor_OriginalSquare_WR.png?f11d9"
+  },
+  {
+    "id": "Vladimir",
+    "nome": "Vladimir",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Vladimir_OriginalSquare_WR.png?418ce"
+  },
+  {
+    "id": "Volibear",
+    "nome": "Volibear",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Volibear_OriginalSquare_WR.png?a83d5"
+  },
+  {
+    "id": "Warwick",
+    "nome": "Warwick",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Warwick_OriginalSquare_WR.png?de5b6"
+  },
+  {
+    "id": "Wukong",
+    "nome": "Wukong",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Wukong_OriginalSquare_WR.png?b9d36"
+  },
+  {
+    "id": "Xayah",
+    "nome": "Xayah",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Xayah_OriginalSquare_WR.png?f3b84"
+  },
+  {
+    "id": "Xin Zhao",
+    "nome": "Xin Zhao",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_OriginalSquare_WR.png?f91a9"
+  },
+  {
+    "id": "Yasuo",
+    "nome": "Yasuo",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Yasuo_OriginalSquare_WR.png?53b67"
+  },
+  {
+    "id": "Yone",
+    "nome": "Yone",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Yone_OriginalSquare_WR.png?187a6"
+  },
+  {
+    "id": "Yunara",
+    "nome": "Yunara",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Yunara_OriginalSquare_WR.png?b864b"
+  },
+  {
+    "id": "Yuumi",
+    "nome": "Yuumi",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Yuumi_OriginalSquare_WR.png?dc770"
+  },
+  {
+    "id": "Zed",
+    "nome": "Zed",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Zed_OriginalSquare_WR.png?16ac4"
+  },
+  {
+    "id": "Zeri",
+    "nome": "Zeri",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Zeri_OriginalSquare_WR.png?42fd8"
+  },
+  {
+    "id": "Ziggs",
+    "nome": "Ziggs",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Ziggs_OriginalSquare_WR.png?6709f"
+  },
+  {
+    "id": "Zilean",
+    "nome": "Zilean",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Zilean_OriginalSquare_WR.png?a6f34"
+  },
+  {
+    "id": "Zoe",
+    "nome": "Zoe",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Zoe_OriginalSquare_WR.png?a391e"
+  },
+  {
+    "id": "Zyra",
+    "nome": "Zyra",
+    "img": "https://wiki.leagueoflegends.com/en-us/images/Zyra_OriginalSquare_WR.png?9f75d"
+  }
+]
