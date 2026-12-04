@@ -1,6 +1,5 @@
 window.CAMADA_RUNAS = (function() {
   var ddragonHost = ["https://ddragon", "leagueoflegends", "com"].join(".");
-  var wikiBase = ["wiki", "leagueoflegends", "com"].join(".") + "/en-us/Special:FilePath/";
 
   var sel = {
     essencial: "Fortalecimento",
@@ -42,7 +41,27 @@ window.CAMADA_RUNAS = (function() {
     }
   };
 
-  var ICONES = {
+  var PT_RUNA_EN = {
+    "Eletrocutar": "Electrocute", "Colheita Sombria": "Dark Harvest", "Fortalecimento": "Empowerment",
+    "Ritmo Fatal": "Lethal Tempo", "Agilidade nos Pés": "Fleet Footwork", "Conquistador": "Conqueror",
+    "Aperto dos Mortos-Vivos": "Grasp of the Undying", "Guardião": "Guardian", "Invocar Aery": "Summon Aery",
+    "Cometa Arcano": "Arcane Comet", "Ímpeto Gradual": "Phase Rush", "Primeiro Ataque": "First Strike",
+    "Suserano do Gelo": "Glacial Augment", "Brutal": "Brutal", "Triunfo": "Triumph", "Zelo de Combate": "Battle Zeal",
+    "Até a Morte": "Last Stand", "Dilacerar": "Cut Down", "Golpe de Misericórdia": "Coup de Grace",
+    "Lenda: Espontaneidade": "Legend Alacrity", "Lenda: Aceleração": "Legend Haste", "Lenda: Linhagem": "Legend Bloodline",
+    "Golpe Desleal": "Cheap Shot", "Impacto Repentino": "Sudden Impact", "Ataque Fortalecido": "Empowered Attack",
+    "Ataque em Sequência": "Chain Assault", "Tirano": "Tyrant", "Húbris": "Hubris",
+    "Coleção de Olhos": "Eyeball Collection", "Caça Incansável": "Relentless Hunter", "Sentinela Zumbi": "Zombie Ward",
+    "Demolir": "Demolish", "Fonte da Vida": "Font of Life", "Coragem do Colosso": "Courage of the Colossus",
+    "Inabalável": "Unshakeable", "Ventos Revigorantes": "Second Wind", "Orbe Anulador": "Nullifying Orb",
+    "Osso Revestido": "Bone Plating", "Crescimento Excessivo": "Overgrowth", "Revitalizar": "Revitalize",
+    "Perserverança": "Perseverance", "Arcanista do Axioma": "Axiom Arcanist", "Faixa de Fluxo de Mana": "Manaflow Band",
+    "Especialista em Botânica": "Botanist", "Flash Hextec": "Hexflash", "Transcendência": "Transcendence",
+    "Celeridade": "Celerity", "Foco Absoluto": "Absolute Focus", "Chamuscar": "Scorch",
+    "Manto de Nimbus": "Nimbus Cloak", "Tempestade Crescente": "Gathering Storm", "Fertilizador Ixtalense": "Ixtali Seedjar"
+  };
+
+  var ICONES_RIOT = {
     "Eletrocutar": "Domination/Electrocute/Electrocute.png",
     "Colheita Sombria": "Domination/DarkHarvest/DarkHarvest.png",
     "Fortalecimento": "Precision/PressTheAttack/PressTheAttack.png",
@@ -83,25 +102,13 @@ window.CAMADA_RUNAS = (function() {
     "Tempestade Crescente": "Sorcery/GatheringStorm/GatheringStorm.png"
   };
 
-  var WIKI_RUNES = {
-    "Brutal": "Brutal", "Zelo de Combate": "Battle_Zeal", "Ataque Fortalecido": "Empowered_Attack",
-    "Ataque em Sequência": "Chain_Assault", "Tirano": "Tyrant", "Húbris": "Hubris",
-    "Coleção de Olhos": "Eyeball_Collection", "Coragem do Colosso": "Courage_of_the_Colossus",
-    "Inabalável": "Unshakeable", "Orbe Anulador": "Nullifying_Orb", "Perserverança": "Perseverance",
-    "Arcanista do Axioma": "Axiom_Arcanist", "Especialista em Botânica": "Botanist",
-    "Fertilizador Ixtalense": "Ixtali_Seedjar"
+  var PT_SPELL_EN = {
+    "Flash": "Flash", "Barreira": "Barrier", "Purificar": "Cleanse",
+    "Exaustão": "Exhaust", "Incendiar": "Ignite", "Curar": "Heal",
+    "Fantasma": "Ghost", "Golpear": "Smite", "Teleporte": "Teleport"
   };
 
-  var DESC_EXTRA = {
-    "ataque em sequência": "Atingir um Campeão inimigo com uma habilidade ou ataque fortalecido marca o alvo por 5s. Seu próximo ataque ou habilidade contra ele causa 20–45 (+10% de DdA adicional) (+5% de PdH) de Dano Adaptativo adicional.",
-    "tirano": "Causa 3% de dano adicional a Campeões inimigos que estejam com menos de 50% de Vida.",
-    "húbris": "Eliminar um Campeão inimigo concede 10 (+2 por acúmulo) de Dano de Ataque por 60s.",
-    "brutal": "Concede 12–19 de Dano Adaptativo adicional ao atingir Campeões com ataques básicos.",
-    "zelo de combate": "Causa até 5% a 11% de dano adicional contra Campeões conforme você permanece em combate.",
-    "arcanista do axioma": "Aumenta o dano, a cura e o escudo da sua Ultimate em 10% (ou 7% em área) e reduz o tempo de recarga restante dela em 7% ao eliminar inimigos."
-  };
-
-  var SPELLS = {
+  var SPELLS_RIOT = {
     "Flash": "SummonerFlash.png", "Barreira": "SummonerBarrier.png", "Purificar": "SummonerBoost.png",
     "Exaustão": "SummonerExhaust.png", "Incendiar": "SummonerDot.png", "Curar": "SummonerHeal.png",
     "Fantasma": "SummonerHaste.png", "Golpear": "SummonerSmite.png", "Teleporte": "SummonerTeleport.png"
@@ -116,25 +123,36 @@ window.CAMADA_RUNAS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
+  function acharLocalRuna(nomePt) {
+    var db = (window.DADOS_WR_RUNAS && window.DADOS_WR_RUNAS.runas) ? window.DADOS_WR_RUNAS.runas : {};
+    var en = PT_RUNA_EN[nomePt] || nomePt;
+    if (db[en]) return db[en];
+    var low = en.toLowerCase().replace(/[^a-z0-9]/g, "");
+    var k = Object.keys(db).find(function(x) { return x.toLowerCase().replace(/[^a-z0-9]/g, "") === low; });
+    return k ? db[k] : null;
+  }
+
   function urlRuna(nome) {
-    if (ICONES[nome]) {
-      return ddragonHost + "/cdn/img/perk-images/Styles/" + ICONES[nome];
-    }
-    if (WIKI_RUNES[nome]) {
-      return "https://wsrv.nl" + encodeURIComponent(wikiBase + WIKI_RUNES[nome] + "_rune.png");
-    }
+    var loc = acharLocalRuna(nome);
+    if (loc && loc.img) return loc.img;
+    if (ICONES_RIOT[nome]) return ddragonHost + "/cdn/img/perk-images/Styles/" + ICONES_RIOT[nome];
     return fallback(nome);
   }
 
   function urlSpell(nome) {
+    var dbSp = (window.DADOS_WR_RUNAS && window.DADOS_WR_RUNAS.feiticos) ? window.DADOS_WR_RUNAS.feiticos : {};
+    var en = PT_SPELL_EN[nome] || nome;
+    if (dbSp[en] && dbSp[en].img) return dbSp[en].img;
     var ver = localStorage.getItem("rift_versao_riot") || "16.23.1";
-    return ddragonHost + "/cdn/" + ver + "/img/spell/" + (SPELLS[nome] || "SummonerFlash.png");
+    return ddragonHost + "/cdn/" + ver + "/img/spell/" + (SPELLS_RIOT[nome] || "SummonerFlash.png");
   }
 
   function descRuna(nome) {
-    var limpa = (nome || "").toLowerCase().trim();
+    var loc = acharLocalRuna(nome);
+    if (loc && loc.texto) return loc.texto;
     if (window.CAMADA_ITENS && window.CAMADA_ITENS.arvoresRunas) {
       var arvs = window.CAMADA_ITENS.arvoresRunas();
+      var limpa = (nome || "").toLowerCase().trim();
       var achada = null;
       Object.keys(arvs).forEach(function(k) {
         (arvs[k] || []).forEach(function(r) {
@@ -143,7 +161,7 @@ window.CAMADA_RUNAS = (function() {
       });
       if (achada) return achada;
     }
-    return DESC_EXTRA[limpa] || "Efeito ativo na partida conforme a árvore selecionada.";
+    return "Efeito ativo na partida conforme a árvore selecionada.";
   }
   function renderizar(containerId, tagsInimigas, campeaoAtual, onChange) {
     var el = document.getElementById(containerId);
@@ -207,7 +225,7 @@ window.CAMADA_RUNAS = (function() {
         return "<div data-s-slot='" + n + "' style='display:inline-flex;align-items:center;gap:6px;background:#132238;padding:5px 10px;border-radius:6px;border:" + (on?"2px solid #f59e0b":"1px solid #334155") + ";cursor:pointer;color:#fff;font-weight:800;font-size:0.78rem;'>" +
           "<img alt='" + nm + "' src='" + urlSpell(nm) + "' style='width:24px;height:24px;border-radius:4px;'><span>" + nm + "</span></div>";
       }).join("") +
-      Object.keys(SPELLS).map(function(sp) {
+      Object.keys(SPELLS_RIOT).map(function(sp) {
         return "<button type='button' data-s-pick='" + sp + "' style='background:#0f1b33;color:#cbd5e1;border:1px solid #334155;padding:4px 8px;border-radius:4px;font-size:0.72rem;font-weight:700;cursor:pointer;'>" + sp + "</button>";
       }).join("") + "</div>";
 
