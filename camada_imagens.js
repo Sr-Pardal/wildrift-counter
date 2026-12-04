@@ -1,4 +1,10 @@
 window.CAMADA_IMAGENS = (function() {
+  var ALIAS_NOMES = {
+    "nunu & willump": "nunu",
+    "wukong": "wukong",
+    "bardo": "bard"
+  };
+
   function norm(str) {
     return String(str || "")
       .toLowerCase()
@@ -12,22 +18,36 @@ window.CAMADA_IMAGENS = (function() {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  function pegarUrlCampeao(nome) {
-    var db = window.DADOS_WR_CAMPEOES || {};
-    if (db[nome] && db[nome].img) return db[nome].img;
+  function buscarNoMapa(mapa, nome) {
+    if (!mapa) return "";
+    if (mapa[nome]) return typeof mapa[nome] === "string" ? mapa[nome] : (mapa[nome].img || "");
 
-    var alvo = norm(nome);
-    var keys = Object.keys(db);
+    var low = String(nome || "").toLowerCase().trim();
+    var alias = ALIAS_NOMES[low] || low;
+    var alvo = norm(alias);
+
+    var keys = Object.keys(mapa);
     for (var i = 0; i < keys.length; i++) {
-      if (norm(keys[i]) === alvo && db[keys[i]].img) {
-        return db[keys[i]].img;
+      if (norm(keys[i]) === alvo) {
+        var val = mapa[keys[i]];
+        return typeof val === "string" ? val : (val.img || "");
       }
     }
+    return "";
+  }
+
+  function pegarUrlCampeao(nome) {
+    // 1. Prioridade maxima: imagens_campeoes_hd.js
+    var hd = buscarNoMapa(window.IMAGENS_CAMPEOES_HD, nome);
+    if (hd) return hd;
+
+    // 2. Reserva local: dados_campeoes.js
+    var local = buscarNoMapa(window.DADOS_WR_CAMPEOES, nome);
+    if (local) return local;
 
     return gerarFallback(nome);
   }
 
-  // Mantem compatibilidade com a chamada do index.html aplicando a foto local na hora
   function enfileirar(imgEl, nome) {
     if (!imgEl) return;
     imgEl.onerror = function() {
