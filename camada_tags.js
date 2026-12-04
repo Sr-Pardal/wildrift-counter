@@ -8,15 +8,15 @@ window.CAMADA_TAGS = (function() {
     "talon": ["burst_assassino", "dano_fisico", "mobilidade"],
     "katarina": ["burst_assassino", "dano_magico", "mobilidade"],
     "khazix": ["burst_assassino", "dano_fisico", "mobilidade"],
-    "rengar": ["burst_assassino", "dano_fisico", "dano_critico", "mobilidade"],
+    "rengar": ["burst_assassino", "dano_fisico",  "mobilidade"],
     "evelynn": ["burst_assassino", "dano_execucao", "dano_por_vida", "dano_magico"],
     "pyke": ["burst_assassino", "dano_execucao", "dano_fisico", "dano_verdadeiro", "cc_pesado"],
     "kayn": ["burst_assassino", "dano_fisico", "mobilidade"],
     "syndra": ["burst_assassino", "dano_execucao", "dano_magico", "cc_pesado"],
     "veigar": ["burst_assassino", "dano_execucao", "dano_magico", "cc_pesado"],
-    "yone": ["burst_assassino", "dano_fisico", "dano_critico", "critico", "mobilidade"],
-    "yasuo": ["lutador_dps", "dano_fisico", "dano_critico", "critico", "mobilidade", "escudo_massivo"],
-    "tryndamere": ["lutador_dps", "dano_fisico", "dano_critico", "critico", "mobilidade"],
+    "yone": ["burst_assassino", "dano_fisico",  "critico", "mobilidade"],
+    "yasuo": ["lutador_dps", "dano_fisico",  "critico", "mobilidade", "escudo_massivo"],
+    "tryndamere": ["lutador_dps", "dano_fisico",  "critico", "mobilidade"],
 
     // Dano Baseado em Vida (% HP) & Dano Real
     "vayne": ["atirador_dps", "dano_por_vida", "dano_fisico", "dano_verdadeiro", "mobilidade"],
@@ -30,7 +30,7 @@ window.CAMADA_TAGS = (function() {
     "camille": ["lutador_dps", "dano_fisico", "dano_verdadeiro", "mobilidade", "escudo_massivo"],
     "darius": ["lutador_dps", "dano_execucao", "cura_sustentada", "dano_fisico", "dano_verdadeiro"],
     "garen": ["lutador_dps", "dano_execucao", "dano_verdadeiro", "tanque_pesado", "dano_fisico"],
-    "masteryi": ["lutador_dps", "dano_fisico", "dano_verdadeiro", "dano_critico", "mobilidade"],
+    "masteryi": ["lutador_dps", "dano_fisico", "dano_verdadeiro",  "mobilidade"],
     "olaf": ["cura_sustentada", "lutador_dps", "dano_fisico", "dano_verdadeiro"],
     "ahri": ["burst_assassino", "dano_magico", "dano_verdadeiro", "mobilidade"],
     "velkoz": ["dano_magico", "dano_verdadeiro"],
@@ -45,7 +45,7 @@ window.CAMADA_TAGS = (function() {
     "swain": ["cura_sustentada", "dano_magico", "tanque_pesado"],
     "sylas": ["cura_sustentada", "burst_assassino", "dano_magico"],
     "irelia": ["cura_sustentada", "lutador_dps", "dano_fisico", "mobilidade"],
-    "samira": ["cura_sustentada", "atirador_dps", "dano_fisico", "dano_critico", "critico"],
+    "samira": ["cura_sustentada", "atirador_dps", "dano_fisico",  "critico"],
 
     // Escudos Massivos
     "lulu": ["escudo_massivo", "suporte_encantador", "cc_pesado"],
@@ -71,16 +71,16 @@ window.CAMADA_TAGS = (function() {
     "galio": ["tanque_pesado", "cc_pesado", "dano_magico"],
 
     // Atiradores Críticos
-    "draven": ["atirador_dps", "dano_fisico", "dano_critico", "critico", "fragil_sem_escape"],
-    "jinx": ["atirador_dps", "dano_fisico", "dano_critico", "critico", "fragil_sem_escape"],
-    "caitlyn": ["atirador_dps", "dano_fisico", "dano_critico", "critico"],
+    "draven": ["atirador_dps", "dano_fisico",  "critico", "fragil_sem_escape"],
+    "jinx": ["atirador_dps", "dano_fisico",  "critico", "fragil_sem_escape"],
+    "caitlyn": ["atirador_dps", "dano_fisico",  "critico"],
     "kaisa": ["atirador_dps", "dano_fisico", "dano_magico", "mobilidade"],
     "ezreal": ["atirador_dps", "dano_fisico", "mobilidade"],
-    "jhin": ["atirador_dps", "dano_execucao", "dano_fisico", "dano_critico", "critico", "fragil_sem_escape"],
-    "tristana": ["atirador_dps", "dano_fisico", "dano_critico", "critico", "mobilidade"],
-    "lucian": ["atirador_dps", "dano_fisico", "dano_critico", "critico", "mobilidade"],
-    "senna": ["atirador_dps", "dano_fisico", "dano_critico", "cura_sustentada"],
-    "ashe": ["atirador_dps", "dano_fisico", "dano_critico", "cc_pesado", "fragil_sem_escape"]
+    "jhin": ["atirador_dps", "dano_execucao", "dano_fisico",  "critico", "fragil_sem_escape"],
+    "tristana": ["atirador_dps", "dano_fisico",  "critico", "mobilidade"],
+    "lucian": ["atirador_dps", "dano_fisico",  "critico", "mobilidade"],
+    "senna": ["atirador_dps", "dano_fisico",  "cura_sustentada"],
+    "ashe": ["atirador_dps", "dano_fisico",  "cc_pesado", "fragil_sem_escape"]
   };
 
   function norm(s) {
