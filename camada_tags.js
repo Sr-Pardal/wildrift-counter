@@ -1,47 +1,109 @@
 window.CAMADA_TAGS = (function() {
-  function analisarCampeao(campeao, tagsRiot) {
-    var tags = (tagsRiot || []).slice();
-    var nome = campeao.nome;
-    var textoSkills = (campeao.skills || []).map(function(s) { return s.descricao; }).join(" ").toLowerCase();
+  var PERFIS_ESPECIFICOS = {
+    // Assassinos / Burst
+    "zed": ["burst_assassino", "dano_fisico", "mobilidade", "letalidade"],
+    "akali": ["burst_assassino", "dano_magico", "mobilidade"],
+    "ekko": ["burst_assassino", "dano_magico", "mobilidade"],
+    "fizz": ["burst_assassino", "dano_magico", "mobilidade"],
+    "talon": ["burst_assassino", "dano_fisico", "mobilidade", "letalidade"],
+    "katarina": ["burst_assassino", "dano_magico", "mobilidade"],
+    "khazix": ["burst_assassino", "dano_fisico", "mobilidade", "letalidade"],
+    "rengar": ["burst_assassino", "dano_fisico", "mobilidade", "letalidade"],
+    "evelynn": ["burst_assassino", "dano_magico"],
+    "pyke": ["burst_assassino", "dano_fisico", "cc_pesado", "letalidade"],
+    "kayn": ["burst_assassino", "dano_fisico", "mobilidade"],
+    "yone": ["burst_assassino", "dano_fisico", "critico", "mobilidade"],
+    "yasuo": ["lutador_dps", "dano_fisico", "critico", "mobilidade", "escudo_massivo"],
 
-    function add(t) { if (tags.indexOf(t) === -1) tags.push(t); }
+    // Cura Real / Vampiro
+    "aatrox": ["cura_sustentada", "lutador_dps", "dano_fisico"],
+    "soraka": ["cura_sustentada", "suporte_encantador", "dano_magico"],
+    "drmundo": ["cura_sustentada", "tanque_pesado", "dano_fisico"],
+    "vladimir": ["cura_sustentada", "burst_assassino", "dano_magico"],
+    "warwick": ["cura_sustentada", "lutador_dps", "dano_fisico", "cc_pesado"],
+    "yuumi": ["cura_sustentada", "suporte_encantador", "escudo_massivo"],
+    "swain": ["cura_sustentada", "dano_magico", "tanque_pesado"],
+    "olaf": ["cura_sustentada", "lutador_dps", "dano_fisico"],
+    "sylas": ["cura_sustentada", "burst_assassino", "dano_magico"],
+    "fiora": ["cura_sustentada", "lutador_dps", "dano_fisico", "mobilidade"],
+    "irelia": ["cura_sustentada", "lutador_dps", "dano_fisico", "mobilidade"],
+    "samira": ["cura_sustentada", "atirador_dps", "dano_fisico", "critico"],
 
-    // 1. Dano Real / Vida Maxima
-    if (textoSkills.indexOf("dano verdadeiro") !== -1 || textoSkills.indexOf("[verdadeiro]") !== -1) add("dano_real");
-    if (textoSkills.indexOf("vida máxima") !== -1) add("dano_vida_max");
+    // Escudos Massivos
+    "lulu": ["escudo_massivo", "suporte_encantador", "cc_pesado"],
+    "janna": ["escudo_massivo", "suporte_encantador", "cc_pesado"],
+    "karma": ["escudo_massivo", "suporte_encantador", "dano_magico"],
+    "sett": ["escudo_massivo", "tanque_pesado", "dano_fisico", "cc_pesado"],
+    "shen": ["escudo_massivo", "tanque_pesado", "cc_pesado"],
+    "riven": ["escudo_massivo", "lutador_dps", "dano_fisico", "mobilidade"],
+    "seraphine": ["escudo_massivo", "cura_sustentada", "cc_pesado", "dano_magico"],
+    "lux": ["escudo_massivo", "burst_assassino", "cc_pesado", "dano_magico"],
+    "morgana": ["escudo_massivo", "cc_pesado", "dano_magico"],
 
-    // 2. Cura e Regeneracao real (filtra passivas irrelevantes de suporte tanque)
-    var curadoresReais = ["Aatrox", "Soraka", "Vlad", "Warwick", "Olaf", "Sylas", "Dr. Mundo", "Swain", "Fiora", "Irelia", "Red Kayn", "Kayn", "Nami", "Sona", "Yuumi", "Milio", "Seraphine", "Briar", "Renekton", "Darius", "Nasus", "Trundle", "Master Yi", "Hecarim", "Zac"];
-    if (curadoresReais.indexOf(nome) !== -1 || textoSkills.indexOf("vampirismo") !== -1 || textoSkills.indexOf("feridas dolorosas") !== -1) {
-      add("cura_alta");
+    // Tanques Pesados & CC
+    "malphite": ["tanque_pesado", "cc_pesado", "dano_magico"],
+    "ornn": ["tanque_pesado", "cc_pesado", "dano_magico"],
+    "leona": ["tanque_pesado", "cc_pesado"],
+    "nautilus": ["tanque_pesado", "cc_pesado", "escudo_massivo"],
+    "alistar": ["tanque_pesado", "cc_pesado"],
+    "braum": ["tanque_pesado", "cc_pesado"],
+    "rammus": ["tanque_pesado", "cc_pesado"],
+    "sion": ["tanque_pesado", "cc_pesado", "escudo_massivo"],
+    "amumu": ["tanque_pesado", "cc_pesado", "dano_magico"],
+    "thresh": ["tanque_pesado", "cc_pesado", "escudo_massivo"],
+    "galio": ["tanque_pesado", "cc_pesado", "dano_magico"],
+
+    // Atiradores
+    "draven": ["atirador_dps", "dano_fisico", "critico", "fragil_sem_escape"],
+    "jinx": ["atirador_dps", "dano_fisico", "critico", "fragil_sem_escape"],
+    "caitlyn": ["atirador_dps", "dano_fisico", "critico"],
+    "vayne": ["atirador_dps", "dano_fisico", "mobilidade"],
+    "kaisa": ["atirador_dps", "dano_fisico", "dano_magico", "mobilidade"],
+    "ezreal": ["atirador_dps", "dano_fisico", "mobilidade"],
+    "jhin": ["atirador_dps", "dano_fisico", "critico", "fragil_sem_escape"],
+    "tristana": ["atirador_dps", "dano_fisico", "critico", "mobilidade"],
+    "lucian": ["atirador_dps", "dano_fisico", "critico", "mobilidade"],
+    "ashe": ["atirador_dps", "dano_fisico", "cc_pesado", "fragil_sem_escape"],
+    "varus": ["atirador_dps", "dano_fisico", "dano_magico", "cc_pesado", "fragil_sem_escape"]
+  };
+
+  function norm(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+  }
+
+  function analisar(campeaoObj) {
+    var nome = typeof campeaoObj === "string" ? campeaoObj : (campeaoObj && campeaoObj.nome) || "";
+    var chave = norm(nome);
+    var tags = (PERFIS_ESPECIFICOS[chave] || []).slice();
+
+    // Leitura complementar do texto e classe do campeao (para campeoes fora do mapa fixo)
+    var classe = ((campeaoObj && campeaoObj.classe) || "").toLowerCase();
+    var texto = ((campeaoObj && (campeaoObj.textoCompleto || campeaoObj.desc)) || "").toLowerCase();
+
+    if (classe.indexOf("assassino") !== -1 && tags.indexOf("burst_assassino") === -1) tags.push("burst_assassino");
+    if (classe.indexOf("tanque") !== -1 && tags.indexOf("tanque_pesado") === -1) tags.push("tanque_pesado");
+    if (classe.indexOf("atirador") !== -1 && tags.indexOf("atirador_dps") === -1) tags.push("atirador_dps");
+    if (classe.indexOf("mago") !== -1 && tags.indexOf("dano_magico") === -1) tags.push("dano_magico");
+    if (classe.indexOf("lutador") !== -1 && tags.indexOf("lutador_dps") === -1) tags.push("lutador_dps");
+
+    if (texto.indexOf("atordo") !== -1 || texto.indexOf("enraiz") !== -1 || texto.indexOf("arremessa") !== -1 || texto.indexOf("suprim") !== -1) {
+      if (tags.indexOf("cc_pesado") === -1) tags.push("cc_pesado");
     }
-
-    // 3. Escudos fortes (para recomendar Presa da Serpente)
-    var escudosReais = ["Lulu", "Karma", "Janna", "Lux", "Sett", "Shen", "Morgana", "Seraphine", "Orianna", "Lee Sin", "Riven", "Mordekaiser", "Sion", "Nautilus", "Thresh", "Rakan", "Yone", "Yasuo", "Viktor", "Annie", "Camille", "Urgot", "K'Sante", "Vi", "Jarvan IV", "Diana", "Ekko"];
-    if (escudosReais.indexOf(nome) !== -1) add("escudo");
-
-    // 4. Critico / Velocidade de Ataque
-    if (textoSkills.indexOf("crítico") !== -1 || ["Jinx", "Caitlyn", "Draven", "Tristana", "Vayne", "Xayah", "Sivir", "Twitch", "Ashe", "Yasuo", "Yone", "Tryndamere", "Master Yi", "Nil", "Nilah", "Samira", "Lucian", "Zeri", "Yunara"].indexOf(nome) !== -1) {
-      add("critico");
+    if ((texto.indexOf("cura") !== -1 || texto.indexOf("vampirismo") !== -1) && tags.indexOf("cura_sustentada") === -1 && classe.indexOf("suporte") !== -1) {
+      tags.push("cura_sustentada");
     }
-
-    // 5. Burst / Mobilidade (para recomendar Osso Revestido e Salva-Vidas)
-    if (textoSkills.indexOf("[mobilidade]") !== -1 || textoSkills.indexOf("invisível") !== -1 || textoSkills.indexOf("camuflad") !== -1) {
-      add("mobilidade_burst");
+    if (texto.indexOf("escudo") !== -1 && texto.indexOf("aliado") !== -1 && tags.indexOf("escudo_massivo") === -1) {
+      tags.push("escudo_massivo");
     }
-
-    // 6. Controle de Grupo pesado (para recomendar Perseveranca / Purificar)
-    if (textoSkills.indexOf("atordoa") !== -1 || textoSkills.indexOf("enraíza") !== -1 || textoSkills.indexOf("arremessa ao ar") !== -1 || textoSkills.indexOf("suprim") !== -1 || textoSkills.indexOf("encanta") !== -1 || textoSkills.indexOf("provoca") !== -1) {
-      add("controle_grupo");
+    if (tags.indexOf("dano_fisico") === -1 && tags.indexOf("dano_magico") === -1) {
+      tags.push(classe.indexOf("mago") !== -1 || classe.indexOf("suporte") !== -1 ? "dano_magico" : "dano_fisico");
     }
-
-    // 7. Regras unicas de mecanica
-    if (nome === "Rammus") add("dano_magico_por_armadura");
-    if (nome === "Ashe") add("ult_dano_magico");
-    if (nome === "Trundle") add("rouba_status");
 
     return tags;
   }
 
-  return { analisar: analisarCampeao };
+  return {
+    analisar: analisar,
+    perfis: PERFIS_ESPECIFICOS
+  };
 })();
