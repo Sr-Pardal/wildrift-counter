@@ -11,8 +11,10 @@ window.CAMADA_DADOS_WR = (function() {
   var PT_CHAMP_EN = {
     "bardo": "Bard",
     "wukong": "Wukong",
-    "nunu & willump": "Nunu & Willump"
+    "nunu & willump": "Nunu",
+    "nunu e willump": "Nunu"
   };
+
 
   function norm(s) {
     return String(s || "")
