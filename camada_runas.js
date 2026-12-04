@@ -64,16 +64,6 @@ window.CAMADA_RUNAS = (function() {
     return k ? grupoObj[k] : null;
   }
 
-  function urlRuna(nome) {
-    if (window.CAMADA_DADOS_WR && window.CAMADA_DADOS_WR.imgRuna) {
-      var uJson = window.CAMADA_DADOS_WR.imgRuna(nome);
-      if (uJson) return uJson;
-    }
-    var db = (window.DADOS_WR_RUNAS && window.DADOS_WR_RUNAS.runas) ? window.DADOS_WR_RUNAS.runas : {};
-    var item = buscarNoArquivo(db, nome);
-    return (item && item.img) ? item.img : fallback(nome);
-  }
-
 function urlSpell(nome) {
     if (window.CAMADA_DADOS_WR && window.CAMADA_DADOS_WR.imgSpell) {
       var uJson = window.CAMADA_DADOS_WR.imgSpell(nome);
@@ -84,19 +74,62 @@ function urlSpell(nome) {
     return (item && item.img) ? item.img : fallback(nome);
   }
 
-  function descRuna(nome) {
+    var ALIAS_WIKI_RUNA = {
+    "Summon Aery": "Aery",
+    "Glacial Augment": "Ice Overlord",
+    "Legend: Alacrity": "Legend Alacrity",
+    "Legend: Haste": "Legend Haste",
+    "Legend: Bloodline": "Legend Bloodline"
+  };
+
+  function urlRuna(nome) {
+    var nomeWiki = ALIAS_WIKI_RUNA[nome] || nome;
+    if (window.CAMADA_DADOS_WR && window.CAMADA_DADOS_WR.imgRuna) {
+      var uJson = window.CAMADA_DADOS_WR.imgRuna(nomeWiki) || window.CAMADA_DADOS_WR.imgRuna(nome);
+      if (uJson) return uJson;
+    }
     var db = (window.DADOS_WR_RUNAS && window.DADOS_WR_RUNAS.runas) ? window.DADOS_WR_RUNAS.runas : {};
-    var item = buscarNoArquivo(db, nome);
+    var item = buscarNoArquivo(db, nomeWiki) || buscarNoArquivo(db, nome);
+    return (item && item.img) ? item.img : fallback(nome);
+  }
+
+  function descRuna(nome) {
+    var nomeWiki = ALIAS_WIKI_RUNA[nome] || nome;
+    var db = (window.DADOS_WR_RUNAS && window.DADOS_WR_RUNAS.runas) ? window.DADOS_WR_RUNAS.runas : {};
+    var item = buscarNoArquivo(db, nomeWiki) || buscarNoArquivo(db, nome);
     var bruto = (item && item.texto) ? String(item.texto) : "";
 
     if (bruto) {
-      var idxInicio = bruto.toLowerCase().indexOf(nome.toLowerCase());
-      if (idxInicio !== -1) bruto = bruto.slice(idxInicio + nome.length);
+      // 1. Corta tudo antes do nome da runa selecionada
+      var idxInicio = bruto.toLowerCase().indexOf(nomeWiki.toLowerCase());
+      if (idxInicio === -1) idxInicio = bruto.toLowerCase().indexOf(nome.toLowerCase());
+      if (idxInicio !== -1) bruto = bruto.slice(idxInicio + nomeWiki.length);
 
-      var proxRuna = bruto.search(/[A-Z][a-zA-Z\s:'-]{2,30}\s+PATH\s*:/);
-      if (proxRuna !== -1) bruto = bruto.slice(0, proxRuna);
+      // 2. Remove cabecalho PATH / SLOT da propria runa
+      bruto = bruto.replace(/^\s*(PATH\s*:[^\n·]+)?(\s*·?\s*SLOT\s*:\s*\d+)?/i, "").trim();
 
-      return bruto.replace(/^\s*PATH\s*:[^·\n]+(·\s*SLOT\s*:\s*\d+)?/i, "").trim();
+      // 3. Corta imediatamente antes de qualquer outra runa conhecida que venha colada abaixo
+      var todasRunas = ESSENCIAIS.concat(
+        ARVORES.Precision.slot1, ARVORES.Precision.slot2, ARVORES.Precision.slot3,
+        ARVORES.Domination.slot1, ARVORES.Domination.slot2, ARVORES.Domination.slot3,
+        ARVORES.Resolve.slot1, ARVORES.Resolve.slot2, ARVORES.Resolve.slot3,
+        ARVORES.Sorcery.slot1, ARVORES.Sorcery.slot2, ARVORES.Sorcery.slot3
+      );
+
+      var menorCorte = bruto.length;
+      todasRunas.forEach(function(outra) {
+        if (outra === nome || outra === nomeWiki) return;
+        var altOut = ALIAS_WIKI_RUNA[outra] || outra;
+        [outra, altOut].forEach(function(termo) {
+          var pos = bruto.indexOf(termo);
+          if (pos > 15 && pos < menorCorte) menorCorte = pos;
+        });
+      });
+
+      var posPath = bruto.search(/\s+PATH\s*:/i);
+      if (posPath > 10 && posPath < menorCorte) menorCorte = posPath;
+
+      return bruto.slice(0, menorCorte).trim();
     }
 
     return "Efeito ativo na partida.";
