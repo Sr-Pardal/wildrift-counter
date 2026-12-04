@@ -34,66 +34,35 @@ window.CAMADA_IMAGENS_SKILLS = (function() {
       .catch(function() { cb(null); });
   }
 
-  function aplicar(imgEl, campeao, tecla) {
-    if (!imgEl) return;
-    var t = String(tecla || "P").toUpperCase();
-    imgEl.src = fallbackSkill(t);
+  function carregar(campeao) {
     buscarDadosRiot(campeao, function(d) {
       if (!d) return;
-      if (t === "P" && d.passive) {
-        imgEl.src = ddragonHost + "/cdn/" + versaoRiot + "/img/passive/" + d.passive.image.full;
-      } else {
-        var idx = { Q: 0, "1": 0, W: 1, "2": 1, E: 2, "3": 2, R: 3, "4": 3 }[t];
-        if (idx !== undefined && d.spells && d.spells[idx]) {
-          imgEl.src = ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + d.spells[idx].image.full;
+      var urls = {
+        P: d.passive ? ddragonHost + "/cdn/" + versaoRiot + "/img/passive/" + d.passive.image.full : "",
+        Q: d.spells && d.spells[0] ? ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + d.spells[0].image.full : "",
+        W: d.spells && d.spells[1] ? ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + d.spells[1].image.full : "",
+        E: d.spells && d.spells[2] ? ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + d.spells[2].image.full : "",
+        R: d.spells && d.spells[3] ? ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + d.spells[3].image.full : ""
+      };
+
+      document.querySelectorAll("[data-skill-icon], .skill-icon, #ficha-skills img").forEach(function(img) {
+        var tecla = (img.getAttribute("data-skill-icon") || img.getAttribute("data-tecla") || img.alt || "").toUpperCase();
+        if (tecla === "1") tecla = "Q";
+        if (tecla === "2") tecla = "W";
+        if (tecla === "3") tecla = "E";
+        if (tecla === "4" || tecla === "ULT") tecla = "R";
+        if (urls[tecla]) {
+          img.referrerPolicy = "no-referrer";
+          img.src = urls[tecla];
         }
-      }
-    });
-  }
-
-  function renderizar(containerEl, campeao) {
-    if (!containerEl) return;
-    buscarDadosRiot(campeao, function(d) {
-      if (!d) return;
-      var lista = [
-        { label: "P", name: d.passive.name, desc: d.passive.description, img: ddragonHost + "/cdn/" + versaoRiot + "/img/passive/" + d.passive.image.full }
-      ].concat(d.spells.map(function(s, i) {
-        return {
-          label: ["1 (Q)", "2 (W)", "3 (E)", "ULT (R)"][i],
-          name: s.name,
-          desc: s.description,
-          img: ddragonHost + "/cdn/" + versaoRiot + "/img/spell/" + s.image.full
-        };
-      }));
-
-      var ativo = 0;
-      function desenhar() {
-        var sk = lista[ativo];
-        containerEl.innerHTML =
-          "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;'>" +
-          lista.map(function(it, idx) {
-            var on = idx === ativo;
-            return "<div data-sk='" + idx + "' style='cursor:pointer;text-align:center;padding:6px;border-radius:8px;background:" + (on ? "#1e293b" : "#09111e") + ";border:" + (on ? "2px solid #f59e0b" : "1px solid #1e293b") + ";width:68px;'>" +
-              "<img src='" + it.img + "' style='width:42px;height:42px;border-radius:6px;display:block;margin:0 auto 4px;'>" +
-              "<div style='font-size:0.68rem;font-weight:800;color:" + (on ? "#f59e0b" : "#cbd5e1") + ";'>" + it.label + "</div></div>";
-          }).join("") + "</div>" +
-          "<div style='background:#09111e;border:1px solid #1e293b;border-radius:8px;padding:12px;color:#e2e8f0;font-size:0.82rem;line-height:1.45;'>" +
-          "<div style='color:#f59e0b;font-weight:800;margin-bottom:4px;'>" + sk.name + "</div>" +
-          "<div>" + sk.desc + "</div></div>";
-
-        containerEl.querySelectorAll("[data-sk]").forEach(function(b) {
-          b.onclick = function() { ativo = Number(this.getAttribute("data-sk")); desenhar(); };
-        });
-      }
-      desenhar();
+      });
     });
   }
 
   return {
-    aplicar: aplicar,
-    enfileirar: aplicar,
-    urlSkill: function() { return ""; },
-    renderizar: renderizar,
+    carregar: carregar,
+    aplicar: function(img, c, t) { carregar(c); },
     fallback: fallbackSkill
   };
 })();
+
