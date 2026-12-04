@@ -97,7 +97,7 @@ window.CAMADA_TAGS = (function() {
 
     if (classe.indexOf("assassino") !== -1 && tags.indexOf("burst_assassino") === -1) tags.push("burst_assassino");
     if (classe.indexOf("tanque") !== -1 && tags.indexOf("tanque_pesado") === -1) tags.push("tanque_pesado");
-    if (classe.indexOf("atirador") !== -1 && tags.indexOf("atirador_dps") === -1) tags.push("atirador_dps", "dano_critico");
+    if (classe.indexOf("atirador") !== -1 && tags.indexOf("atirador_dps") === -1) tags.push("atirador_dps", "critico");
     if (classe.indexOf("mago") !== -1 && tags.indexOf("dano_magico") === -1) tags.push("dano_magico");
     if (classe.indexOf("lutador") !== -1 && tags.indexOf("lutador_dps") === -1) tags.push("lutador_dps");
 
