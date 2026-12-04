@@ -1,63 +1,146 @@
 window.CAMADA_JULGAMENTO = (function() {
-  function avaliar(campeao, build, inimigos, tagsInim, estadoRunas) {
+  var TAGS_RUNAS_SPELLS = {
+    "Empowerment": ["dano_sustentado", "atirador_dps", "lutador_dps"],
+    "Lethal Tempo": ["velocidade_ataque", "atirador_dps", "critico"],
+    "Conqueror": ["lutador_dps", "dano_sustentado", "cura_sustentada"],
+    "Fleet Footwork": ["mobilidade", "sustento_rota", "atirador_dps"],
+    "Electrocute": ["burst_assassino", "dano_explosivo"],
+    "Dark Harvest": ["burst_assassino", "escala_tardia"],
+    "Grasp of the Undying": ["tanque_pesado", "lutador_dps", "vida_extra"],
+    "Guardian": ["suporte_encantador", "escudo_massivo", "anti_burst"],
+    "Summon Aery": ["suporte_encantador", "poke", "escudo_massivo"],
+    "Arcane Comet": ["poke", "dano_magico"],
+    "Phase Rush": ["mobilidade", "anti_cc"],
+    "First Strike": ["ouro_extra", "burst_assassino"],
+    "Glacial Augment": ["cc_pesado", "suporte_encantador"],
+    "Bone Plating": ["anti_burst"],
+    "Perseverance": ["anti_cc", "tenacidade"],
+    "Nullifying Orb": ["anti_burst", "escudo"],
+    "Second Wind": ["sustento_rota"],
+    "Overgrowth": ["vida_extra", "tanque_pesado"],
+    "Cut Down": ["anti_tanque"],
+    "Last Stand": ["lutador_dps"],
+    "Coup de Grace": ["burst_assassino"],
+    "Flash": ["mobilidade"],
+    "Barrier": ["anti_burst", "escudo"],
+    "Exhaust": ["anti_burst"],
+    "Cleanse": ["anti_cc"],
+    "Ignite": ["corta_cura", "dano_explosivo"],
+    "Heal": ["sustento_rota", "mobilidade"],
+    "Ghost": ["mobilidade", "lutador_dps"],
+    "Smite": ["selva"],
+    "Teleport": ["pressao_mapa"]
+  };
+
+  function avaliar(campeaoAtual, inimigosSelecionados, buildItens, runasEstado) {
     var alertas = [];
-    var contarInim = function(t) { return tagsInim.filter(function(x) { return x === t; }).length; };
-    var tagsMeuChamp = (window.CAMADA_CLASSES && window.CAMADA_CLASSES.tags) ? window.CAMADA_CLASSES.tags(campeao.nome, campeao.tags) : (campeao.tags || []);
+    var acertos = [];
+    if (!campeaoAtual) return { alertas: alertas, acertos: acertos };
 
-    var ehAD = tagsMeuChamp.indexOf("dano_fisico") !== -1 && tagsMeuChamp.indexOf("dano_magico") === -1;
-    var ehAP = tagsMeuChamp.indexOf("dano_magico") !== -1 && tagsMeuChamp.indexOf("dano_fisico") === -1;
+    var tagsAliado = (window.CAMADA_TAGS && window.CAMADA_TAGS.analisar)
+      ? window.CAMADA_TAGS.analisar(campeaoAtual)
+      : [];
 
-    // 1. Sinergia Campeao vs Itens
-    if (ehAD && build.some(function(x) { return x.tags.indexOf("ap") !== -1 && x.tags.indexOf("ad") === -1; })) {
-      alertas.push({ c: "#dc2626", bg: "#fef2f2", t: "#7f1d1d", h: "❌ Sem Sinergia de Atributo", b: campeao.nome + " escala com Dano de Ataque (AD), mas você equipou um item puramente de Poder de Habilidade (AP)." });
+    // 1. Tags dos itens equipados
+    var tagsItens = [];
+    (buildItens || []).forEach(function(it) {
+      if (!it) return;
+      (it.tags || []).forEach(function(t) { tagsItens.push(t); });
+      var n = (it.nomeEn || it.nome || "").toLowerCase();
+      if (/(ruined|liandry|sunderer|eclipse|heartsteel)/.test(n)) tagsItens.push("dano_vida_max");
+      if (/(zhonya|stasis|guardian|shieldbow|sterak|maw|twinguard)/.test(n)) tagsItens.push("anti_burst");
+      if (/(mercury|immortal treads|quicksilver)/.test(n)) tagsItens.push("anti_cc");
+    });
+
+    // 2. Tags das runas e feiticos lidas direto do estado atual
+    var st = runasEstado || (window.CAMADA_RUNAS && window.CAMADA_RUNAS.estado ? window.CAMADA_RUNAS.estado() : {});
+    var escolhasRS = [st.essencial, st.slot1, st.slot2, st.slot3, st.secundaria, st.spell1, st.spell2];
+    var tagsRunasSpells = [];
+    escolhasRS.forEach(function(nome) {
+      (TAGS_RUNAS_SPELLS[nome] || []).forEach(function(t) {
+        if (tagsRunasSpells.indexOf(t) === -1) tagsRunasSpells.push(t);
+      });
+    });
+
+    var todasTagsBuild = tagsItens.concat(tagsRunasSpells);
+    var temTag = function(t) { return todasTagsBuild.indexOf(t) !== -1; };
+
+    // 3. Peso das ameacas do time inimigo
+    var pesoAmeacas = {
+      burst_assassino: 0, cura_sustentada: 0, escudo_massivo: 0,
+      tanque_pesado: 0, cc_pesado: 0, dano_fisico: 0, dano_magico: 0
+    };
+
+    (inimigosSelecionados || []).forEach(function(inimigo) {
+      if (!inimigo || !inimigo.nome) return;
+      var mult = inimigo.status === "Muito Feedado" ? 2.5 : (inimigo.status === "Feedado" ? 1.6 : 1);
+      var tInimigo = (window.CAMADA_TAGS && window.CAMADA_TAGS.analisar)
+        ? window.CAMADA_TAGS.analisar(inimigo)
+        : [];
+      tInimigo.forEach(function(t) {
+        if (pesoAmeacas[t] !== undefined) pesoAmeacas[t] += mult;
+      });
+    });
+
+    // 4. Coerencia com o SEU Campeao
+    var ehCritico = tagsAliado.indexOf("critico") !== -1;
+    var ehAP = tagsAliado.indexOf("dano_magico") !== -1 && tagsAliado.indexOf("dano_fisico") === -1;
+    var ehAD = tagsAliado.indexOf("dano_fisico") !== -1 && !ehAP;
+
+    if (ehAP && tagsItens.indexOf("ad") !== -1 && tagsItens.indexOf("ap") === -1) {
+      alertas.push({ tipo: "erro", titulo: "Dano Incompatível", texto: campeaoAtual.nome + " escala com Poder de Habilidade (AP). Troque itens de Dano Físico por itens Mágicos." });
     }
-    if (ehAP && build.some(function(x) { return x.tags.indexOf("critico") !== -1; })) {
-      alertas.push({ c: "#dc2626", bg: "#fef2f2", t: "#7f1d1d", h: "❌ Sem Sinergia de Crítico", b: campeao.nome + " é focado em Poder de Habilidade e não aproveita itens de Acerto Crítico." });
+    if (ehAD && tagsItens.indexOf("ap") !== -1 && tagsItens.indexOf("ad") === -1) {
+      alertas.push({ tipo: "erro", titulo: "Dano Incompatível", texto: campeaoAtual.nome + " escala com Dano Físico (AD). Priorize itens de AD ou Crítico." });
+    }
+    if (ehCritico && (buildItens || []).length >= 3 && tagsItens.indexOf("gume") === -1) {
+      alertas.push({ tipo: "aviso", titulo: "Falta Multiplicador Crítico", texto: "Para " + campeaoAtual.nome + ", inclua Gume do Infinito para maximizar o dano crítico." });
+    } else if (ehCritico && tagsItens.indexOf("gume") !== -1) {
+      acertos.push({ titulo: "Núcleo Crítico Fechado", texto: "Gume do Infinito garante o pico de dano ideal para " + campeaoAtual.nome + "." });
     }
 
-    // 2. Prioridade na Curva de Ouro
-    if (build[0] && build[0].tags.indexOf("gume") !== -1) {
-      alertas.push({ c: "#f59e0b", bg: "#fffbeb", t: "#78350f", h: "📉 Prioridade Errada na Curva (1º Item)", b: "O Gume do Infinito exige taxa de crítico acumulada para render. Faça-o no 3º ou 4º slot." });
-    }
-    if (build[0] && build[0].tags.indexOf("rabadon") !== -1) {
-      alertas.push({ c: "#f59e0b", bg: "#fffbeb", t: "#78350f", h: "📉 Prioridade Errada na Curva (1º Item)", b: "O Capuz da Morte de Rabadon multiplica AP existente (+30%). Deixe para o 3º ou 4º slot." });
-    }
-
-    // 3. Passivas Unicas Duplicadas
-    if (build.filter(function(x) { return x.tags.indexOf("salva_vidas") !== -1; }).length >= 2) {
-      alertas.push({ c: "#dc2626", bg: "#fef2f2", t: "#7f1d1d", h: "⛔ Passiva Salva-Vidas Duplicada", b: "Sterak, Arco-escudo Imortal, Malmortius, Manto da Meia-noite e Abraço de Seraph compartilham Salva-Vidas e não acumulam." });
-    }
-    if (build.filter(function(x) { return x.tags.indexOf("escudo") !== -1; }).length >= 2) {
-      alertas.push({ c: "#f59e0b", bg: "#fffbeb", t: "#78350f", h: "⚠️ Excesso de Escudos", b: "Acumular múltiplos itens defensivos de escudo atrasa seu pico de dano na partida." });
+    // 5. Contra-medidas taticas
+    if (pesoAmeacas.burst_assassino >= 2) {
+      if (temTag("anti_burst") || temTag("salva_vidas")) {
+        acertos.push({ titulo: "Proteção Anti-Burst Ativa", texto: "Você equipou defesa contra explosão (Salva-Vidas, Estase, Barreira/Exaustão ou Osso Revestido) para sobreviver aos assassinos." });
+      } else {
+        alertas.push({ tipo: "erro", titulo: "Vulnerável a Explosão (Burst)", texto: "O time inimigo tem alto dano explosivo. Adicione Arco-Escudo Imortal, Anjo Guardião, Estase, Barreira ou a runa Osso Revestido." });
+      }
     }
 
-    // 4. Counters contra a Composição Inimiga
-    if (contarInim("cura_alta") >= 1 && !build.some(function(x) { return x.tags.indexOf("corta_cura") !== -1; }) && estadoRunas.spell2 !== "Incendiar") {
-      alertas.push({ c: "#dc2626", bg: "#fef2f2", t: "#7f1d1d", h: "🩸 Falta Corta-Cura (Feridas Dolorosas)", b: "O time inimigo possui cura alta. Inclua Lembrete Mortal, Morellonomicon, Serrespada Quimiopunk ou Armadura de Espinhos." });
-    }
-    if (contarInim("escudo") >= 2 && !build.some(function(x) { return x.tags.indexOf("quebra_escudo") !== -1; })) {
-      alertas.push({ c: "#f59e0b", bg: "#fffbeb", t: "#78350f", h: "🛡️ Falta Quebra-Escudo", b: "Vários inimigos geram escudos pesados. Considere Presa da Serpente (AD) ou Tridente da Oceânide (AP)." });
-    }
-    if (tagsInim.indexOf("dano_real") !== -1 && build.some(function(x) { return x.tags.indexOf("danca_morte") !== -1; })) {
-      alertas.push({ c: "#dc2626", bg: "#fef2f2", t: "#7f1d1d", h: "💀 Armadilha: Dança da Morte vs Dano Real", b: "Dança da Morte não reduz Dano Verdadeiro. Prefira escudo (Sinal de Sterak ou Arco-escudo Imortal)." });
-    }
-    if (tagsInim.indexOf("dano_magico_por_armadura") !== -1 && !build.some(function(x) { return x.tags.indexOf("mr") !== -1; })) {
-      alertas.push({ c: "#dc2626", bg: "#fef2f2", t: "#7f1d1d", h: "🐢 Armadilha Rammus: Sem Resistência Mágica", b: "O dano refletido do Rammus é Mágico e escala com a armadura dele. Inclua Limite da Razão ou Força da Natureza." });
+    if (pesoAmeacas.cura_sustentada >= 1.5) {
+      if (temTag("corta_cura")) {
+        acertos.push({ titulo: "Corta-Cura Garantido", texto: "Sua build já possui Feridas Dolorosas ou Incendiar para neutralizar a regeneração inimiga." });
+      } else {
+        alertas.push({ tipo: "erro", titulo: "Falta Corta-Cura (Feridas Dolorosas)", texto: "Há campeões de cura alta no time inimigo. Inclua Lembrete Mortal, Morellonomicon, Serrespada Quimiopunk ou Armadura de Espinhos." });
+      }
     }
 
-    // 5. Avaliacao de Runas e Feitiços
-    if (contarInim("mobilidade_burst") >= 1 && estadoRunas.secundaria !== "Osso Revestido") {
-      alertas.push({ c: "#16a34a", bg: "#f0fdf4", t: "#14532d", h: "🛡️ Ajuste de Runa: Osso Revestido", b: "Contra assassinos/burst, Osso Revestido segura a troca inicial mesmo se sair atrás." });
-    }
-    if (contarInim("controle_grupo") >= 2 && estadoRunas.spell1 !== "Purificar" && estadoRunas.spell2 !== "Purificar" && estadoRunas.secundaria !== "Perserverança") {
-      alertas.push({ c: "#2563eb", bg: "#eff6ff", t: "#1e3a8a", h: "⛓️ Ajuste Anti-CC: Purificar ou Perserverança", b: "O time inimigo tem muito controle de grupo. Troque um feitiço para Purificar ou use Perserverança." });
-    }
-
-    if (alertas.length === 0 && build.length > 0 && inimigos.length > 0) {
-      alertas.push({ c: "#16a34a", bg: "#f0fdf4", t: "#14532d", h: "✅ Build, Runas e Feitiços Aprovados!", b: "Sua ordem de compra na curva, sinergia com " + campeao.nome + " e respostas contra o time inimigo estão equilibradas." });
+    if (pesoAmeacas.escudo_massivo >= 1.5) {
+      if (temTag("quebra_escudo")) {
+        acertos.push({ titulo: "Quebra-Escudo Equipado", texto: "Presa da Serpente ou Tridente da Oceânide vai cortar os escudos inimigos pela metade." });
+      } else {
+        alertas.push({ tipo: "aviso", titulo: "Falta Quebra-Escudo", texto: "O time inimigo gera muitos escudos. Considere Presa da Serpente (AD) ou Tridente da Oceânide (AP)." });
+      }
     }
 
-    return alertas;
+    if (pesoAmeacas.tanque_pesado >= 2) {
+      if (temTag("penetracao_armadura") || temTag("penetracao_magica") || temTag("dano_vida_max") || temTag("anti_tanque")) {
+        acertos.push({ titulo: "Build Anti-Tanque Pronta", texto: "Você possui penetração percentual ou dano por vida máxima para derrubar a linha de frente." });
+      } else {
+        alertas.push({ tipo: "erro", titulo: "Falta Penetração contra Tanques", texto: "Há linha de frente pesada no time inimigo. Inclua Lembrete Mortal, Cutelo Negro, Espada do Rei Destruído, Cajado do Vazio ou Tormento de Liandry." });
+      }
+    }
+
+    if (pesoAmeacas.cc_pesado >= 2) {
+      if (temTag("anti_cc") || temTag("tenacidade")) {
+        acertos.push({ titulo: "Resposta Anti-CC Ativa", texto: "Tenacidade, Purificar ou Mercúrio estão prontos para evitar que você fique preso em controle de grupo." });
+      } else {
+        alertas.push({ tipo: "aviso", titulo: "Alto Controle de Grupo Inimigo", texto: "Troque a bota para Passos de Mercúrio / Passos Imortais, use Purificar ou equipe a runa Perseverança." });
+      }
+    }
+
+    return { alertas: alertas, acertos: acertos };
   }
 
   return { avaliar: avaliar };
