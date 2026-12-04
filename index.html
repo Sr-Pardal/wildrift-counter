@@ -245,5 +245,47 @@ window.addEventListener("load", function() {
   }
 });
 </script>
+  <script type="module">
+  import { fetchChampionHeaders, fetchChampion } from "https://esm.sh";
+
+  window.API_WILDRIFT = {
+    headers: [],
+    cache: {},
+    norm: (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""),
+
+    async iniciar() {
+      try {
+        this.headers = await fetchChampionHeaders("pt-br");
+        console.log("✅ API Wild Rift conectada! Campeões:", this.headers.length);
+
+        this.headers.forEach((h) => {
+          const alvo = this.norm(h.name);
+          document.querySelectorAll("img").forEach((img) => {
+            const alt = this.norm(img.alt || img.getAttribute("data-champ") || "");
+            if (alt && alt === alvo && h.image_url) {
+              img.src = h.image_url;
+            }
+          });
+        });
+      } catch (e) {
+        console.warn("Aviso API Wild Rift:", e);
+      }
+    },
+
+    async habilidades(nomeCampeao) {
+      const alvo = this.norm(nomeCampeao);
+      if (this.cache[alvo]) return this.cache[alvo];
+      if (!this.headers.length) this.headers = await fetchChampionHeaders("pt-br");
+      const h = this.headers.find((c) => this.norm(c.name) === alvo);
+      if (!h) return null;
+      const dados = await fetchChampion(h, "pt-br");
+      this.cache[alvo] = dados;
+      return dados;
+    }
+  };
+
+  window.API_WILDRIFT.iniciar();
+</script>
+
 </body>
 </html>
