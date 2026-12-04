@@ -42,18 +42,18 @@
   <div id="areaTaticaCamada4"></div>
 </div>
 
-<script src="dados_runas_feiticos.js?v=87"></script>
-<script src="camada_dados_wr.js?v=87"></script>
-<script src="camada_imagens.js?v=87"></script>
-<script src="camada_imagens_skills.js?v=87"></script>
-<script src="camada_imagens_itens.js?v=87"></script>
-<script src="camada_classes.js?v=87"></script>
-<script src="camada_tags.js?v=87"></script>
-<script src="camada2_parser.js?v=87"></script>
-<script src="camada3_itens.js?v=87"></script>
-<script src="camada_runas.js?v=87"></script>
-<script src="camada_julgamento.js?v=87"></script>
-<script src="camada_loja_visual.js?v=87"></script>
+<script src="dados_runas_feiticos.js?v=88"></script>
+<script src="camada_dados_wr.js?v=88"></script>
+<script src="camada_imagens.js?v=88"></script>
+<script src="camada_imagens_skills.js?v=88"></script>
+<script src="camada_imagens_itens.js?v=88"></script>
+<script src="camada_classes.js?v=88"></script>
+<script src="camada_tags.js?v=88"></script>
+<script src="camada2_parser.js?v=88"></script>
+<script src="camada3_itens.js?v=88"></script>
+<script src="camada_runas.js?v=88"></script>
+<script src="camada_julgamento.js?v=88"></script>
+<script src="camada_loja_visual.js?v=88"></script>
 <script>
 var LISTA_COMPLETA = [];
 var rotaAtiva = "ALL";
@@ -243,47 +243,5 @@ window.addEventListener("load", function() {
   }
 });
 </script>
-  <script type="module">
-  import { fetchChampionHeaders, fetchChampion } from "https://esm.sh";
-
-  window.API_WILDRIFT = {
-    headers: [],
-    cache: {},
-    norm: (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""),
-
-    async iniciar() {
-      try {
-        this.headers = await fetchChampionHeaders("pt-br");
-        console.log("✅ API Wild Rift conectada! Campeões:", this.headers.length);
-
-        this.headers.forEach((h) => {
-          const alvo = this.norm(h.name);
-          document.querySelectorAll("img").forEach((img) => {
-            const alt = this.norm(img.alt || img.getAttribute("data-champ") || "");
-            if (alt && alt === alvo && h.image_url) {
-              img.src = h.image_url;
-            }
-          });
-        });
-      } catch (e) {
-        console.warn("Aviso API Wild Rift:", e);
-      }
-    },
-
-    async habilidades(nomeCampeao) {
-      const alvo = this.norm(nomeCampeao);
-      if (this.cache[alvo]) return this.cache[alvo];
-      if (!this.headers.length) this.headers = await fetchChampionHeaders("pt-br");
-      const h = this.headers.find((c) => this.norm(c.name) === alvo);
-      if (!h) return null;
-      const dados = await fetchChampion(h, "pt-br");
-      this.cache[alvo] = dados;
-      return dados;
-    }
-  };
-
-  window.API_WILDRIFT.iniciar();
-</script>
-
 </body>
 </html>
