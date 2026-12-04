@@ -1,4 +1,4 @@
-import os, json, time, urllib.request, urllib.parse, re
+import os, json, time, urllib.request, urllib.parse
 
 os.makedirs("dados", exist_ok=True)
 API = "https://leagueoflegends.com"
@@ -34,7 +34,7 @@ def get_image_urls(filenames):
         time.sleep(1.2)
     return urls
 
-print("1. Coletando lista de Campeoes (WR:Champion)...")
+print("1. Coletando Campeoes (WR:Champion)...")
 champ_data = parse_page("WR:Champion")
 champ_imgs = [im for im in champ_data.get("images", []) if im.endswith("_OriginalSquare_WR.png")]
 champ_urls = get_image_urls(champ_imgs)
@@ -42,11 +42,7 @@ champ_urls = get_image_urls(champ_imgs)
 campeoes = []
 for fn in sorted(champ_imgs):
     nome = fn.replace("_OriginalSquare_WR.png", "").replace("_", " ")
-    campeoes.append({
-        "id": nome,
-        "nome": nome,
-        "img": champ_urls.get(fn, "")
-    })
+    campeoes.append({"id": nome, "nome": nome, "img": champ_urls.get(fn, "")})
 
 with open("dados/campeoes.json", "w", encoding="utf-8") as f:
     json.dump(campeoes, f, ensure_ascii=False, indent=2)
@@ -61,11 +57,7 @@ for fn in sorted(item_imgs):
     nome = fn.replace("_WR_item.png", "").replace("_", " ")
     if "(Ruin)" in nome or "(Light)" in nome:
         continue
-    itens.append({
-        "id": nome,
-        "nome": nome,
-        "img": item_urls.get(fn, "")
-    })
+    itens.append({"id": nome, "nome": nome, "img": item_urls.get(fn, "")})
 
 with open("dados/itens.json", "w", encoding="utf-8") as f:
     json.dump(itens, f, ensure_ascii=False, indent=2)
@@ -78,13 +70,22 @@ rune_urls = get_image_urls(rune_imgs)
 runas = []
 for fn in sorted(rune_imgs):
     nome = fn.replace("_WR_rune.png", "").replace("_", " ")
-    runas.append({
-        "id": nome,
-        "nome": nome,
-        "img": rune_urls.get(fn, "")
-    })
+    runas.append({"id": nome, "nome": nome, "img": rune_urls.get(fn, "")})
 
 with open("dados/runas.json", "w", encoding="utf-8") as f:
     json.dump(runas, f, ensure_ascii=False, indent=2)
 
-print(f"Concluido! Campeoes: {len(campeoes)}, Itens: {len(itens)}, Runas: {len(runas)}")
+print("4. Coletando Feiticos (WR:Spell)...")
+spell_data = parse_page("WR:Spell")
+spell_imgs = [im for im in spell_data.get("images", []) if im.endswith("_WR.png") and not im.startswith("Wild_Rift")]
+spell_urls = get_image_urls(spell_imgs)
+
+spells = []
+for fn in sorted(spell_imgs):
+    nome = fn.replace("_WR.png", "").replace("_", " ")
+    spells.append({"id": nome, "nome": nome, "img": spell_urls.get(fn, "")})
+
+with open("dados/spells.json", "w", encoding="utf-8") as f:
+    json.dump(spells, f, ensure_ascii=False, indent=2)
+
+print(f"Concluido! Campeoes: {len(campeoes)}, Itens: {len(itens)}, Runas: {len(runas)}, Feiticos: {len(spells)}")
