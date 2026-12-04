@@ -13,7 +13,6 @@ window.CAMADA_IMAGENS = (function() {
     "k'sante": "KSante", "renata glasc": "Renata"
   };
 
-
   function gerarFallback(nome) {
     var ini = (nome || "?").slice(0, 2).toUpperCase();
     var svg = "<svg xmlns='http://w3.org' width='128' height='128'><rect width='128' height='128' fill='#132238'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='#f59e0b' font-family='sans-serif' font-size='44' font-weight='bold'>" + ini + "</text></svg>";
@@ -45,6 +44,7 @@ window.CAMADA_IMAGENS = (function() {
   }
 
   return {
+    url: pegarUrlCampeao,
     urlCampeao: pegarUrlCampeao,
     campeao: pegarUrlCampeao,
     enfileirar: enfileirar,
