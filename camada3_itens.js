@@ -101,7 +101,6 @@ window.CAMADA_ITENS = (function() {
       if (!nome) return;
 
       // Se o dados/itens.json ja carregou, filtra para manter apenas os itens ativos no jogo
-      if (ativosWiki && !ativosWiki[norm(nome)]) return;
 
       var preco = "", cats = "", receita = "", desc = [];
       linhas.slice(1).forEach(function(l) {
