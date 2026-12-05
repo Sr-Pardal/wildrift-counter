@@ -175,7 +175,7 @@ window.CAMADA_JULGAMENTO = (function() {
       var primeiro = (itensSemBota[0].nomeEn || itensSemBota[0].nome || "").toLowerCase();
       if (sub === "sub_assassino_ad" && !/(duskblade|crepusculo|youmuu|serpent|serpente|eclipse|opportunity|hubris)/.test(primeiro)) {
         saida.push(cardAmarelo(
-          "Pico de Poder do Assassino Físico (1º Item)", "Assassinos AD precisam de Letalidade imediata no 1º item (Crepúsculo de Draktharr, Lâmina Fantasma de Youmuu ou Presa da Serpente contra escudos)."
+          "Pico de Poder do Assassino Físico (1º Item)","Assassinos AD precisam de Letalidade imediata no 1º item (Crepúsculo de Draktharr, Lâmina Fantasma de Youmuu ou Presa da Serpente contra escudos)."
 ));
 }
 if ((sub === "sub_mago_burst" && /(ekko|fizz|akali|evelynn|katarina|diana)/.test(nomeLow)) && !/(infinity orb|orbe do infinito|lich|luden|malignance|trident)/.test(primeiro)) {
