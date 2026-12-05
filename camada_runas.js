@@ -1,4 +1,120 @@
 window.CAMADA_RUNAS = (function() {
+    var NOMES_RUNAS_PT = {
+    // Keystones (Essenciais)
+    "Empowerment": "Fortalecimento",
+    "Lethal Tempo": "Ritmo Fatal",
+    "Conqueror": "Conquistador",
+    "Fleet Footwork": "Agilidade nos Pés",
+    "Electrocute": "Eletrocutar",
+    "Dark Harvest": "Colheita Sombria",
+    "Grasp of the Undying": "Aperto dos Mortos-Vivos",
+    "Guardian": "Guardião",
+    "Summon Aery": "Invocar Aery",
+    "Arcane Comet": "Cometa Arcano",
+    "Phase Rush": "Ímpeto Gradual",
+    "First Strike": "Primeiro Ataque",
+    "Glacial Augment": "Aprimoramento Glacial",
+
+    // Precisão
+    "Brutal": "Brutal",
+    "Gathering Storm": "Tempestade Crescente",
+    "Triumph": "Triunfo",
+    "Coup de Grace": "Golpe de Misericórdia",
+    "Cut Down": "Dilacerar",
+    "Last Stand": "Até a Morte",
+    "Legend: Alacrity": "Lenda: Espontaneidade",
+    "Legend: Haste": "Lenda: Aceleração",
+    "Legend: Bloodline": "Lenda: Linhagem",
+    "Giant Slayer": "Mata-Gigantes",
+
+    // Dominação
+    "Scorch": "Chamuscar",
+    "Shield Bash": "Golpe de Escudo",
+    "Sudden Impact": "Impacto Repentino",
+    "Cheap Shot": "Golpe Desleal",
+    "Zombie Ward": "Sentinela Zumbi",
+    "Eyeball Collector": "Globos Oculares",
+    "Mark of the Weak": "Marca do Fraco",
+    "Empowered Attack": "Ataque Fortalecido",
+    "Ingenious Hunter": "Caça Ardilosa",
+    "Psychic Wave": "Onda Psíquica",
+
+    // Determinação
+    "Font of Life": "Fonte da Vida",
+    "Courage of the Colossus": "Coragem do Colosso",
+    "Nullifying Orb": "Orbe Anulador",
+    "Second Wind": "Ventos Revigorantes",
+    "Bone Plating": "Osso Revestido",
+    "Loyalty": "Lealdade",
+    "Overgrowth": "Crescimento Excessivo",
+    "Revitalize": "Revitalizar",
+    "Perseverance": "Perseverança",
+    "Unflinching": "Inabalável",
+
+    // Feitiçaria / Inspiração
+    "Sweet Tooth": "Guloseima",
+    "Hextech Flashtraption": "Flashtrapção Hextec",
+    "Item Crafting": "Criação de Itens",
+    "Transcendence": "Transcendência",
+    "Nimbus Cloak": "Manto de Nimbus",
+    "Manaflow Band": "Faixa de Fluxo de Mana",
+    "Pathfinder": "Desbravador",
+    "Demolish": "Demolir",
+    "Future's Market": "Mercado do Futuro",
+    "Axiom Arcanist": "Arcanista do Axioma",
+
+    // Feitiços de Invocador
+    "Flash": "Flash",
+    "Ignite": "Incendiar",
+    "Barrier": "Barreira",
+    "Exhaust": "Exaustão",
+    "Heal": "Curar",
+    "Ghost": "Fantasma",
+    "Cleanse": "Purificar",
+    "Smite": "Golpear",
+    "Teleport": "Teleporte"
+  };
+
+  var DESCS_RUNAS_PT = {
+    "Empowerment": "Acertar 3 ataques consecutivos em um Campeão inimigo causa dano adaptativo adicional e o deixa vulnerável, aumentando todo o dano que ele recebe.",
+    "Lethal Tempo": "Atacar Campeões inimigos concede Velocidade de Ataque acumulável. No máximo de acúmulos, concede alcance de ataque e velocidade adicional.",
+    "Conqueror": "Acertar ataques ou habilidades concede acúmulos de Força Adaptativa. No máximo de acúmulos, converte parte do dano causado em cura.",
+    "Fleet Footwork": "Mover-se e atacar gera Energia. Com 100 acúmulos, seu próximo ataque cura você e concede Velocidade de Movimento.",
+    "Electrocute": "Acertar um Campeão com 3 ataques ou habilidades distintos em até 3s causa alto dano adaptativo explosivo.",
+    "Dark Harvest": "Causar dano a um Campeão abaixo de 50% de Vida causa dano adaptativo adicional e coleta uma alma permanente.",
+    "Grasp of the Undying": "Em combate a cada 4s, seu próximo ataque contra um Campeão causa dano mágico baseado na sua Vida Máxima, cura você e aumenta sua Vida permanentemente.",
+    "Guardian": "Protege você e um aliado próximo com um Escudo ao sofrerem dano, além de conceder Velocidade de Movimento.",
+    "Summon Aery": "Seus ataques e habilidades enviam Aery para causar dano a inimigos ou conceder Escudo a aliados.",
+    "Arcane Comet": "Causar dano com uma habilidade lança um cometa no local do inimigo, causando dano adaptativo em área.",
+    "Phase Rush": "Acertar 3 ataques ou habilidades distintos em um Campeão concede grande Velocidade de Movimento e resistência a lentidão.",
+    "First Strike": "Causar dano antes de ser atingido concede ouro adicional e aumenta todo o dano causado nos próximos segundos.",
+    "Glacial Augment": "Imobilizar um Campeão inimigo cria raios congelantes que reduzem a velocidade e o dano dos inimigos atingidos.",
+    "Bone Plating": "Após sofrer dano de um Campeão, reduz o dano dos próximos 3 ataques ou habilidades recebidos dele.",
+    "Perseverance": "Concede Tenacidade e aumenta Armadura e Resistência Mágica enquanto você estiver sob efeito de Controle de Grupo.",
+    "Nullifying Orb": "Ao ficar com pouca Vida, cria automaticamente um Escudo que absorve dano físico ou mágico.",
+    "Second Wind": "Após sofrer dano de um Campeão inimigo, regenera parte da Vida perdida ao longo de alguns segundos.",
+    "Overgrowth": "Absorve essência de tropas e monstros abatidos próximos para aumentar permanentemente sua Vida Máxima.",
+    "Cut Down": "Causa mais dano contra Campeões que possuem mais Vida Máxima do que você.",
+    "Last Stand": "Causa dano adicional a Campeões enquanto você estiver com pouca Vida.",
+    "Coup de Grace": "Causa dano adicional a Campeões inimigos que estejam abaixo de 40% de Vida.",
+    "Triumph": "Abates ou assistências restauram parte da sua Vida perdida e concedem ouro adicional.",
+    "Legend: Alacrity": "Concede Velocidade de Ataque permanente conforme você participa de abates.",
+    "Legend: Haste": "Concede Aceleração de Habilidade permanente conforme você participa de abates.",
+    "Legend: Bloodline": "Concede Vampirismo Físico e Mágico permanente conforme você participa de abates.",
+    "Flash": "Teletransporta seu Campeão por uma curta distância na direção do cursor.",
+    "Ignite": "Incendeia o Campeão inimigo alvo, causando dano verdadeiro ao longo de 5s e aplicando Feridas Dolorosas (Corta-Cura).",
+    "Barrier": "Protege seu Campeão com um Escudo temporário que absorve grande quantidade de dano.",
+    "Exhaust": "Exaure o Campeão inimigo alvo, reduzindo drasticamente sua Velocidade de Movimento e o dano causado por ele.",
+    "Heal": "Restaura Vida e concede Velocidade de Movimento para você e o aliado mais ferido próximo.",
+    "Ghost": "Concede grande aumento de Velocidade de Movimento e permite atravessar unidades por vários segundos.",
+    "Cleanse": "Remove imediatamente todos os efeitos de Controle de Grupo e penalidades de feitiços, concedendo Tenacidade logo em seguida.",
+    "Smite": "Causa dano verdadeiro a monstros da selva ou tropas, restaurando Vida."
+  };
+
+  function nomePt(en) {
+    return NOMES_RUNAS_PT[en] || en;
+  }
+
   var sel = {
     essencial: "Empowerment",
     arvoreP: "Domination", slot1: "Cheap Shot", slot2: "Chain Assault", slot3: "Eyeball Collection",
@@ -94,6 +210,7 @@ function urlSpell(nome) {
   }
 
   function descRuna(nome) {
+    if (DESCS_RUNAS_PT[nome]) return DESCS_RUNAS_PT[nome];
     var nomeWiki = ALIAS_WIKI_RUNA[nome] || nome;
     var db = (window.DADOS_WR_RUNAS && window.DADOS_WR_RUNAS.runas) ? window.DADOS_WR_RUNAS.runas : {};
     var item = buscarNoArquivo(db, nomeWiki) || buscarNoArquivo(db, nome);
