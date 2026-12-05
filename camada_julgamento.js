@@ -1,6 +1,8 @@
 window.CAMADA_JULGAMENTO = (function() {
   var NOMES_SUB = {
     "sub_critico": "Atirador Crítico",
+    "sub_jhin_burst": "Atirador Burst / Crítico de Execução (4 Tiros)",
+    "sub_samira_allin": "Atiradora All-In / Combo Crítico (Curto Alcance)",
     "sub_onhit": "Atirador On-Hit (Efeito ao Contato)",
     "sub_adc_caster": "Atirador Caster (Habilidades)",
     "sub_mago_burst": "Mago Explosivo / Assassino AP",
@@ -37,7 +39,7 @@ window.CAMADA_JULGAMENTO = (function() {
       : "sub_bruiser";
     var nomeSub = NOMES_SUB[sub] || sub;
     var nomeLow = String(campeaoAtual.nome || "").toLowerCase();
-    var ehFragil = ["sub_critico", "sub_onhit", "sub_adc_caster", "sub_mago_burst", "sub_assassino_ad", "sub_peel"].indexOf(sub) !== -1;
+    var ehFragil = ["sub_critico", "sub_jhin_burst", "sub_samira_allin", "sub_onhit", "sub_adc_caster", "sub_mago_burst", "sub_assassino_ad", "sub_peel"].indexOf(sub) !== -1;
 
     // 1. Separa Bota dos Itens Fechados na Ordem Exata da Previa
     var tagsItens = [];
@@ -161,23 +163,33 @@ window.CAMADA_JULGAMENTO = (function() {
       }
     });
 
-    if (itensSemBota.length >= 1) {
-      var primeiro = (itensSemBota[0].nomeEn || itensSemBota[0].nome || "").toLowerCase();
-      if (sub === "sub_assassino_ad" && !/(duskblade|crepusculo|youmuu|serpent|serpente|eclipse|opportunity|hubris)/.test(primeiro)) {
-        saida.push(cardAmarelo(
-          "Pico de Poder do Assassino Físico (1º Item)",
-          "Assassinos AD precisam de Letalidade imediata no 1º item (Crepúsculo de Draktharr, Lâmina Fantasma de Youmuu ou Presa da Serpente contra escudos)."
-        ));
-      }
-      if ((sub === "sub_mago_burst" && /(ekko|fizz|akali|evelynn|katarina|diana)/.test(nomeLow)) && !/(infinity orb|orbe do infinito|lich|luden|malignance|trident)/.test(primeiro)) {
-        saida.push(cardAmarelo(
-          "Pico de Poder do Assassino Mágico (1º Item)",
-          "Para " + campeaoAtual.nome + ", comece com Orbe do Infinito (execução crítica) ou Eco de Luden / Malevolência para ter pressão de abate imediata."
-        ));
-      }
+    // Regra exclusiva: Manamune + Colhedor de Essencia juntos = dinheiro desperdicado
+    var temManamune = (build || []).some(function(it) { return /manamune|muramana/i.test((it && (it.nomeEn || it.nome)) || ""); });
+    var temColhedor = (build || []).some(function(it) { return /essence reaver|colhedor de essencia/i.test((it && (it.nomeEn || it.nome)) || ""); });
+    if (temManamune && temColhedor) {
+      erroOrdem = true;
+      saida.push(cardVermelho(
+        "Desperdício de Ouro: Manamune + Colhedor de Essência",
+        "Quem faz Manamune/Muramana já resolveu a mana e não deve fazer Colhedor de Essência. Troque o Colhedor por Força da Trindade ou Manopla dos Glacinatas para ativar Lâmina Arcana."
+      ));
     }
 
-    // 3. Runas e Feiticos
+    if (itensSemBota.length >= 1) {
+      var primeiro = (itensSemBota[0].nomeEn || itensSemBota[0].nome || "").toLowerCase();
+if (sub === "sub_assassino_ad" && !/(duskblade|crepusculo|youmuu|serpent|serpente|eclipse|opportunity|hubris)/.test(primeiro)) {
+saida.push(cardAmarelo(
+"Pico de Poder do Assassino Físico (1º Item)",
+"Assassinos AD precisam de Letalidade imediata no 1º item (Crepúsculo de Draktharr, Lâmina Fantasma de Youmuu ou Presa da Serpente contra escudos)."
+));
+}
+if ((sub === "sub_mago_burst" && /(ekko|fizz|akali|evelynn|katarina|diana)/.test(nomeLow)) && !/(infinity orb|orbe do infinito|lich|luden|malignance|trident)/.test(primeiro)) {
+saida.push(cardAmarelo(
+"Pico de Poder do Assassino Mágico (1º Item)",
+"Para " + campeaoAtual.nome + ", comece com Orbe do Infinito (execução crítica) ou Eco de Luden / Malevolência para ter pressão de abate imediata."
+));
+}
+}
+// 3. Runas e Feiticos (Nomes exatos em Ingles do camada_runas.js)
 var st = estadoR || (window.CAMADA_RUNAS && window.CAMADA_RUNAS.estado ? window.CAMADA_RUNAS.estado() : {});
 var key = st.essencial || "";
 var menores = [st.slot1, st.slot2, st.slot3, st.secundaria].filter(Boolean);
@@ -218,7 +230,6 @@ tIn.forEach(function(t) { if (peso[t] !== undefined) peso[t] += mult; });
 });
 var aliadoTemPeel = false;
 var aliadoExcessoAD = 0;
-var aliadoExcessoAP = 0;
 (aliados || []).forEach(function(al) {
 var cAl = al && al.champ ? al.champ : al;
 if (!cAl || !cAl.nome) return;
@@ -226,7 +237,6 @@ var subAl = (window.CAMADA_TAGS && window.CAMADA_TAGS.subgenero) ? window.CAMADA
 if (subAl === "sub_peel" || subAl === "sub_tanque") aliadoTemPeel = true;
 var tAl = (window.CAMADA_TAGS && window.CAMADA_TAGS.analisar) ? window.CAMADA_TAGS.analisar(cAl) : [];
 if (tAl.indexOf("dano_fisico") !== -1) aliadoExcessoAD++;
-if (tAl.indexOf("dano_magico") !== -1) aliadoExcessoAP++;
 });
 // 5. DIAGNOSTICO DA BOTA
 if (botaEquip && qtdInimigos >= 3) {
@@ -236,17 +246,20 @@ saida.push(cardVermelho("Bota Inadequada (" + botaEquip + ")", "O time inimigo �
 saida.push(cardVermelho("Bota Inadequada (" + botaEquip + ")", "O time inimigo é majoritariamente Mágico (" + nomesAP.join(", ") + "). Troque para Passos de Mercúrio (Esmagadores Acorrentados)."));
 }
 }
-
-
-
-
-
-
-
-
-
-
-
+// 6. SEQUENCIA DE BUILD RECOMENDADA (0 a 2 itens fechados)
+if (qtdInimigos >= 2 && itensSemBota.length < 3) {
+var plano = [];
+if (sub === "sub_critico") plano.push("Ordem ideal: Bota → 1º Yun Tal ou Colhedor → 2º Gume do Infinito → 3º Lembrete Mortal / Arco-Escudo");
+else if (sub === "sub_jhin_burst") plano.push("Ordem ideal Jhin: Bota → 1º A Coletora ou Colhedor de Essência → 2º Gume do Infinito → 3º Canhão Fumegante / Lembrete Mortal");
+else if (sub === "sub_samira_allin") plano.push("Ordem ideal Samira: Bota (Galvanizadas ou Mercúrio) → 1º A Coletora → 2º Arco-Escudo Imortal → 3º Gume do Infinito → 4º Sedenta por Sangue");
+else if (sub === "sub_onhit") plano.push("Ordem ideal: Bota → 1º Espada do Rei Destruído → 2º Lâmina da Fúria de Guinsoo → 3º Terminus / Limite da Razão");
+else if (sub === "sub_adc_caster") plano.push("Ordem ideal: Bota → 1º Manamune (ou Colhedor) → 2º Força da Trindade / Manopla → 3º Rancor de Serylda");
+else if (sub === "sub_mago_burst") plano.push("Ordem ideal: Bota → 1º Eco de Luden / Malevolência (ou Orbe do Infinito) → 2º Orbe / Foco do Horizonte → 3º Capuz da Morte de Rabadon");
+else if (sub === "sub_mago_dps") plano.push("Ordem ideal: Bota → 1º Tormento de Liandry / Tocha de Fogo Negro → 2º Criafendas → 3º Rabadon / Cetro de Rylai");
+else if (sub === "sub_assassino_ad") plano.push("Ordem ideal: Bota → 1º Crepúsculo de Draktharr / Youmuu → 2º Presa da Serpente / Limiar da Noite → 3º Rancor de Serylda");
+else if (sub === "sub_bruiser") plano.push("Ordem ideal: Bota → 1º Força da Trindade / Cutelo Negro / Céu Dividido → 2º Dança da Morte → 3º Sinal de Sterak");
+else if (sub === "sub_peel") plano.push("Ordem ideal: Bota → 1º Eco Harmônico → 2º Turíbulo Ardente / Cajado Aquafluxo → 3º Redenção");
+else if (sub === "sub_tanque") plano.push("Ordem ideal: Bota → 1º Coração de Aço / Égide de Fogo Solar → 2º Duplaguarda de Amaranto → 3º Randuin / Rookern");
 if (nomesEscudo.length > 0 && !temTag("quebra_escudo") && sub !== "sub_peel" && sub !== "sub_tanque") {
 var ehAPSub = sub === "sub_mago_burst" || sub === "sub_mago_dps";
 plano.push("Encaixe Quebra-Escudo contra " + nomesEscudo.join(", ") + " (" + (ehAPSub ? "Tridente da Oceânide" : "Presa da Serpente") + ")");
@@ -255,12 +268,22 @@ saida.push(cardAmarelo("Sequência de Build — " + campeaoAtual.nome + " (" + n
 }
 // 7. RUNAS POR CLASSE & COMPOSICAO
 var penalidadeRuna = 0;
-if (sub === "sub_critico" || sub === "sub_onhit" || sub === "sub_adc_caster") {
-var ehCaster = sub === "sub_adc_caster" || nomeLow === "jhin";
+if (sub === "sub_jhin_burst") {
+if (["Fleet Footwork", "First Strike", "Dark Harvest", "Electrocute"].indexOf(key) === -1) {
+penalidadeRuna += 2;
+saida.push(cardVermelho("Runa Incompatível com Jhin (" + key + ")", "Jhin tem cadência fixa de 4 tiros e não escala como DPS contínuo. Use Agilidade nos Pés (Fleet Footwork) ou Primeiro Ataque (First Strike)."));
+}
+} else if (sub === "sub_samira_allin") {
+if (key !== "Conqueror") {
+penalidadeRuna += 2;
+saida.push(cardVermelho("Runa Subótima para Samira (" + key + ")", "Samira acumula estilo no corpo a corpo: Conquistador (Conqueror) é obrigatório para sustentar o dano e a cura da ultimate."));
+}
+} else if (sub === "sub_critico" || sub === "sub_onhit" || sub === "sub_adc_caster") {
+var ehCaster = sub === "sub_adc_caster";
 var runaBoaAdc = ["Lethal Tempo", "Empowerment", "Fleet Footwork", "Conqueror", "First Strike"].indexOf(key) !== -1;
 if (!runaBoaAdc) {
 penalidadeRuna += 2;
-saida.push(cardVermelho("Runa Incompatível com Atirador (" + key + ")", campeaoAtual.nome + " perde seu pico de DPS com " + key + ". Use Ritmo Fatal, Fortalecimento ou Agilidade nos Pés."));
+saida.push(cardVermelho("Runa Incompatível com Atirador (" + key + ")", campeaoAtual.nome + " perde seu pico de poder com " + key + ". Use Ritmo Fatal, Fortalecimento ou Agilidade nos Pés."));
 } else if (!ehCaster && key !== "Lethal Tempo" && !temAlacrity && !temItemAS && itensSemBota.length >= 2) {
 penalidadeRuna += 1.5;
 saida.push(cardVermelho("Atirador Sem Velocidade de Ataque", "Sem Ritmo Fatal, Lenda: Espontaneidade ou itens de Velocidade de Ataque você não consegue caitar nem aplicar DPS."));
@@ -275,17 +298,60 @@ saida.push(cardAmarelo("Runa Anti-Tanque Recomendada (Dilacerar)", "Equipe Dilac
 // 8. VALIDACAO DE SINERGIA DO SUBGENERO (3+ itens)
 var erroSubgenero = false;
 if (itensSemBota.length >= 3) {
-if (sub === "sub_critico" && (qtdCritico < 2 || !temTag("gume"))) {
+if (sub === "sub_jhin_burst") {
+if (qtdOnHit >= 1) {
 erroSubgenero = true;
-saida.push(cardVermelho("Sinergia Crítica Incompleta (" + nomeSub + ")", campeaoAtual.nome + " depende de multiplicador crítico. Garanta Gume do Infinito e pelo menos 2 itens de crítico."));
-} else if (sub === "sub_onhit" && qtdOnHit < 2) {
-erroSubgenero = true;
-saida.push(cardVermelho("Falta Efeito ao Contato (" + nomeSub + ")", campeaoAtual.nome + " escala melhor com Espada do Rei Destruído, Guinsoo e Terminus."));
-} else if (sub === "sub_mago_burst" && (!temTag("rabadon") || qtdDanoAP < 2)) {
-erroSubgenero = true;
-saida.push(cardVermelho("Falta Explosão Mágica (" + nomeSub + ")", "Para explodir alvos com " + campeaoAtual.nome + ", inclua Orbe do Infinito e Capuz da Morte de Rabadon."));
-} else if (sub === "sub_mago_dps" && !temTag("liandry")) {
-erroSubgenero = true;
+saida.push(cardVermelho("Item On-Hit Incompatível com Jhin", "Jhin não aproveita Espada do Rei Destruído, Guinsoo ou Terminus por ter cadência fixa. Troque por A Coletora, Gume do Infinito e Canhão Fumegante."));
+
+    if (peso.tanque_pesado >= 2 && !temCutDown && ehFragil && sub !== "sub_peel") {
+      saida.push(cardAmarelo("Runa Anti-Tanque Recomendada (Dilacerar)", "Equipe Dilacerar (Cut Down) para aumentar seu dano contra alvos com mais vida máxima."));
+    }
+
+    // 8. VALIDACAO DE SINERGIA DO SUBGENERO (3+ itens)
+    var erroSubgenero = false;
+    if (itensSemBota.length >= 3) {
+      if (sub === "sub_jhin_burst") {
+        if (qtdOnHit >= 1) {
+          erroSubgenero = true;
+          saida.push(cardVermelho("Item On-Hit Incompatível com Jhin", "Jhin não aproveita Espada do Rei Destruído, Guinsoo ou Terminus por ter cadência fixa. Troque por A Coletora, Gume do Infinito e Canhão Fumegante."));
+        } else if (qtdCritico < 2 || !temTag("gume")) {
+          erroSubgenero = true;
+          saida.push(cardVermelho("Núcleo Crítico Incompleto para Jhin", "Garanta Gume do Infinito + A Coletora / Canhão Fumegante para maximizar o 4º tiro."));
+        }
+      } else if (sub === "sub_samira_allin") {
+        if (qtdOnHit >= 1) {
+          erroSubgenero = true;
+          saida.push(cardVermelho("Item On-Hit Incompatível com Samira", "Samira depende de AD e Crítico nas habilidades/ultimate, não de On-Hit (Rei Destruído/Guinsoo). Priorize A Coletora, Arco-Escudo Imortal e Gume."));
+        } else if (qtdCritico < 2 || !temTag("gume")) {
+          erroSubgenero = true;
+          saida.push(cardVermelho("Núcleo Crítico Incompleto para Samira", "Inclua A Coletora, Arco-Escudo Imortal e Gume do Infinito para explodir na ultimate."));
+        }
+      } else if (sub === "sub_adc_caster") {
+        var temLaminaArcana = (build || []).some(function(it) {
+          var n = (it && (it.nomeEn || it.nome) || "").toLowerCase();
+          return /(trinity|trindade|iceborn|manopla|essence reaver|colhedor|lich|sheen|fulgor)/.test(n);
+        });
+        if (!temLaminaArcana) {
+          erroSubgenero = true;
+          saida.push(cardVermelho("Falta Item de Lâmina Arcana (" + nomeSub + ")", campeaoAtual.nome + " depende de intercalar habilidades e ataques: inclua Força da Trindade, Manopla dos Glacinatas ou Colhedor de Essência."));
+        }
+        if ((nomeLow === "ezreal" || nomeLow === "smolder") && !temManamune) {
+          saida.push(cardAmarelo("Falta Manamune / Muramana para " + campeaoAtual.nome, campeaoAtual.nome + " spamma habilidades continuamente para estacar e escala com mana máxima. Comece com Manamune de 1º item."));
+        }
+      } else if (sub === "sub_critico" && (qtdCritico < 2 || !temTag("gume"))) {
+        erroSubgenero = true;
+        saida.push(cardVermelho("Sinergia Crítica Incompleta (" + nomeSub + ")", campeaoAtual.nome + " depende de multiplicador crítico. Garanta Gume do Infinito e pelo menos 2 itens de crítico."));
+      } else if (sub === "sub_onhit" && qtdOnHit < 2) {
+        erroSubgenero = true;
+        saida.push(cardVermelho("Falta Efeito ao Contato (" + nomeSub + ")", campeaoAtual.nome + " escala melhor com Espada do Rei Destruído, Guinsoo e Terminus."));
+      } else if (sub === "sub_mago_burst" && (!temTag("rabadon") || qtdDanoAP < 2)) {
+        erroSubgenero = true;
+        saida.push(cardVermelho("Falta Explosão Mágica (" + nomeSub + ")", "Para explodir alvos com " + campeaoAtual.nome + ", inclua Orbe do Infinito e Capuz da Morte de Rabadon."));
+      } else if (sub === "sub_mago_dps" && !temTag("liandry")) {
+        erroSubgenero = true;
+        saida.push(cardAmarelo("Falta Queimadura Contínua (" + nomeSub + ")", campeaoAtual.nome + " extrai muito mais valor de Tormento de Liandry e Criafendas nas lutas prolongadas."));
+      } else if (sub === "sub_bruiser" && (qtdBruiser < 2 || (qtdTanquePuro === 0 && ptsDefInteligente < 2))) {
+
 saida.push(cardAmarelo("Falta Queimadura Contínua (" + nomeSub + ")", campeaoAtual.nome + " extrai muito mais valor de Tormento de Liandry e Criafendas nas lutas prolongadas."));
 } else if (sub === "sub_bruiser" && (qtdBruiser < 2 || (qtdTanquePuro === 0 && ptsDefInteligente < 2))) {
 erroSubgenero = true;
