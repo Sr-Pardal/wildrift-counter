@@ -258,9 +258,10 @@ window.CAMADA_ITENS = (function() {
         else if (it.tier === "Mid tier items") tier = "MEDIO";
 
         var cats = (infoTxt && infoTxt.cats && infoTxt.cats !== "-") ? infoTxt.cats : inferirCategoriaNovo(nomeEn, it.tier);
-        var desc = (infoTxt && infoTxt.desc) ? infoTxt.desc : ("Item oficial do patch atual (" + (it.tier || "Wild Rift") + ").");
-        var preco = (infoTxt && infoTxt.preco) ? infoTxt.preco : (tier === "BASICO" ? "500" : (tier === "MEDIO" ? "1100" : "3000"));
-        var receita = (infoTxt && infoTxt.receita) ? infoTxt.receita : [];
+        var desc = (infoTxt && infoTxt.desc) ? infoTxt.desc : (it.desc || ("Item oficial (" + (it.tier || "Wild Rift") + ")."));
+        var preco = (infoTxt && infoTxt.preco) ? infoTxt.preco : (it.preco || (tier === "BASICO" ? "500" : (tier === "MEDIO" ? "1100" : "3000")));
+        var recBruta = (infoTxt && infoTxt.receita && infoTxt.receita.length) ? infoTxt.receita : (it.receita || []);
+        var receita = recBruta.map(function(r) { return NOMES_PT[r] || r; });
 
         var low = (nomePt + " " + nomeEn + " " + desc).toLowerCase();
         var tags = [];
