@@ -145,13 +145,14 @@ var db = (window.DADOS_WR_RUNAS && window.DADOS_WR_RUNAS.runas) ? window.DADOS_W
 var item = buscarNoArquivo(db, nomeWiki) || buscarNoArquivo(db, nome);
 return (item && item.img) ? item.img : fallback(nome);
 }
-function descRuna(nome) { return DESCS_RUNAS_PT[nome] || "Efeito passivo ativo durante a partida."; }
-function criarEl(tag, css, texto) {
-var e = document.createElement(tag);
-if (css) e.style.cssText = css;
-if (texto !== undefined) e.textContent = texto;
-return e;
-}
+  function descRuna(nome) {
+    var nomeWiki = ALIAS_WIKI_RUNA[nome] || nome;
+    var db = (window.CAMADA_DADOS_WR && window.CAMADA_DADOS_WR.runas) ? window.CAMADA_DADOS_WR.runas() : ((window.DADOS_WR_RUNAS && window.DADOS_WR_RUNAS.runas) || {});
+    var item = buscarNoArquivo(db, nomeWiki) || buscarNoArquivo(db, nome);
+    var txt = typeof item === "string" ? item : (item && (item.texto || item.desc));
+    if (txt && txt.length > 25) return txt;
+    return DESCS_RUNAS_PT[nome] || "Efeito passivo ativo durante a partida.";
+  }
 function renderizar(containerId, tagsInimigas, campeaoAtual, onChange) {
 var el = document.getElementById(containerId);
 if (!el) return;
