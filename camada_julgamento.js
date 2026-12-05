@@ -175,7 +175,8 @@ window.CAMADA_JULGAMENTO = (function() {
       var primeiro = (itensSemBota[0].nomeEn || itensSemBota[0].nome || "").toLowerCase();
       if (sub === "sub_assassino_ad" && !/(duskblade|crepusculo|youmuu|serpent|serpente|eclipse|opportunity|hubris)/.test(primeiro)) {
         saida.push(cardAmarelo(
-          "Pico de Poder do Assassino Físico (1º Item)","Assassinos AD precisam de Letalidade imediata no 1º item (Crepúsculo de Draktharr, Lâmina Fantasma de Youmuu ou Presa da Serpente contra escudos)."
+          "Pico de Poder do Assassino Físico (1º Item)",
+"Assassinos AD precisam de Letalidade imediata no 1º item (Crepúsculo de Draktharr, Lâmina Fantasma de Youmuu ou Presa da Serpente contra escudos)."
 ));
 }
 if ((sub === "sub_mago_burst" && /(ekko|fizz|akali|evelynn|katarina|diana)/.test(nomeLow)) && !/(infinity orb|orbe do infinito|lich|luden|malignance|trident)/.test(primeiro)) {
@@ -203,12 +204,13 @@ return tagsItens.indexOf(t) !== -1;
 };
 var peso = {
 burst_assassino: 0, cura_sustentada: 0, escudo_massivo: 0,
-tanque_pesado: 0, cc_pesado: 0, dano_fisico: 0, dano_magico: 0,
+tanque_pesado: 0, dano_fisico: 0, dano_magico: 0,
 dano_verdadeiro: 0, critico: 0, dano_por_vida: 0, dano_execucao: 0
 };
 var qtdAssassinos = 0;
 var qtdMeleePesado = 0;
 var nomesAD = [], nomesAP = [], nomesEscudo = [], nomesDive = [];
+var nomesArremesso = [], nomesSupressao = [], nomesControleTotal = [], nomesSilencio = [], nomesCegueira = [];
 (inimigos || []).forEach(function(item) {
 if (!item || !item.champ) return;
 var cObj = item.champ;
@@ -220,6 +222,13 @@ if (tIn.indexOf("tanque_pesado") !== -1 || tIn.indexOf("lutador_dps") !== -1) qt
 if (tIn.indexOf("dano_fisico") !== -1) nomesAD.push(cObj.nome);
 if (tIn.indexOf("dano_magico") !== -1) nomesAP.push(cObj.nome);
 if (tIn.indexOf("escudo_massivo") !== -1) nomesEscudo.push(cObj.nome);
+if (tIn.indexOf("arremesso_ao_ar") !== -1) nomesArremesso.push(cObj.nome);
+if (tIn.indexOf("supressao") !== -1) nomesSupressao.push(cObj.nome);
+if (["atordoar", "dormir", "medo", "provocar", "encantar", "polimorfia"].some(function(ef) { return tIn.indexOf(ef) !== -1; })) {
+nomesControleTotal.push(cObj.nome);
+}
+if (tIn.indexOf("silencio") !== -1) nomesSilencio.push(cObj.nome);
+if (tIn.indexOf("cegueira") !== -1) nomesCegueira.push(cObj.nome);
 tIn.forEach(function(t) { if (peso[t] !== undefined) peso[t] += mult; });
 });
 var aliadoTemPeel = false;
@@ -385,9 +394,30 @@ if (peso.cura_sustentada >= 1.5) {
 if (temTag("corta_cura")) saida.push(cardVerde("Corta-Cura Garantido", "Feridas Dolorosas ou Incendiar ativos."));
 else saida.push(cardVermelho("Falta Corta-Cura (Feridas Dolorosas)", "Inclua Lembrete Mortal, Morellonomicon, Serrespada ou Armadura de Espinhos."));
 }
-if (peso.cc_pesado >= 2) {
-if (temTag("anti_cc") || temTag("tenacidade")) saida.push(cardVerde("Resposta Anti-CC Ativa", "Tenacidade, Purificar ou Mercúrio prontos contra controle de grupo."));
-else saida.push(cardAmarelo("Alto Controle de Grupo Inimigo", "Considere Passos de Mercúrio, Purificar ou a runa Perseverança."));
+if (nomesArremesso.length >= 2) {
+saida.push(cardVermelho(
+"Alerta de Arremesso ao Ar (" + nomesArremesso.slice(0, 3).join(", ") + ")",
+"Arremesso ao ar NÃO é reduzido por Tenacidade (Passos de Mercúrio) nem removido por Purificar ou Bandana de Mercúrio. Use Estase (Zhonya) ou Escudo de Feitiço (Limiar da Noite / Véu da Banshee)."
+));
+}
+if (nomesSupressao.length >= 1) {
+saida.push(cardVermelho(
+"Alerta de Supressão (" + nomesSupressao.join(", ") + ")",
+"Supressão ignora Tenacidade e não sai com Purificar: apenas o encantamento Bandana de Mercúrio (ou Estase preventiva) quebra o efeito."
+));
+}
+if (nomesControleTotal.length >= 2) {
+if (temTag("anti_cc") || temTag("tenacidade")) {
+saida.push(cardVerde("Proteção Ativa contra Atordoar / Sono / Medo (" + nomesControleTotal.slice(0, 3).join(", ") + ")", "Tenacidade, Passos de Mercúrio ou Purificar reduzem e limpam esses efeitos."));
+} else {
+saida.push(cardAmarelo("Controle Total Inimigo (" + nomesControleTotal.slice(0, 3).join(", ") + ")", "Atordoar, dormir, medo, provocar, encantar ou polimorfia exigem Passos de Mercúrio (Tenacidade), Purificar ou runa Perseverança."));
+}
+}
+if (nomesSilencio.length >= 1 && ["sub_mago_burst", "sub_mago_dps", "sub_assassino_ad", "sub_adc_caster", "sub_samira_allin"].indexOf(sub) !== -1) {
+saida.push(cardAmarelo("Alerta de Silêncio (" + nomesSilencio.join(", ") + ")", "Silêncio impede você de conjurar habilidades e combos: mantenha distância ou use Bandana de Mercúrio / Véu da Banshee."));
+}
+if (nomesCegueira.length >= 1 && ["sub_critico", "sub_onhit", "sub_jhin_burst"].indexOf(sub) !== -1) {
+saida.push(cardAmarelo("Alerta de Cegueira (" + nomesCegueira.join(", ") + ")", "Cegueira anula seus ataques básicos durante o efeito: segure seu 4º tiro ou janela de ataques até o efeito acabar, ou use Bandana de Mercúrio."));
 }
 return saida;
 }
