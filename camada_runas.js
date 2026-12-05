@@ -184,159 +184,219 @@ var SPELLS_LISTA = [
 ];
 var slotAtivo = "essencial";
 var spellAtivo = 1;
-function fallback(nome) {
-var ini = (nomePt(nome) || "?").slice(0, 2).toUpperCase();
-var svg = "" + ini + "";
-return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-}
-function norm(s) {
-return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-}
-function buscarNoArquivo(grupoObj, nome) {
-if (!grupoObj) return null;
-if (grupoObj[nome]) return grupoObj[nome];
-var alvo = norm(nome);
-var k = Object.keys(grupoObj).find(function(x) { return norm(x) === alvo; });
-return k ? grupoObj[k] : null;
-}
-function urlSpell(nome) {
-if (window.CAMADA_DADOS_WR && window.CAMADA_DADOS_WR.imgSpell) {
-var uJson = window.CAMADA_DADOS_WR.imgSpell(nome);
-if (uJson) return uJson;
-}
-var db = (window.DADOS_WR_RUNAS && window.DADOS_WR_RUNAS.feiticos) ? window.DADOS_WR_RUNAS.feiticos : {};
-var item = buscarNoArquivo(db, nome);
-return (item && item.img) ? item.img : fallback(nome);
-}
-var ALIAS_WIKI_RUNA = {
-"Summon Aery": "Aery",
-"Glacial Augment": "Ice Overlord",
-"Legend: Alacrity": "Legend Alacrity",
-"Legend: Haste": "Legend Haste",
-"Legend: Bloodline": "Legend Bloodline",
-"Eyeball Collection": "Eyeball Collector",
-"Unshakeable": "Unflinching"
-};
-function urlRuna(nome) {
-var nomeWiki = ALIAS_WIKI_RUNA[nome] || nome;
-if (window.CAMADA_DADOS_WR && window.CAMADA_DADOS_WR.imgRuna) {
-var uJson = window.CAMADA_DADOS_WR.imgRuna(nomeWiki) || window.CAMADA_DADOS_WR.imgRuna(nome);
-if (uJson) return uJson;
-}
-var db = (window.DADOS_WR_RUNAS && window.DADOS_WR_RUNAS.runas) ? window.DADOS_WR_RUNAS.runas : {};
-var item = buscarNoArquivo(db, nomeWiki) || buscarNoArquivo(db, nome);
-return (item && item.img) ? item.img : fallback(nome);
-}
-function descRuna(nome) {
-if (DESCS_RUNAS_PT[nome]) return DESCS_RUNAS_PT[nome];
-return "Efeito passivo ativo durante a partida.";
-}
-function renderizar(containerId, tagsInimigas, campeaoAtual, onChange) {
-var el = document.getElementById(containerId);
-if (!el) return;
-var temBurst = (tagsInimigas || []).indexOf("mobilidade_burst") !== -1;
-var temCC = (tagsInimigas || []).filter(function(x) { return x === "controle_grupo"; }).length >= 2;
-var slots = [
-{ id: "essencial", label: "Essencial (Keystone)", val: sel.essencial },
-{ id: "slot1", label: nomePt(sel.arvoreP) + " • Slot 1", val: sel.slot1 },
-{ id: "slot2", label: nomePt(sel.arvoreP) + " • Slot 2", val: sel.slot2 },
-{ id: "slot3", label: nomePt(sel.arvoreP) + " • Slot 3", val: sel.slot3 },
-{ id: "secundaria", label: "Secundária (" + nomePt(sel.arvoreS) + ")", val: sel.secundaria }
-];
-var opcoes = [], titulo = "", sub = "";
-if (slotAtivo === "essencial") { titulo = "ESSENCIAL (RUNAS PRINCIPAIS)"; sub = "Os efeitos mais fortes da sua build"; opcoes = ESSENCIAIS; }
-else if (slotAtivo === "secundaria") { titulo = "SECUNDÁRIA — " + nomePt(sel.arvoreS).toUpperCase(); sub = ARVORES[sel.arvoreS].sub; var oS = ARVORES[sel.arvoreS]; opcoes = oS.slot1.concat(oS.slot2, oS.slot3); }
-else { titulo = nomePt(sel.arvoreP).toUpperCase() + " — " + slotAtivo.toUpperCase(); sub = ARVORES[sel.arvoreP].sub; opcoes = ARVORES[sel.arvoreP][slotAtivo]; }
-var leftHtml = "" +
-slots.map(function(s) {
-var on = slotAtivo === s.id;
-return "" +
-"" +
-"" + s.label.toUpperCase() + "" +
-"" + nomePt(s.val) + "";
-}).join("") + "";
-var arvBtns = Object.keys(ARVORES).map(function(a) {
-var ehSec = slotAtivo === "secundaria";
-var atualArv = ehSec ? sel.arvoreS : sel.arvoreP;
-var on = atualArv === a;
-return "" + nomePt(a) + "";
-}).join("");
-var atualNome = sel[slotAtivo];
-var optsHtml = "" +
-opcoes.map(function(op) {
-var on = atualNome === op;
-var rec = (op === "Bone Plating" && temBurst) || (op === "Perseverance" && temCC);
-return "" +
-"" +
-"" + nomePt(op) + "";
-}).join("") + "";
-var rightHtml = "" +
-"CAMINHO:" + arvBtns + "" +
-"" + titulo + "" +
-"" + sub + "" +
-optsHtml +
-"" + nomePt(atualNome) + ": " + descRuna(atualNome) + "" +
-"";
-var spHtml = "" +
-"FEITIÇOS (2):" +
-[1, 2].map(function(n) {
-var nm = n === 1 ? sel.spell1 : sel.spell2;
-var on = spellAtivo === n;
-return "" +
-"" + nomePt(nm) + "";
-}).join("") +
-SPELLS_LISTA.map(function(sp) {
-return "" + nomePt(sp) + "";
-}).join("") + "";
-el.innerHTML = "" +
-"" + leftHtml + rightHtml + "" + spHtml + "";
-el.querySelectorAll("img").forEach(function(img) {
-img.onerror = function() { this.onerror = null; this.src = fallback(this.alt || "RN"); };
+  function fallback(nome) {
+    var ini = (nomePt(nome) || "?").slice(0, 2).toUpperCase();
+    var svg = "<svg xmlns='http://w3.org' width='64' height='64'><circle cx='32' cy='32' r='30' fill='#132238' stroke='#f59e0b' stroke-width='3'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='#f59e0b' font-family='sans-serif' font-size='20' font-weight='bold'>" + ini + "</text></svg>";
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  }
+
+  function norm(s) {
+    return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+
+  function buscarNoArquivo(grupoObj, nome) {
+    if (!grupoObj) return null;
+    if (grupoObj[nome]) return grupoObj[nome];
+    var alvo = norm(nome);
+    var k = Object.keys(grupoObj).find(function(x) { return norm(x) === alvo; });
+    return k ? grupoObj[k] : null;
+  }
+
+  function urlSpell(nome) {
+    if (window.CAMADA_DADOS_WR && window.CAMADA_DADOS_WR.imgSpell) {
+      var uJson = window.CAMADA_DADOS_WR.imgSpell(nome);
+      if (uJson) return uJson;
+    }
+    var db = (window.DADOS_WR_RUNAS && window.DADOS_WR_RUNAS.feiticos) ? window.DADOS_WR_RUNAS.feiticos : {};
+    var item = buscarNoArquivo(db, nome);
+    return (item && item.img) ? item.img : fallback(nome);
+  }
+
+  var ALIAS_WIKI_RUNA = {
+    "Summon Aery": "Aery",
+    "Glacial Augment": "Ice Overlord",
+    "Legend: Alacrity": "Legend Alacrity",
+    "Legend: Haste": "Legend Haste",
+    "Legend: Bloodline": "Legend Bloodline",
+    "Eyeball Collection": "Eyeball Collector",
+    "Unshakeable": "Unflinching"
+  };
+
+  function urlRuna(nome) {
+    var nomeWiki = ALIAS_WIKI_RUNA[nome] || nome;
+    if (window.CAMADA_DADOS_WR && window.CAMADA_DADOS_WR.imgRuna) {
+      var uJson = window.CAMADA_DADOS_WR.imgRuna(nomeWiki) || window.CAMADA_DADOS_WR.imgRuna(nome);
+      if (uJson) return uJson;
+    }
+    var db = (window.DADOS_WR_RUNAS && window.DADOS_WR_RUNAS.runas) ? window.DADOS_WR_RUNAS.runas : {};
+    var item = buscarNoArquivo(db, nomeWiki) || buscarNoArquivo(db, nome);
+    return (item && item.img) ? item.img : fallback(nome);
+  }
+
+  function descRuna(nome) {
+    return DESCS_RUNAS_PT[nome] || "Efeito passivo ativo durante a partida.";
+  }
+
+  function criarEl(tag, css, texto) {
+    var e = document.createElement(tag);
+    if (css) e.style.cssText = css;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+
+  function renderizar(containerId, tagsInimigas, campeaoAtual, onChange) {
+    var el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = "";
+
+    var temBurst = (tagsInimigas || []).indexOf("mobilidade_burst") !== -1;
+    var temCC = (tagsInimigas || []).filter(function(x) { return x === "controle_grupo"; }).length >= 2;
+
+    var wrap = criarEl("div", "border:1px solid #1e293b;border-radius:10px;overflow:hidden;background:#0c1726;margin-bottom:12px;");
+    var topo = criarEl("div", "display:flex;flex-wrap:wrap;");
+
+    // Coluna Esquerda (Slots)
+    var left = criarEl("div", "width:225px;background:#09111e;border-right:1px solid #1e293b;padding:10px;flex-shrink:0;box-sizing:border-box;");
+    var slots = [
+      { id: "essencial", label: "Essencial (Keystone)", val: sel.essencial },
+      { id: "slot1", label: nomePt(sel.arvoreP) + " • Slot 1", val: sel.slot1 },
+      { id: "slot2", label: nomePt(sel.arvoreP) + " • Slot 2", val: sel.slot2 },
+      { id: "slot3", label: nomePt(sel.arvoreP) + " • Slot 3", val: sel.slot3 },
+      { id: "secundaria", label: "Secundária (" + nomePt(sel.arvoreS) + ")", val: sel.secundaria }
+    ];
+
+    slots.forEach(function(s) {
+      var on = slotAtivo === s.id;
+      var card = criarEl("div", "display:flex;align-items:center;gap:8px;padding:7px;border-radius:7px;margin-bottom:6px;cursor:pointer;background:" + (on ? "#132238" : "#0f1b33") + ";border:" + (on ? "2px solid #f59e0b" : "1px solid #1e293b") + ";");
+      var img = criarEl("img", "width:32px;height:32px;border-radius:50%;flex-shrink:0;");
+      img.referrerPolicy = "no-referrer";
+      img.alt = nomePt(s.val);
+      img.src = urlRuna(s.val);
+      img.onerror = function() { this.onerror = null; this.src = fallback(s.val); };
+
+      var info = criarEl("div");
+      info.appendChild(criarEl("div", "font-size:0.62rem;color:#94a3b8;font-weight:700;", s.label.toUpperCase()));
+      info.appendChild(criarEl("div", "font-size:0.78rem;color:#f59e0b;font-weight:800;", nomePt(s.val)));
+
+      card.appendChild(img);
+      card.appendChild(info);
+      card.onclick = function() { slotAtivo = s.id; renderizar(containerId, tagsInimigas, campeaoAtual, onChange); };
+      left.appendChild(card);
+    });
+
+    // Coluna Direita (Caminhos + Opcoes + Descricao)
+    var right = criarEl("div", "flex:1;min-width:260px;padding:14px;color:#fff;box-sizing:border-box;");
+    var linhaCaminho = criarEl("div", "display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;");
+    linhaCaminho.appendChild(criarEl("span", "font-size:0.72rem;color:#94a3b8;font-weight:800;", "CAMINHO:"));
+
+    Object.keys(ARVORES).forEach(function(a) {
+      var ehSec = slotAtivo === "secundaria";
+      var atualArv = ehSec ? sel.arvoreS : sel.arvoreP;
+      var on = atualArv === a;
+      var btn = criarEl("button", "background:" + (on ? "#f59e0b" : "#0f1b33") + ";color:" + (on ? "#000" : "#cbd5e1") + ";border:1px solid #334155;padding:5px 10px;border-radius:5px;font-size:0.74rem;font-weight:800;cursor:pointer;", nomePt(a));
+      btn.type = "button";
+      btn.onclick = function() {
+        var outras = Object.keys(ARVORES).filter(function(x) { return x !== a; });
+        var sorteada = outras[Math.floor(Math.random() * outras.length)];
+        if (slotAtivo === "secundaria") {
+          sel.arvoreS = a;
+          sel.secundaria = ARVORES[a].slot2[0];
+          if (sel.arvoreP === a) {
+            sel.arvoreP = sorteada;
+            sel.slot1 = ARVORES[sorteada].slot1[0];
+            sel.slot2 = ARVORES[sorteada].slot2[0];
+            sel.slot3 = ARVORES[sorteada].slot3[0];
+          }
+        } else {
+          sel.arvoreP = a;
+          sel.slot1 = ARVORES[a].slot1[0];
+          sel.slot2 = ARVORES[a].slot2[0];
+          sel.slot3 = ARVORES[a].slot3[0];
+          if (slotAtivo === "essencial") slotAtivo = "slot1";
+          if (sel.arvoreS === a) {
+            sel.arvoreS = sorteada;
+            sel.secundaria = ARVORES[sorteada].slot2[0];
+          }
+        }
+        renderizar(containerId, tagsInimigas, campeaoAtual, onChange);
+      };
+      linhaCaminho.appendChild(btn);
+    });
+    right.appendChild(linhaCaminho);
+
+    var opcoes = [], titulo = "", sub = "";
+    if (slotAtivo === "essencial") { titulo = "ESSENCIAL (RUNAS PRINCIPAIS)"; sub = "Os efeitos mais fortes da sua build"; opcoes = ESSENCIAIS; }
+    else if (slotAtivo === "secundaria") { titulo = "SECUNDÁRIA — " + nomePt(sel.arvoreS).toUpperCase(); sub = ARVORES[sel.arvoreS].sub; var oS = ARVORES[sel.arvoreS]; opcoes = oS.slot1.concat(oS.slot2, oS.slot3); }
+    else { titulo = nomePt(sel.arvoreP).toUpperCase() + " — " + slotAtivo.toUpperCase(); sub = ARVORES[sel.arvoreP].sub; opcoes = ARVORES[sel.arvoreP][slotAtivo]; }
+
+    right.appendChild(criarEl("div", "font-size:0.84rem;color:#f59e0b;font-weight:800;", titulo));
+    right.appendChild(criarEl("div", "font-size:0.72rem;color:#94a3b8;margin-bottom:10px;", sub));
+
+    var gradeOpts = criarEl("div", "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;");
+    var atualNome = sel[slotAtivo];
+
+    opcoes.forEach(function(op) {
+      var on = atualNome === op;
+      var rec = (op === "Bone Plating" && temBurst) || (op === "Perseverance" && temCC);
+      var boxOp = criarEl("div", "width:88px;padding:8px 4px;background:" + (on ? "#1e293b" : "#09111e") + ";border:" + (on ? "2px solid #f59e0b" : (rec ? "2px solid #16a34a" : "1px solid #1e293b")) + ";border-radius:8px;text-align:center;cursor:pointer;box-sizing:border-box;");
+      var imgOp = criarEl("img", "width:38px;height:38px;border-radius:50%;display:block;margin:0 auto 4px;");
+      imgOp.referrerPolicy = "no-referrer";
+      imgOp.alt = nomePt(op);
+      imgOp.src = urlRuna(op);
+      imgOp.onerror = function() { this.onerror = null; this.src = fallback(op); };
+
+      boxOp.appendChild(imgOp);
+      boxOp.appendChild(criarEl("div", "font-size:0.68rem;font-weight:700;color:#fff;line-height:1.2;", nomePt(op)));
+      boxOp.onclick = function() { sel[slotAtivo] = op; if (onChange) onChange(); else renderizar(containerId, tagsInimigas, campeaoAtual, onChange); };
+      gradeOpts.appendChild(boxOp);
+    });
+    right.appendChild(gradeOpts);
+
+    var caixaDesc = criarEl("div", "background:#09111e;border:1px solid #1e293b;border-radius:6px;padding:10px;font-size:0.78rem;color:#cbd5e1;line-height:1.4;");
+    var strongDesc = criarEl("strong", "color:#f59e0b;", nomePt(atualNome) + ": ");
+    caixaDesc.appendChild(strongDesc);
+    caixaDesc.appendChild(document.createTextNode(descRuna(atualNome)));
+    right.appendChild(caixaDesc);
+
+    topo.appendChild(left);
+    topo.appendChild(right);
+    wrap.appendChild(topo);
+
+    // Barra Inferior (Feiticos)
+    var spBar = criarEl("div", "background:#09111e;border-top:1px solid #1e293b;padding:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;");
+    spBar.appendChild(criarEl("span", "font-size:0.74rem;font-weight:800;color:#f59e0b;", "FEITIÇOS (2):"));
+
+    [1, 2].forEach(function(n) {
+      var nm = n === 1 ? sel.spell1 : sel.spell2;
+      var on = spellAtivo === n;
+      var spSlot = criarEl("div", "display:inline-flex;align-items:center;gap:6px;background:#132238;padding:5px 10px;border-radius:6px;border:" + (on ? "2px solid #f59e0b" : "1px solid #334155") + ";cursor:pointer;color:#fff;font-weight:800;font-size:0.78rem;");
+      var imgSp = criarEl("img", "width:24px;height:24px;border-radius:4px;");
+      imgSp.referrerPolicy = "no-referrer";
+      imgSp.alt = nomePt(nm);
+      imgSp.src = urlSpell(nm);
+imgSp.onerror = function() { this.onerror = null; this.src = fallback(nm); };
+spSlot.appendChild(imgSp);
+spSlot.appendChild(criarEl("span", "", nomePt(nm)));
+spSlot.onclick = function() { spellAtivo = n; renderizar(containerId, tagsInimigas, campeaoAtual, onChange); };
+spBar.appendChild(spSlot);
 });
-el.querySelectorAll("[data-r-slot]").forEach(function(b) { b.onclick = function() { slotAtivo = this.getAttribute("data-r-slot"); renderizar(containerId, tagsInimigas, campeaoAtual, onChange); }; });
-el.querySelectorAll("[data-r-arv]").forEach(function(b) {
-b.onclick = function() {
-var nova = this.getAttribute("data-r-arv");
-var outras = Object.keys(ARVORES).filter(function(x) { return x !== nova; });
-var sorteada = outras[Math.floor(Math.random() * outras.length)];
-if (slotAtivo === "secundaria") {
-sel.arvoreS = nova;
-sel.secundaria = ARVORES[nova].slot2[0];
-if (sel.arvoreP === nova) {
-sel.arvoreP = sorteada;
-sel.slot1 = ARVORES[sorteada].slot1[0];
-sel.slot2 = ARVORES[sorteada].slot2[0];
-sel.slot3 = ARVORES[sorteada].slot3[0];
-}
-} else {
-sel.arvoreP = nova;
-sel.slot1 = ARVORES[nova].slot1[0];
-sel.slot2 = ARVORES[nova].slot2[0];
-sel.slot3 = ARVORES[nova].slot3[0];
-if (slotAtivo === "essencial") slotAtivo = "slot1";
-if (sel.arvoreS === nova) {
-sel.arvoreS = sorteada;
-sel.secundaria = ARVORES[sorteada].slot2[0];
-}
-}
-renderizar(containerId, tagsInimigas, campeaoAtual, onChange);
-};
-});
-el.querySelectorAll("[data-r-pick]").forEach(function(b) { b.onclick = function() { sel[slotAtivo] = this.getAttribute("data-r-pick"); if (onChange) onChange(); else renderizar(containerId, tagsInimigas, campeaoAtual, onChange); }; });
-el.querySelectorAll("[data-s-slot]").forEach(function(b) { b.onclick = function() { spellAtivo = Number(this.getAttribute("data-s-slot")); renderizar(containerId, tagsInimigas, campeaoAtual, onChange); }; });
-el.querySelectorAll("[data-s-pick]").forEach(function(b) {
-b.onclick = function() {
-var escolhido = this.getAttribute("data-s-pick");
+SPELLS_LISTA.forEach(function(sp) {
+var btnSp = criarEl("button", "background:#0f1b33;color:#cbd5e1;border:1px solid #334155;padding:4px 8px;border-radius:4px;font-size:0.72rem;font-weight:700;cursor:pointer;", nomePt(sp));
+btnSp.type = "button";
+btnSp.onclick = function() {
 if (spellAtivo === 1) {
-if (sel.spell2 === escolhido) sel.spell2 = sel.spell1;
-sel.spell1 = escolhido;
+if (sel.spell2 === sp) sel.spell2 = sel.spell1;
+sel.spell1 = sp;
 } else {
-if (sel.spell1 === escolhido) sel.spell1 = sel.spell2;
-sel.spell2 = escolhido;
+if (sel.spell1 === sp) sel.spell1 = sel.spell2;
+sel.spell2 = sp;
 }
 if (onChange) onChange(); else renderizar(containerId, tagsInimigas, campeaoAtual, onChange);
 };
+spBar.appendChild(btnSp);
 });
+wrap.appendChild(spBar);
+el.appendChild(wrap);
 }
 return { renderizar: renderizar, estado: function() { return sel; } };
 })();
