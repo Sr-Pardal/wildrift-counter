@@ -176,15 +176,81 @@ if (res[0]) { try { localStorage.setItem(CACHE_KEY, res[0]); } catch (e) {} }
 construirLista(txt, res[1]);
 if (typeof window.atualizarPainelTatico === "function") window.atualizarPainelTatico();
 });
-return {
-itens: function() { return LISTA_ITENS; },
-arvoresRunas: function() { return {}; },
-feiticos: function() { return []; },
-carregarManual: function(txt) { construirLista(txt || salvoTxt, null); },
-mapaEn: function() {
-var inv = {};
-Object.keys(NOMES_PT).forEach(function(en) { inv[NOMES_PT[en].toLowerCase()] = en; });
-return inv;
-}
-};
+  var CACHE_DESC_KEY = "rift_desc_itens_wiki_v1";
+  var CACHE_DESC = {};
+  try { CACHE_DESC = JSON.parse(localStorage.getItem(CACHE_DESC_KEY) || "{}"); } catch (e) {}
+
+  function buscarDescWiki(itemObj) {
+    if (!itemObj || !itemObj.nomeEn) return;
+    var nomeEn = itemObj.nomeEn;
+
+    if (CACHE_DESC[nomeEn]) {
+      itemObj.desc = CACHE_DESC[nomeEn].desc;
+      if (CACHE_DESC[nomeEn].preco) itemObj.preco = CACHE_DESC[nomeEn].preco;
+      return;
+    }
+
+    if (itemObj._buscando) return;
+    itemObj._buscando = true;
+
+    var pagina = "WR:" + nomeEn.trim().replace(/\s+/g, "_");
+    var url = "https://leagueoflegends.com" + encodeURIComponent(pagina) + "&prop=text&format=json&origin=*";
+
+    fetch(url)
+      .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function(json) {
+        var html = json && json.parse && json.parse.text && json.parse.text["*"];
+        if (!html) return;
+
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var infobox = doc.querySelector(".infobox, aside, table");
+        if (!infobox) return;
+
+        var linhas = (infobox.innerText || "").split("\n").map(function(l) { return l.trim(); }).filter(Boolean);
+        var precoAchado = "";
+        var statusEPassivas = [];
+
+        linhas.forEach(function(l) {
+          if (!precoAchado && /^\d{3,4}$/.test(l)) precoAchado = l;
+          else if (/^(\+\d+|UNIQUE|PASSIVE|ACTIVE|Stats|Effects)/i.test(l) || l.length > 25) {
+            if (!/^(Recipe|Builds|Item|Tier|Cost|Sell|Limitations)/i.test(l)) {
+              statusEPassivas.push(l);
+            }
+          }
+        });
+
+        if (statusEPassivas.length > 0) {
+          var descFinal = statusEPassivas.slice(0, 6).join(" | ");
+          itemObj.desc = descFinal;
+          if (precoAchado) itemObj.preco = precoAchado;
+          CACHE_DESC[nomeEn] = { desc: descFinal, preco: precoAchado };
+          try { localStorage.setItem(CACHE_DESC_KEY, JSON.stringify(CACHE_DESC)); } catch (e) {}
+          if (typeof window.atualizarPainelTatico === "function") window.atualizarPainelTatico();
+        }
+      })
+      .catch(function() {});
+  }
+
+  return {
+    itens: function() {
+      LISTA_ITENS.forEach(function(it) {
+        if (CACHE_DESC[it.nomeEn]) {
+          it.desc = CACHE_DESC[it.nomeEn].desc;
+          if (CACHE_DESC[it.nomeEn].preco) it.preco = CACHE_DESC[it.nomeEn].preco;
+        } else if (it.desc.indexOf("Item oficial do patch atual") === 0) {
+          buscarDescWiki(it);
+        }
+      });
+      return LISTA_ITENS;
+    },
+    arvoresRunas: function() { return {}; },
+    feiticos: function() { return []; },
+    carregarManual: function(txt) { construirLista(txt || salvoTxt, null); },
+    mapaEn: function() {
+      var inv = {};
+      Object.keys(NOMES_PT).forEach(function(en) { inv[NOMES_PT[en].toLowerCase()] = en; });
+      return inv;
+    }
+  };
 })();
+
