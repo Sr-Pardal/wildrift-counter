@@ -134,38 +134,38 @@ window.CAMADA_RUNAS = (function() {
     "Barrier": "Protege seu Campeão com um Escudo temporário que absorve grande quantidade de dano.",
     "Exhaust": "Exaure o Campeão inimigo alvo, reduzindo drasticamente sua Velocidade de Movimento e o dano causado por ele.",
     "Heal": "Restaura Vida e concede Velocidade de Movimento para você e o aliado mais ferido próximo.",
-"Ghost": "Concede grande aumento de Velocidade de Movimento e permite atravessar unidades por vários segundos.",
-"Cleanse": "Remove imediatamente todos os efeitos de Controle de Grupo e penalidades de feitiços, concedendo Tenacidade logo em seguida.",
-"Smite": "Causa dano verdadeiro a monstros da selva ou tropas, restaurando Vida.",
-"Teleport": "Após canalizar por alguns segundos, teletransporta seu Campeão para uma torre, tropa ou sentinela aliada."
-};
-function nomePt(en) {
-return NOMES_RUNAS_PT[en] || en;
-}
-var sel = {
-essencial: "Empowerment",
-arvoreP: "Domination", slot1: "Cheap Shot", slot2: "Chain Assault", slot3: "Eyeball Collection",
-arvoreS: "Resolve", secundaria: "Bone Plating",
-spell1: "Flash", spell2: "Barrier"
-};
-var ESSENCIAIS = [
-"Electrocute", "Dark Harvest", "Empowerment", "Lethal Tempo", "Fleet Footwork",
-"Conqueror", "Grasp of the Undying", "Guardian", "Summon Aery", "Arcane Comet",
-"Phase Rush", "First Strike", "Glacial Augment"
-];
-var ARVORES = {
-"Precision": {
-sub: "Ataques aprimorados e dano sustentado",
-slot1: ["Brutal", "Triumph", "Battle Zeal"],
-slot2: ["Last Stand", "Cut Down", "Coup de Grace"],
-slot3: ["Legend: Alacrity", "Legend: Haste", "Legend: Bloodline"]
-},
-"Domination": {
-sub: "Dano explosivo e acesso ao alvo",
-slot1: ["Cheap Shot", "Sudden Impact", "Empowered Attack"],
-slot2: ["Chain Assault", "Tyrant", "Hubris"],
-slot3: ["Eyeball Collection", "Relentless Hunter", "Zombie Ward"]
-},
+    "Ghost": "Concede grande aumento de Velocidade de Movimento e permite atravessar unidades por vários segundos.",
+    "Cleanse": "Remove imediatamente todos os efeitos de Controle de Grupo e penalidades de feitiços, concedendo Tenacidade logo em seguida.",
+    "Smite": "Causa dano verdadeiro a monstros da selva ou tropas, restaurando Vida.",
+    "Teleport": "Após canalizar por alguns segundos, teletransporta seu Campeão para uma torre, tropa ou sentinela aliada."
+    };
+    function nomePt(en) {
+    return NOMES_RUNAS_PT[en] || en;
+    }
+    var sel = {
+    essencial: "Empowerment",
+    arvoreP: "Domination", slot1: "Cheap Shot", slot2: "Chain Assault", slot3: "Eyeball Collection",
+    arvoreS: "Resolve", secundaria: "Bone Plating",
+    spell1: "Flash", spell2: "Barrier"
+    };
+    var ESSENCIAIS = [
+    "Electrocute", "Dark Harvest", "Empowerment", "Lethal Tempo", "Fleet Footwork",
+    "Conqueror", "Grasp of the Undying", "Guardian", "Summon Aery", "Arcane Comet",
+    "Phase Rush", "First Strike", "Glacial Augment"
+    ];
+    var ARVORES = {
+    "Precision": {
+    sub: "Ataques aprimorados e dano sustentado",
+    slot1: ["Brutal", "Triumph", "Battle Zeal"],
+    slot2: ["Last Stand", "Cut Down", "Coup de Grace"],
+    slot3: ["Legend: Alacrity", "Legend: Haste", "Legend: Bloodline"]
+    },
+    "Domination": {
+    sub: "Dano explosivo e acesso ao alvo",
+    slot1: ["Cheap Shot", "Sudden Impact", "Empowered Attack"],
+    slot2: ["Chain Assault", "Tyrant", "Hubris"],
+    slot3: ["Eyeball Collection", "Relentless Hunter", "Zombie Ward"]
+    },
 "Resolve": {
 sub: "Durabilidade e controle de grupo",
 slot1: ["Demolish", "Font of Life", "Courage of the Colossus", "Unshakeable"],
