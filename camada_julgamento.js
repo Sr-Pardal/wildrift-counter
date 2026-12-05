@@ -1,35 +1,14 @@
 window.CAMADA_JULGAMENTO = (function() {
-  var TAGS_RUNAS_SPELLS = {
-    "Empowerment": ["dano_sustentado", "atirador_dps", "lutador_dps"],
-    "Lethal Tempo": ["velocidade_ataque", "atirador_dps", "critico"],
-    "Conqueror": ["lutador_dps", "dano_sustentado", "cura_sustentada"],
-    "Fleet Footwork": ["mobilidade", "sustento_rota", "atirador_dps"],
-    "Electrocute": ["burst_assassino", "dano_explosivo"],
-    "Dark Harvest": ["burst_assassino", "escala_tardia"],
-    "Grasp of the Undying": ["tanque_pesado", "lutador_dps", "vida_extra"],
-    "Guardian": ["suporte_encantador", "escudo_massivo", "anti_burst"],
-    "Summon Aery": ["suporte_encantador", "poke", "escudo_massivo"],
-    "Arcane Comet": ["poke", "dano_magico"],
-    "Phase Rush": ["mobilidade", "anti_cc"],
-    "First Strike": ["ouro_extra", "burst_assassino"],
-    "Glacial Augment": ["cc_pesado", "suporte_encantador"],
-    "Bone Plating": ["anti_burst"],
-    "Perseverance": ["anti_cc", "tenacidade"],
-    "Nullifying Orb": ["anti_burst", "escudo"],
-    "Second Wind": ["sustento_rota"],
-    "Overgrowth": ["vida_extra", "tanque_pesado"],
-    "Cut Down": ["anti_tanque"],
-    "Last Stand": ["lutador_dps"],
-    "Coup de Grace": ["burst_assassino"],
-    "Flash": ["mobilidade", "flash"],
-    "Barrier": ["anti_burst", "escudo", "anti_execucao"],
-    "Exhaust": ["anti_burst", "anti_execucao"],
-    "Cleanse": ["anti_cc"],
-    "Ignite": ["corta_cura", "dano_explosivo"],
-    "Heal": ["sustento_rota", "mobilidade"],
-    "Ghost": ["mobilidade", "lutador_dps"],
-    "Smite": ["selva"],
-    "Teleport": ["pressao_mapa"]
+  var NOMES_SUB = {
+    "sub_critico": "Atirador Crítico",
+    "sub_onhit": "Atirador On-Hit (Efeito ao Contato)",
+    "sub_adc_caster": "Atirador Caster (Habilidades)",
+    "sub_mago_burst": "Mago Explosivo / Assassino AP",
+    "sub_mago_dps": "Mago de Batalha / Dano Contínuo",
+    "sub_assassino_ad": "Assassino AD (Letalidade)",
+    "sub_bruiser": "Lutador Bruiser (Híbrido Dano + Resistência)",
+    "sub_peel": "Suporte Peel / Encantador (Cura e Escudo)",
+    "sub_tanque": "Tanque Vanguarda / Iniciador"
   };
 
   function cardPreto(titulo, texto) {
@@ -45,7 +24,7 @@ window.CAMADA_JULGAMENTO = (function() {
     return { bg: "#ecfdf5", c: "#16a34a", t: "#14532d", h: "✅ " + titulo, b: texto };
   }
 
-  function avaliar(campeaoAtual, build, inimigos, tagsInim, estadoR) {
+  function avaliar(campeaoAtual, build, inimigos, tagsInim, estadoR, aliados) {
     var saida = [];
     if (!campeaoAtual) return saida;
 
@@ -53,27 +32,26 @@ window.CAMADA_JULGAMENTO = (function() {
     var qtdItens = Array.isArray(build) ? build.length : 0;
     if (qtdInimigos === 0 && qtdItens === 0) return saida;
 
-    var classe = String(campeaoAtual.classe || "Lutador");
-    var classeLow = classe.toLowerCase();
-    var tagsAliado = (window.CAMADA_TAGS && window.CAMADA_TAGS.analisar)
-      ? window.CAMADA_TAGS.analisar(campeaoAtual)
-      : [];
+    var sub = (window.CAMADA_TAGS && window.CAMADA_TAGS.subgenero)
+      ? window.CAMADA_TAGS.subgenero(campeaoAtual)
+      : "sub_bruiser";
+    var nomeSub = NOMES_SUB[sub] || sub;
+    var nomeLow = String(campeaoAtual.nome || "").toLowerCase();
+    var ehFragil = ["sub_critico", "sub_onhit", "sub_adc_caster", "sub_mago_burst", "sub_assassino_ad", "sub_peel"].indexOf(sub) !== -1;
 
-    var ehAtirador = classeLow.indexOf("atirador") !== -1 || tagsAliado.indexOf("atirador_dps") !== -1;
-    var ehMago = classeLow.indexOf("mago") !== -1;
-    var ehAssassino = classeLow.indexOf("assassino") !== -1;
-    var ehLutador = classeLow.indexOf("lutador") !== -1;
-    var ehTanque = classeLow.indexOf("tanque") !== -1;
-    var ehSuporte = classeLow.indexOf("suporte") !== -1;
-    var ehFragil = ehAtirador || ehMago || ehAssassino || tagsAliado.indexOf("fragil_sem_escape") !== -1;
-    var ehCritico = tagsAliado.indexOf("critico") !== -1;
-
-    // 1. Analise de Sinergia de Dano vs Desperdicio de Ouro na Build
+    // 1. Separa Bota dos Itens Fechados na Ordem Exata da Previa
     var tagsItens = [];
-    var itensComSinergia = 0;
-    var itensErrados = 0;
+    var itensSemBota = [];
     var ptsDefInteligente = 0;
-    var itensTanquePuro = 0;
+    var qtdTanquePuro = 0;
+    var qtdDanoAP = 0;
+    var qtdCritico = 0;
+    var qtdOnHit = 0;
+    var qtdBruiser = 0;
+    var qtdPeel = 0;
+    var temItemAS = false;
+    var botaEquip = "";
+    var botaTipo = "";
 
     (build || []).forEach(function(it) {
       if (!it) return;
@@ -81,189 +59,296 @@ window.CAMADA_JULGAMENTO = (function() {
       tIt.forEach(function(t) { tagsItens.push(t); });
       var n = (it.nomeEn || it.nome || "").toLowerCase();
       var cats = (it.cats || "").toLowerCase();
+      var desc = (it.desc || "").toLowerCase();
 
-      var temAD = tIt.indexOf("ad") !== -1 || cats.indexOf("atirador") !== -1 || cats.indexOf("lutador") !== -1 || cats.indexOf("assassino") !== -1;
-      var temAP = tIt.indexOf("ap") !== -1 || cats.indexOf("mágico") !== -1;
-      var ehDefPura = /(warmog|heartsteel|coracao de aco|thornmail|espinhos|sunfire|egide|randuin|frozen heart|coracao congelado)/.test(n);
+      var ehBota = cats.indexOf("botas") !== -1 || /(boots|greaves|treads|steelcaps|advance|crushers|lucidity|shoes|botas|grevas|passos|avanco|esmagadores|sapatos|lucidez)/.test(n);
+      if (ehBota) {
+        botaEquip = it.nome;
+        if (/(steelcaps|armored advance|galvanizadas|avanco)/.test(n)) botaTipo = "armor";
+        else if (/(mercury|chainlaced|mercurio|esmagadores)/.test(n)) botaTipo = "mr";
+        else botaTipo = "ofensiva";
+      } else {
+        itensSemBota.push(it);
+      }
+
+      var ehDefPura = /(warmog|heartsteel|coracao de aco|thornmail|espinhos|sunfire|egide|randuin|frozen heart|coracao congelado|rookern|despair|radiance|twinguard)/.test(n);
       var ehDefHibrida = /(shieldbow|arco-escudo|guardian|anjo|zhonya|stasis|estase|maw|mandibula|sterak|wit's end|limite da razao|death's dance|danca da morte|edge of night|limiar|crown|coroa da rainha|banshee)/.test(n);
 
-      if (ehDefPura) {
-        itensTanquePuro++;
-        tagsItens.push("tanque_puro");
-      }
-      if (ehDefHibrida) {
-        ptsDefInteligente += 2;
-        tagsItens.push("item_def_sinergia", "anti_burst", "anti_execucao");
-      }
-      if (/(steelcaps|galvanizadas|mercury|mercurio|immortal treads|imortais)/.test(n)) {
-        ptsDefInteligente += 1;
-        tagsItens.push("bota_defensiva");
-      }
+      if (desc.indexOf("velocidade de ataque") !== -1 || /(ruined|phantom|runaan|firecannon|nashor|wit|terminus|berserker|gunmetal|guinsoo|wildarrows)/.test(n)) temItemAS = true;
+      if (ehDefPura) { qtdTanquePuro++; tagsItens.push("tanque_puro"); }
+      if (ehDefHibrida) { ptsDefInteligente += 2; tagsItens.push("item_def_sinergia", "anti_burst", "anti_execucao"); }
+      if (botaTipo === "armor" || botaTipo === "mr") { ptsDefInteligente += 1; }
 
-      // Verifica se o item tem sinergia real com a classe do usuario
-      if (ehAtirador) {
-        if (temAD || ehDefHibrida || cats.indexOf("botas") !== -1) itensComSinergia++;
-        else itensErrados++;
-      } else if (ehMago) {
-        if (temAP || ehDefHibrida || cats.indexOf("botas") !== -1) itensComSinergia++;
-        else itensErrados++;
-      } else if (ehAssassino) {
-        if (temAD || temAP || ehDefHibrida || cats.indexOf("botas") !== -1) itensComSinergia++;
-        else itensErrados++;
-      } else if (ehLutador) {
-        if (temAD || ehDefHibrida || ehDefPura || cats.indexOf("botas") !== -1) itensComSinergia++;
-        else itensErrados++;
-      } else if (ehTanque || ehSuporte) {
-        itensComSinergia++;
-      }
+      if (desc.indexOf("chance de acerto crítico") !== -1 || /(infinity edge|gume|wildarrows|yun tal|collector|coletora|phantom|runaan|firecannon|reaver|colhedor|navori|shieldbow|galeforce)/.test(n)) qtdCritico++;
+      if (/(ruined|rei destru|guinsoo|terminus|wit's end|limite da razao|nashor|kraken)/.test(n)) qtdOnHit++;
+      if (/(trinity|trindade|cleaver|cutelo|sunderer|ruptor|sundered sky|ceu dividido|sterak|death's dance|danca da morte|shojin|titanic|hullbreaker|hexplate)/.test(n)) qtdBruiser++;
+      if (/(harmonic|eco harmonico|ardent|turibulo|flowing|aquafluxo|redemption|redencao|locket|medalhao|mikael|helia|diadem|circlet|dawncore|mandate)/.test(n)) qtdPeel++;
 
+      if (tIt.indexOf("ap") !== -1 || cats.indexOf("mágico") !== -1) qtdDanoAP++;
       if (/(ruined|liandry|sunderer|eclipse|heartsteel|rei destru|tormento)/.test(n)) tagsItens.push("dano_vida_max");
-      if (/(mercury|mercurio|immortal treads|imortais|quicksilver)/.test(n)) tagsItens.push("anti_cc");
+      if (/(mercury|chainlaced|mercurio|immortal treads|imortais|quicksilver)/.test(n)) tagsItens.push("anti_cc");
       if (/(mortal|lembrete|morello|chempunk|serrespada|thornmail|espinhos)/.test(n)) tagsItens.push("corta_cura");
       if (/(serpent|serpente|oceanid|tridente)/.test(n)) tagsItens.push("quebra_escudo");
       if (/(gume|infinity edge)/.test(n)) tagsItens.push("gume");
       if (/(rabadon|capuz da morte)/.test(n)) tagsItens.push("rabadon");
-      if (/(randuin|steelcaps|galvanizadas|frozen heart|coracao congelado|thornmail|espinhos)/.test(n)) tagsItens.push("anti_critico");
+      if (/(liandry|tormento)/.test(n)) tagsItens.push("liandry");
+      if (/(randuin|steelcaps|armored advance|galvanizadas|frozen heart|coracao congelado|thornmail|espinhos)/.test(n)) tagsItens.push("anti_critico");
       if (/(warmog|heartsteel|coracao de aco)/.test(n)) tagsItens.push("vida_pura");
     });
 
-    // 2. Runas e Feiticos
-    var st = estadoR || (window.CAMADA_RUNAS && window.CAMADA_RUNAS.estado ? window.CAMADA_RUNAS.estado() : {});
-    var escolhasRS = [st.essencial, st.slot1, st.slot2, st.slot3, st.secundaria, st.spell1, st.spell2];
-    var tagsRunasSpells = [];
-    escolhasRS.forEach(function(nome) {
-      (TAGS_RUNAS_SPELLS[nome] || []).forEach(function(t) {
-        if (tagsRunasSpells.indexOf(t) === -1) tagsRunasSpells.push(t);
-      });
+    // 2. VALIDACAO ESTRITA DA ORDEM DE COMPRA (TIMING / CAUSA E EFEITO)
+    var erroOrdem = false;
+    var criticosAntesDoGume = 0;
+
+    itensSemBota.forEach(function(it, idx) {
+      var n = (it.nomeEn || it.nome || "").toLowerCase();
+      var desc = (it.desc || "").toLowerCase();
+      var ehCrit = desc.indexOf("chance de acerto crítico") !== -1 || /(wildarrows|yun tal|collector|coletora|phantom|runaan|firecannon|reaver|colhedor|navori|shieldbow|galeforce|stormrazor|dominik|mortal)/.test(n);
+
+      if (/(infinity edge|gume do infinito)/.test(n)) {
+        if (criticosAntesDoGume < 1) {
+          erroOrdem = true;
+          saida.push(cardVermelho(
+            "Ordem Errada: Gume do Infinito Muito Cedo (" + (idx + 1) + "º item)",
+            "Não se faz Gume do Infinito sem ter 1 a 2 itens de crítico antes dele. Faça primeiro Flechas Selvagens de Yun Tal, Colhedor de Essência, A Coletora ou Espada do Rei Destruído."
+          ));
+        }
+      } else if (ehCrit) {
+        criticosAntesDoGume++;
+      }
+
+      if (/(yun tal|wildarrows|flechas selvagens)/.test(n) && idx > 0) {
+        erroOrdem = true;
+        saida.push(cardVermelho(
+          "Ordem Errada: Flechas Selvagens de Yun Tal de " + (idx + 1) + "º Item",
+          "Flechas Selvagens de Yun Tal precisa estacar crítico cedo: ou faz de 1º item fechado (logo após a bota), ou não compra para não atrasar seu pico de poder."
+        ));
+      }
+      if (/(essence reaver|colhedor de essencia)/.test(n) && idx > 0) {
+        erroOrdem = true;
+        saida.push(cardVermelho(
+          "Ordem Errada: Colhedor de Essência Tarde (" + (idx + 1) + "º item)",
+          "Colhedor de Essência depende da efetividade inicial de rota/habilidades: ou faz de 1º item fechado, ou não compra."
+        ));
+      }
+      if (/(manamune|archangel|arcanjo|winter's approach|aproximacao invernal|rod of ages|bastao das eras)/.test(n) && idx > 0) {
+        erroOrdem = true;
+        saida.push(cardVermelho(
+          "Ordem Errada: Item de Acúmulo (" + it.nome + ") de " + (idx + 1) + "º Item",
+          it.nome + " precisa estacar desde o início da partida. Faça ele obrigatoriamente de 1º item fechado ou substitua por impacto imediato."
+        ));
+      }
+      if (/(heartsteel|coracao de aco)/.test(n) && idx > 0) {
+        erroOrdem = true;
+        saida.push(cardVermelho(
+          "Ordem Errada: Coração de Aço de " + (idx + 1) + "º Item",
+          "Coração de Aço precisa estacar vida desde o início: ou faz ele de 1º item fechado, ou não compra no final da partida (onde Armadura e Resistência Mágica valem muito mais)."
+        ));
+      }
+      if (/(rabadon|capuz da morte)/.test(n) && idx === 0) {
+        erroOrdem = true;
+        saida.push(cardVermelho(
+          "Ordem Errada: Rabadon de 1º Item",
+          "Capuz da Morte de Rabadon multiplica seu Poder de Habilidade total em 30%. Faça ele de 3º item (recomendado) ou no mínimo 2º item após já ter AP base."
+        ));
+      }
+      if (/(mortal reminder|lembrete mortal|dominik|serylda|void staff|cajado do vazio|cryptbloom|florescer)/.test(n) && idx === 0) {
+        erroOrdem = true;
+        saida.push(cardAmarelo(
+          "Ordem Prematura: Penetração Percentual de 1º Item (" + it.nome + ")",
+          "No início da partida os inimigos ainda não acumularam Armadura/RM alta. Deixe " + it.nome + " para o 3º ou 4º item e comece pelo seu núcleo de dano base."
+        ));
+      }
     });
 
-    var temFlash = st.spell1 === "Flash" || st.spell2 === "Flash";
-    var temSpellDef = st.spell1 === "Barrier" || st.spell2 === "Barrier" || st.spell1 === "Exhaust" || st.spell2 === "Exhaust";
-    var temOssoRevestido = st.slot1 === "Bone Plating" || st.slot2 === "Bone Plating" || st.secundaria === "Bone Plating";
-
-    var todasTagsBuild = tagsItens.concat(tagsRunasSpells);
-    var temTag = function(t) { return todasTagsBuild.indexOf(t) !== -1; };
-
-    // 3. Peso das ameacas inimigas
-    var peso = {
-      burst_assassino: 0, cura_sustentada: 0, escudo_massivo: 0,
-      tanque_pesado: 0, cc_pesado: 0, dano_fisico: 0, dano_magico: 0,
-      dano_verdadeiro: 0, critico: 0, dano_por_vida: 0, dano_execucao: 0
-    };
-    var qtdAssassinos = 0;
-
-    (inimigos || []).forEach(function(item) {
-      if (!item || !item.champ) return;
-      var s = String(item.state || "normal").toLowerCase();
-      var mult = (s.indexOf("muito") !== -1) ? 2.5 : (s.indexOf("feed") !== -1 ? 1.6 : 1);
-      var tIn = (window.CAMADA_TAGS && window.CAMADA_TAGS.analisar)
-        ? window.CAMADA_TAGS.analisar(item.champ)
-        : [];
-      if (tIn.indexOf("burst_assassino") !== -1) qtdAssassinos++;
-      tIn.forEach(function(t) {
-        if (peso[t] !== undefined) peso[t] += mult;
-      });
-    });
-
-    // 4. DIAGNOSTICO PRINCIPAL: CONFORTO DE LUTA & TETO DA CLASSE
-    var semSpikeDano = (ehAtirador && qtdItens >= 3 && !temTag("gume") && ehCritico) ||
-                       (ehMago && qtdItens >= 3 && !temTag("rabadon")) ||
-                       (ehFragil && itensErrados >= 1) ||
-                       (ehFragil && itensTanquePuro >= 2);
-
-    var ptsSobrevivencia = (temFlash ? 2 : 0) + (temSpellDef ? 1.5 : 0) + (temOssoRevestido ? 1 : 0) + ptsDefInteligente;
-    var pressaoAlta = peso.burst_assassino >= 2.5 || qtdAssassinos >= 2 || peso.dano_execucao >= 2.5;
-
-    if (ehFragil && pressaoAlta) {
-      if (!temFlash || ptsSobrevivencia < 3.5) {
-        saida.push(cardPreto(
-          "PERIGO LETAL (💀) — Luta Inviável para " + campeaoAtual.nome + " (" + classe + ")",
-          "Contra " + qtdAssassinos + " fontes de explosão, " + campeaoAtual.nome + " morre antes de causar dano. " +
-          (!temFlash ? "Você está SEM FLASH. " : "") +
-          "Para sair do nível 💀 Preto, equipe Flash + Barreira/Exaustão, runa Osso Revestido e pelo menos 1 item defensivo com sinergia (Arco-Escudo Imortal, Anjo Guardião ou Estase)."
+    if (itensSemBota.length >= 1) {
+      var primeiro = (itensSemBota[0].nomeEn || itensSemBota[0].nome || "").toLowerCase();
+      if (sub === "sub_assassino_ad" && !/(duskblade|crepusculo|youmuu|serpent|serpente|eclipse|opportunity|hubris)/.test(primeiro)) {
+        saida.push(cardAmarelo(
+          "Pico de Poder do Assassino Físico (1º Item)",
+          "Assassinos AD precisam de Letalidade imediata no 1º item (Crepúsculo de Draktharr, Lâmina Fantasma de Youmuu ou Presa da Serpente contra escudos)."
         ));
-      } else if (semSpikeDano) {
-        saida.push(cardVermelho(
-          "PERIGO ALTO — Sem Dano / Sem Sinergia para Punir os Inimigos",
-          "Você colocou defesa, mas comprou itens sem sinergia para " + campeaoAtual.nome + " (" +
-          (ehAtirador ? "faltou núcleo Crítico/Gume ou colocou tanque puro" : "faltou escala de Poder de Habilidade/Rabadon") +
-          "). Sem ameaça de dano, os inimigos mergulham em você sem risco. Troque por itens ofensivos da sua classe + 1 defesa híbrida."
+      }
+      if ((sub === "sub_mago_burst" && /(ekko|fizz|akali|evelynn|katarina|diana)/.test(nomeLow)) && !/(infinity orb|orbe do infinito|lich|luden|malignance|trident)/.test(primeiro)) {
+        saida.push(cardAmarelo(
+          "Pico de Poder do Assassino Mágico (1º Item)",
+          "Para " + campeaoAtual.nome + ", comece com Orbe do Infinito (execução crítica) ou Eco de Luden / Malevolência para ter pressão de abate imediata."
         ));
-      } else if (ptsDefInteligente < 2) {
-        saida.push(cardVermelho(
-          "RISCO CRÍTICO — Apenas Runa e Feitiço Não Seguram a Luta",
-"Osso Revestido e Barreira ajudam na rota, mas nas lutas em equipe contra múltiplos assassinos você precisa de Arco-Escudo Imortal, Anjo Guardião ou Estase para atingir o teto seguro da sua classe."
+      }
+    }
+
+    // 3. Runas e Feiticos
+var st = estadoR || (window.CAMADA_RUNAS && window.CAMADA_RUNAS.estado ? window.CAMADA_RUNAS.estado() : {});
+var key = st.essencial || "";
+var menores = [st.slot1, st.slot2, st.slot3, st.secundaria].filter(Boolean);
+var temMenor = function(nome) { return menores.indexOf(nome) !== -1; };
+var temFlash = st.spell1 === "Flash" || st.spell2 === "Flash"; 
+var temSpellDef = st.spell1 === "Barreira" || st.spell2 === "Barreira" || st.spell1 === "Escape" || st.spell2 === "Escape"; 
+var temOssoRevestido = temMenor("Revestimento Ósseo"); 
+var temAlacrity = temMenor("Legenda: Alacrity"); 
+var temCutDown = temMenor("Reduzir"); 
+var temPerseverança = temMenor("Perseverança");
+var temTag = function(t) { 
+if (t === "corta_cura" && (st.spell1 === "Ignite" || st.spell2 === "Ignite")) return true; 
+if (t === "anti_cc" && (st.spell1 === "Cleanse" || st.spell2 === "Cleanse" || temPerseverance)) return true; 
+if (t === "anti_tanque" && temCutDown) return true; 
+return tagsItens.indexOf(t) !== -1; 
+};
+// 4. Analise do Time Inimigo e Cruzamento com Aliados
+var peso = {
+burst_assassino: 0, cura_sustentada: 0, escudo_massivo: 0,
+tanque_pesado: 0, cc_pesado: 0, dano_fisico: 0, dano_magico: 0,
+dano_verdadeiro: 0, critico: 0, dano_por_vida: 0, dano_execucao: 0
+};
+var qtdAssassinos = 0;
+var qtdMeleePesado = 0;
+var nomesAD = [], nomesAP = [], nomesEscudo = [], nomesDive = [];
+(inimigos || []).forEach(function(item) {
+if (!item || !item.champ) return;
+var cObj = item.champ;
+var s = String(item.state || "normal").toLowerCase();
+var mult = (s.indexOf("muito") !== -1) ? 2.5 : (s.indexOf("feed") !== -1 ? 1.6 : 1);
+var tIn = (window.CAMADA_TAGS && window.CAMADA_TAGS.analisar) ? window.CAMADA_TAGS.analisar(cObj) : [];
+if (tIn.indexOf("burst_assassino") !== -1 || tIn.indexOf("mobilidade") !== -1) { qtdAssassinos++; nomesDive.push(cObj.nome); }
+if (tIn.indexOf("tanque_pesado") !== -1 || tIn.indexOf("lutador_dps") !== -1) qtdMeleePesado++;
+if (tIn.indexOf("dano_fisico") !== -1) nomesAD.push(cObj.nome);
+if (tIn.indexOf("dano_magico") !== -1) nomesAP.push(cObj.nome);
+if (tIn.indexOf("escudo_massivo") !== -1) nomesEscudo.push(cObj.nome);
+tIn.forEach(function(t) { if (peso[t] !== undefined) peso[t] += mult; }); 
+});
+var aliadoTemPeel = false;
+var aliadoExcessoAD = 0;
+var aliadoExcessoAP = 0;
+(aliados || []).forEach(function(al) {
+var cAl = al && al.champ ? al.champ : al;
+if (!cAl || !cAl.nome) return;
+var subAl = (window.CAMADA_TAGS && window.CAMADA_TAGS.subgenero) ? window.CAMADA_TAGS.subgenero(cAl) : "";
+if (subAl === "sub_peel" || subAl === "sub_tanque") aliadoTemPeel = true;
+var tAl = (window.CAMADA_TAGS && window.CAMADA_TAGS.analisar) ? window.CAMADA_TAGS.analisar(cAl) : [];
+if (tAl.indexOf("dano_fisico") !== -1) aliadoExcessoAD++;
+if (tAl.indexOf("dano_magico") !== -1) aliadoExcessoAP++;
+});
+// 5. DIAGNOSTICO DA BOTA
+if (botaEquip && qtdInimigos >= 3) {
+if (botaTipo === "mr" && peso.dano_fisico >= peso.dano_magico * 1.8) {
+saida.push(cardVermelho("Bota Inadequada (" + botaEquip + ")", "O time inimigo é majoritariamente Físico (" + nomesAD.join(", ") + "). Troque para Botas Galvanizadas de Aço (Avanço Blindado)."));
+} else if (botaTipo === "armor" && peso.dano_magico >= peso.dano_fisico * 1.8) {
+saida.push(cardVermelho("Bota Inadequada (" + botaEquip + ")", "O time inimigo é majoritariamente Mágico (" + nomesAP.join(", ") + "). Troque para Passos de Mercúrio (Esmagadores Acorrentados)."));
+}
+}
+
+
+
+
+
+
+
+
+
+
+
+if (nomesEscudo.length > 0 && !temTag("quebra_escudo") && sub !== "sub_peel" && sub !== "sub_tanque") {
+var ehAPSub = sub === "sub_mago_burst" || sub === "sub_mago_dps";
+plano.push("Encaixe Quebra-Escudo contra " + nomesEscudo.join(", ") + " (" + (ehAPSub ? "Tridente da Oceânide" : "Presa da Serpente") + ")");
+}
+saida.push(cardAmarelo("Sequência de Build — " + campeaoAtual.nome + " (" + nomeSub + ")", plano.join(" • ") + "."));
+}
+// 7. RUNAS POR CLASSE & COMPOSICAO
+var penalidadeRuna = 0;
+if (sub === "sub_critico" || sub === "sub_onhit" || sub === "sub_adc_caster") {
+var ehCaster = sub === "sub_adc_caster" || nomeLow === "jhin";
+var runaBoaAdc = ["Lethal Tempo", "Empowerment", "Fleet Footwork", "Conqueror", "First Strike"].indexOf(key) !== -1;
+if (!runaBoaAdc) {
+penalidadeRuna += 2;
+saida.push(cardVermelho("Runa Incompatível com Atirador (" + key + ")", campeaoAtual.nome + " perde seu pico de DPS com " + key + ". Use Ritmo Fatal, Fortalecimento ou Agilidade nos Pés."));
+} else if (!ehCaster && key !== "Lethal Tempo" && !temAlacrity && !temItemAS && itensSemBota.length >= 2) {
+penalidadeRuna += 1.5;
+saida.push(cardVermelho("Atirador Sem Velocidade de Ataque", "Sem Ritmo Fatal, Lenda: Espontaneidade ou itens de Velocidade de Ataque você não consegue caitar nem aplicar DPS."));
+}
+} else if ((sub === "sub_bruiser" || sub === "sub_assassino_ad") && qtdMeleePesado >= 3 && (key === "Electrocute" || key === "Dark Harvest")) {
+penalidadeRuna += 1.5;
+saida.push(cardAmarelo("Eletrocutar Perde Força Contra Tanques/Lutadores", "Troque para Conquistador + Até a Morte para vencer combates prolongados."));
+}
+if (peso.tanque_pesado >= 2 && !temCutDown && ehFragil && sub !== "sub_peel") {
+saida.push(cardAmarelo("Runa Anti-Tanque Recomendada (Dilacerar)", "Equipe Dilacerar (Cut Down) para aumentar seu dano contra alvos com mais vida máxima."));
+}
+// 8. VALIDACAO DE SINERGIA DO SUBGENERO (3+ itens)
+var erroSubgenero = false;
+if (itensSemBota.length >= 3) {
+if (sub === "sub_critico" && (qtdCritico < 2 || !temTag("gume"))) {
+erroSubgenero = true;
+saida.push(cardVermelho("Sinergia Crítica Incompleta (" + nomeSub + ")", campeaoAtual.nome + " depende de multiplicador crítico. Garanta Gume do Infinito e pelo menos 2 itens de crítico."));
+} else if (sub === "sub_onhit" && qtdOnHit < 2) {
+erroSubgenero = true;
+saida.push(cardVermelho("Falta Efeito ao Contato (" + nomeSub + ")", campeaoAtual.nome + " escala melhor com Espada do Rei Destruído, Guinsoo e Terminus."));
+} else if (sub === "sub_mago_burst" && (!temTag("rabadon") || qtdDanoAP < 2)) {
+erroSubgenero = true;
+saida.push(cardVermelho("Falta Explosão Mágica (" + nomeSub + ")", "Para explodir alvos com " + campeaoAtual.nome + ", inclua Orbe do Infinito e Capuz da Morte de Rabadon."));
+} else if (sub === "sub_mago_dps" && !temTag("liandry")) {
+erroSubgenero = true;
+saida.push(cardAmarelo("Falta Queimadura Contínua (" + nomeSub + ")", campeaoAtual.nome + " extrai muito mais valor de Tormento de Liandry e Criafendas nas lutas prolongadas."));
+} else if (sub === "sub_bruiser" && (qtdBruiser < 2 || (qtdTanquePuro === 0 && ptsDefInteligente < 2))) {
+erroSubgenero = true;
+saida.push(cardVermelho("Build Desequilibrada para Bruiser", campeaoAtual.nome + " precisa combinar Dano + Vida/Resistência (Força da Trindade, Cutelo Negro, Dança da Morte, Sterak)."));
+} else if (sub === "sub_peel" && qtdPeel < 2) {
+erroSubgenero = true;
+saida.push(cardVermelho("Falta Utilidade de Peel", campeaoAtual.nome + " é suporte encantador: priorize Eco Harmônico, Turíbulo Ardente, Cajado Aquafluxo e Redenção."));
+} else if (sub === "sub_tanque" && qtdTanquePuro < 2) {
+erroSubgenero = true;
+saida.push(cardVermelho("Linha de Frente Frágil", campeaoAtual.nome + " precisa de itens puros de tanque (Coração de Aço, Égide, Amaranto, Randuin, Rookern)."));
+}
+}
+// 9. CONFORTO DE LUTA & TETO REALISTA CONTRA DIVE/BURST
+var bonusAliadoPeel = aliadoTemPeel ? 1 : 0;
+var ptsSobrevivencia = (temFlash ? 2 : 0) + (temSpellDef ? 1.5 : 0) + (temOssoRevestido ? 1 : 0) + ptsDefInteligente + bonusAliadoPeel - penalidadeRuna;
+var pressaoAlta = peso.burst_assassino >= 2.5 || qtdAssassinos >= 2 || peso.dano_execucao >= 2.5;
+if (ehFragil && pressaoAlta) {
+if (!temFlash || ptsSobrevivencia < 3.5) {
+saida.push(cardPreto(
+"PERIGO LETAL (💀) — Sobrevivência Crítica para " + campeaoAtual.nome,
+"Contra " + nomesDive.slice(0, 3).join(", ") + ", " + campeaoAtual.nome + " (" + nomeSub + ") morre instantaneamente. " +
+(!temFlash ? "Você está SEM FLASH. " : "") +
+"Equipe Flash + Barreira/Exaustão, Osso Revestido e defesa com sinergia (Arco-Escudo Imortal, Anjo Guardião ou Zhonya)."
 ));
-} else {
+} else if (itensSemBota.length >= 3 && (erroOrdem || erroSubgenero || ptsDefInteligente < 2)) {
+saida.push(cardVermelho(
+"RISCO CRÍTICO — Ordem, Sinergia ou Defesa Incompleta",
+"Apenas runa/feitiço não seguram o mergulho de " + nomesDive.slice(0, 3).join(", ") + ". Respeite a ordem de pico de dano e inclua Arco-Escudo Imortal, Anjo Guardião ou Zhonya."
+));
+} else if (itensSemBota.length >= 3) {
 saida.push(cardAmarelo(
 "TETO MÁXIMO ATINGIDO (Amarelo) — Limite Seguro de " + campeaoAtual.nome,
-"Você fez a combinação ideal de dano com sinergia + proteção inteligente (Flash + Barreira/Exaustão + Osso Revestido + Defesa Híbrida). Por ser " + classe + " contra alto burst, o Amarelo é o teto máximo realista: a luta fica jogável se você esperar as ultimates inimigas antes de entrar."
+"Build adaptada ao estilo " + nomeSub + " com proteção inteligente (Flash + Defesa + Osso Revestido). Como seu campeão é frágil contra alto mergulho/burst, o Amarelo é o teto realista: jogue atrás da linha de frente."
 ));
 }
-} else if (semSpikeDano && qtdItens >= 2) {
-saida.push(cardVermelho(
-"PERIGO POR FALTA DE SINERGIA — Build Enfraquece " + campeaoAtual.nome,
-"Suas compras atuais reduzem o impacto de " + campeaoAtual.nome + " (" + classe + "). " +
-(ehAtirador ? "Garanta Gume do Infinito e itens de Crítico/Velocidade de Ataque para derreter a linha de frente." : "") +
-(ehMago ? "Priorize Poder de Habilidade, Penetração Mágica e Capuz da Morte de Rabadon para ter pressão real." : "")
-));
-} else if (qtdItens >= 3) {
+} else if (itensSemBota.length >= 3 && !erroOrdem && !erroSubgenero && penalidadeRuna === 0) {
 saida.push(cardVerde(
-"LUTA CONFORTÁVEL — Sinergia e Sobrevivência Equilibradas",
-campeaoAtual.nome + " (" + classe + ") está com o pico de dano ativo e escolhas coerentes para controlar o ritmo das lutas contra essa composição."
+"LUTA CONFORTÁVEL — Build e Ordem Otimizadas para " + nomeSub,
+campeaoAtual.nome + " está com os picos de poder na ordem certa e escolhas coerentes contra essa composição."
 ));
 }
-// 5. Contra-medidas Especificas da Composicao Inimiga
-if (peso.cura_sustentada >= 1.5) {
-if (temTag("corta_cura")) {
-saida.push(cardVerde("Corta-Cura Garantido", "Feridas Dolorosas ou Incendiar ativos para neutralizar a regeneração inimiga."));
-} else {
-saida.push(cardVermelho("Falta Corta-Cura (Feridas Dolorosas)", "Há campeões de cura alta no time inimigo. Inclua Lembrete Mortal, Morellonomicon, Serrespada ou Armadura de Espinhos."));
-}
-}
-if (peso.escudo_massivo >= 1.5) {
-if (temTag("quebra_escudo")) {
-saida.push(cardVerde("Quebra-Escudo Equipado", "Presa da Serpente ou Tridente da Oceânide vai cortar os escudos inimigos pela metade."));
-} else {
-saida.push(cardAmarelo("Falta Quebra-Escudo", "O time inimigo gera muitos escudos. Considere Presa da Serpente (AD) ou Tridente da Oceânide (AP)."));
-}
-}
-if (peso.tanque_pesado >= 2) {
+// 10. Contra-medidas Especificas (Incluindo excesso de AD/AP no proprio time)
+if ((peso.tanque_pesado >= 2 || aliadoExcessoAD >= 3) && sub !== "sub_peel" && sub !== "sub_tanque") {
 if (temTag("penetracao_armadura") || temTag("penetracao_magica") || temTag("dano_vida_max") || temTag("anti_tanque")) {
-saida.push(cardVerde("Build Anti-Tanque Pronta", "Penetração percentual ou dano por vida máxima ativos para derrubar tanques."));
+saida.push(cardVerde("Penetração / Anti-Tanque Pronta", "Sua build já atravessa armadura/resistência mágica para manter o dano alto."));
 } else {
-saida.push(cardVermelho("Falta Penetração contra Tanques", "Há linha de frente pesada. Inclua Lembrete Mortal, Cutelo Negro, Espada do Rei Destruído, Cajado do Vazio ou Liandry."));
+saida.push(cardVermelho(
+aliadoExcessoAD >= 3 ? "Time Muito Físico (AD) — Exige Penetração" : "Falta Penetração contra Tanques",
+"Inclua Lembrete Mortal, Cutelo Negro, Espada do Rei Destruído, Cajado do Vazio ou Liandry (a partir do 3º item)."
+));
 }
+}
+if (peso.escudo_massivo >= 1.5 && sub !== "sub_peel" && sub !== "sub_tanque") {
+if (temTag("quebra_escudo")) saida.push(cardVerde("Quebra-Escudo Equipado", "Presa da Serpente ou Tridente da Oceânide vai cortar os escudos de " + nomesEscudo.join(", ") + "."));
+else saida.push(cardAmarelo("Falta Quebra-Escudo (" + nomesEscudo.join(", ") + ")", "Considere Presa da Serpente (AD) ou Tridente da Oceânide (AP)."));
+}
+if (peso.cura_sustentada >= 1.5) {
+if (temTag("corta_cura")) saida.push(cardVerde("Corta-Cura Garantido", "Feridas Dolorosas ou Incendiar ativos."));
+else saida.push(cardVermelho("Falta Corta-Cura (Feridas Dolorosas)", "Inclua Lembrete Mortal, Morellonomicon, Serrespada ou Armadura de Espinhos."));
 }
 if (peso.cc_pesado >= 2) {
-if (temTag("anti_cc") || temTag("tenacidade")) {
-saida.push(cardVerde("Resposta Anti-CC Ativa", "Tenacidade, Purificar ou Mercúrio prontos contra o controle de grupo inimigo."));
-} else {
-saida.push(cardAmarelo("Alto Controle de Grupo Inimigo", "Troque a bota para Passos de Mercúrio / Passos Imortais, use Purificar ou equipe Perseverança."));
-}
-}
-if (peso.critico >= 2 && !ehFragil) {
-if (temTag("anti_critico")) {
-saida.push(cardVerde("Proteção Anti-Crítico Ativa", "Presságio de Randuin, Botas Galvanizadas de Aço ou Coração Congelado reduzem o dano crítico recebido."));
-} else {
-saida.push(cardAmarelo("Alto Dano Crítico Inimigo", "Considere Presságio de Randuin, Botas Galvanizadas de Aço ou Coração Congelado."));
-}
-}
-if (peso.dano_verdadeiro >= 1.5) {
-if (ptsDefInteligente >= 2) {
-saida.push(cardAmarelo("Mitigação Parcial contra Dano Real", "Escudos e Estase ajudam a sobreviver ao dano verdadeiro, mas armadura pura não bloqueia esse tipo de dano."));
-} else {
-saida.push(cardVermelho("Ameaça de Dano Real (Verdadeiro)", "Armadura pura não bloqueia Dano Real. Priorize Escudos (Arco-Escudo Imortal, Sterak) ou Estase (Zhonya)."));
-}
-}
-if (peso.dano_por_vida >= 1.5) {
-if (temTag("vida_pura") && !temTag("escudo") && !temTag("item_def_sinergia")) {
-saida.push(cardVermelho("Armadilha de Vida Pura contra Dano %HP", "Somente Vida (Warmog/Coração de Aço) aumenta o dano %HP recebido. Adicione Escudos (Sterak, Arco-Escudo, Medalhão) ou Resistências."));
-} else if (temTag("escudo") || temTag("item_def_sinergia")) {
-saida.push(cardVerde("Escudo Contra Dano %HP Ativo", "Escudos protegem sua barra sem aumentar o dano percentual sofrido."));
-} else {
-saida.push(cardAmarelo("Ameaça de Dano Baseado na Vida", "Evite empilhar apenas Vida Máxima. Priorize Escudos (Sinal de Sterak, Arco-Escudo Imortal) e Resistências."));
-}
+if (temTag("anti_cc") || temTag("tenacidade")) saida.push(cardVerde("Resposta Anti-CC Ativa", "Tenacidade, Purificar ou Mercúrio prontos contra controle de grupo."));
+else saida.push(cardAmarelo("Alto Controle de Grupo Inimigo", "Considere Passos de Mercúrio, Purificar ou a runa Perseverança."));
 }
 return saida;
 }
