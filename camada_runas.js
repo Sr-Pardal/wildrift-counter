@@ -153,6 +153,13 @@ return (item && item.img) ? item.img : fallback(nome);
     if (txt && txt.length > 25) return txt;
     return DESCS_RUNAS_PT[nome] || "Efeito passivo ativo durante a partida.";
   }
+
+  function criarEl(tag, css, texto) {
+    var e = document.createElement(tag);
+    if (css) e.style.cssText = css;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
 function renderizar(containerId, tagsInimigas, campeaoAtual, onChange) {
 var el = document.getElementById(containerId);
 if (!el) return;
