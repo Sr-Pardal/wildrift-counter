@@ -194,17 +194,17 @@ var st = estadoR || (window.CAMADA_RUNAS && window.CAMADA_RUNAS.estado ? window.
 var key = st.essencial || "";
 var menores = [st.slot1, st.slot2, st.slot3, st.secundaria].filter(Boolean);
 var temMenor = function(nome) { return menores.indexOf(nome) !== -1; };
-var temFlash = st.spell1 === "Flash" || st.spell2 === "Flash"; 
-var temSpellDef = st.spell1 === "Barreira" || st.spell2 === "Barreira" || st.spell1 === "Escape" || st.spell2 === "Escape"; 
-var temOssoRevestido = temMenor("Revestimento Ósseo"); 
-var temAlacrity = temMenor("Legenda: Alacrity"); 
-var temCutDown = temMenor("Reduzir"); 
-var temPerseverança = temMenor("Perseverança");
-var temTag = function(t) { 
-if (t === "corta_cura" && (st.spell1 === "Ignite" || st.spell2 === "Ignite")) return true; 
-if (t === "anti_cc" && (st.spell1 === "Cleanse" || st.spell2 === "Cleanse" || temPerseverance)) return true; 
-if (t === "anti_tanque" && temCutDown) return true; 
-return tagsItens.indexOf(t) !== -1; 
+var temFlash = st.spell1 === "Flash" || st.spell2 === "Flash";
+var temSpellDef = st.spell1 === "Barrier" || st.spell2 === "Barrier" || st.spell1 === "Exhaust" || st.spell2 === "Exhaust";
+var temOssoRevestido = temMenor("Bone Plating");
+var temAlacrity = temMenor("Legend: Alacrity");
+var temCutDown = temMenor("Cut Down");
+var temPerseverance = temMenor("Perseverance");
+var temTag = function(t) {
+if (t === "corta_cura" && (st.spell1 === "Ignite" || st.spell2 === "Ignite")) return true;
+if (t === "anti_cc" && (st.spell1 === "Cleanse" || st.spell2 === "Cleanse" || temPerseverance)) return true;
+if (t === "anti_tanque" && temCutDown) return true;
+return tagsItens.indexOf(t) !== -1;
 };
 // 4. Analise do Time Inimigo e Cruzamento com Aliados
 var peso = {
@@ -226,7 +226,7 @@ if (tIn.indexOf("tanque_pesado") !== -1 || tIn.indexOf("lutador_dps") !== -1) qt
 if (tIn.indexOf("dano_fisico") !== -1) nomesAD.push(cObj.nome);
 if (tIn.indexOf("dano_magico") !== -1) nomesAP.push(cObj.nome);
 if (tIn.indexOf("escudo_massivo") !== -1) nomesEscudo.push(cObj.nome);
-tIn.forEach(function(t) { if (peso[t] !== undefined) peso[t] += mult; }); 
+tIn.forEach(function(t) { if (peso[t] !== undefined) peso[t] += mult; });
 });
 var aliadoTemPeel = false;
 var aliadoExcessoAD = 0;
@@ -302,56 +302,41 @@ if (sub === "sub_jhin_burst") {
 if (qtdOnHit >= 1) {
 erroSubgenero = true;
 saida.push(cardVermelho("Item On-Hit Incompatível com Jhin", "Jhin não aproveita Espada do Rei Destruído, Guinsoo ou Terminus por ter cadência fixa. Troque por A Coletora, Gume do Infinito e Canhão Fumegante."));
-
-    if (peso.tanque_pesado >= 2 && !temCutDown && ehFragil && sub !== "sub_peel") {
-      saida.push(cardAmarelo("Runa Anti-Tanque Recomendada (Dilacerar)", "Equipe Dilacerar (Cut Down) para aumentar seu dano contra alvos com mais vida máxima."));
-    }
-
-    // 8. VALIDACAO DE SINERGIA DO SUBGENERO (3+ itens)
-    var erroSubgenero = false;
-    if (itensSemBota.length >= 3) {
-      if (sub === "sub_jhin_burst") {
-        if (qtdOnHit >= 1) {
-          erroSubgenero = true;
-          saida.push(cardVermelho("Item On-Hit Incompatível com Jhin", "Jhin não aproveita Espada do Rei Destruído, Guinsoo ou Terminus por ter cadência fixa. Troque por A Coletora, Gume do Infinito e Canhão Fumegante."));
-        } else if (qtdCritico < 2 || !temTag("gume")) {
-          erroSubgenero = true;
-          saida.push(cardVermelho("Núcleo Crítico Incompleto para Jhin", "Garanta Gume do Infinito + A Coletora / Canhão Fumegante para maximizar o 4º tiro."));
-        }
-      } else if (sub === "sub_samira_allin") {
-        if (qtdOnHit >= 1) {
-          erroSubgenero = true;
-          saida.push(cardVermelho("Item On-Hit Incompatível com Samira", "Samira depende de AD e Crítico nas habilidades/ultimate, não de On-Hit (Rei Destruído/Guinsoo). Priorize A Coletora, Arco-Escudo Imortal e Gume."));
-        } else if (qtdCritico < 2 || !temTag("gume")) {
-          erroSubgenero = true;
-          saida.push(cardVermelho("Núcleo Crítico Incompleto para Samira", "Inclua A Coletora, Arco-Escudo Imortal e Gume do Infinito para explodir na ultimate."));
-        }
-      } else if (sub === "sub_adc_caster") {
-        var temLaminaArcana = (build || []).some(function(it) {
-          var n = (it && (it.nomeEn || it.nome) || "").toLowerCase();
-          return /(trinity|trindade|iceborn|manopla|essence reaver|colhedor|lich|sheen|fulgor)/.test(n);
-        });
-        if (!temLaminaArcana) {
-          erroSubgenero = true;
-          saida.push(cardVermelho("Falta Item de Lâmina Arcana (" + nomeSub + ")", campeaoAtual.nome + " depende de intercalar habilidades e ataques: inclua Força da Trindade, Manopla dos Glacinatas ou Colhedor de Essência."));
-        }
-        if ((nomeLow === "ezreal" || nomeLow === "smolder") && !temManamune) {
-          saida.push(cardAmarelo("Falta Manamune / Muramana para " + campeaoAtual.nome, campeaoAtual.nome + " spamma habilidades continuamente para estacar e escala com mana máxima. Comece com Manamune de 1º item."));
-        }
-      } else if (sub === "sub_critico" && (qtdCritico < 2 || !temTag("gume"))) {
-        erroSubgenero = true;
-        saida.push(cardVermelho("Sinergia Crítica Incompleta (" + nomeSub + ")", campeaoAtual.nome + " depende de multiplicador crítico. Garanta Gume do Infinito e pelo menos 2 itens de crítico."));
-      } else if (sub === "sub_onhit" && qtdOnHit < 2) {
-        erroSubgenero = true;
-        saida.push(cardVermelho("Falta Efeito ao Contato (" + nomeSub + ")", campeaoAtual.nome + " escala melhor com Espada do Rei Destruído, Guinsoo e Terminus."));
-      } else if (sub === "sub_mago_burst" && (!temTag("rabadon") || qtdDanoAP < 2)) {
-        erroSubgenero = true;
-        saida.push(cardVermelho("Falta Explosão Mágica (" + nomeSub + ")", "Para explodir alvos com " + campeaoAtual.nome + ", inclua Orbe do Infinito e Capuz da Morte de Rabadon."));
-      } else if (sub === "sub_mago_dps" && !temTag("liandry")) {
-        erroSubgenero = true;
-        saida.push(cardAmarelo("Falta Queimadura Contínua (" + nomeSub + ")", campeaoAtual.nome + " extrai muito mais valor de Tormento de Liandry e Criafendas nas lutas prolongadas."));
-      } else if (sub === "sub_bruiser" && (qtdBruiser < 2 || (qtdTanquePuro === 0 && ptsDefInteligente < 2))) {
-
+} else if (qtdCritico < 2 || !temTag("gume")) {
+erroSubgenero = true;
+saida.push(cardVermelho("Núcleo Crítico Incompleto para Jhin", "Garanta Gume do Infinito + A Coletora / Canhão Fumegante para maximizar o 4º tiro."));
+}
+} else if (sub === "sub_samira_allin") {
+if (qtdOnHit >= 1) {
+erroSubgenero = true;
+saida.push(cardVermelho("Item On-Hit Incompatível com Samira", "Samira depende de AD e Crítico nas habilidades/ultimate, não de On-Hit (Rei Destruído/Guinsoo). Priorize A Coletora, Arco-Escudo Imortal e Gume."));
+} else if (qtdCritico < 2 || !temTag("gume")) {
+erroSubgenero = true;
+saida.push(cardVermelho("Núcleo Crítico Incompleto para Samira", "Inclua A Coletora, Arco-Escudo Imortal e Gume do Infinito para explodir na ultimate."));
+}
+} else if (sub === "sub_adc_caster") {
+var temLaminaArcana = (build || []).some(function(it) {
+var n = (it && (it.nomeEn || it.nome) || "").toLowerCase();
+return /(trinity|trindade|iceborn|manopla|essence reaver|colhedor|lich|sheen|fulgor)/.test(n);
+});
+if (!temLaminaArcana) {
+erroSubgenero = true;
+saida.push(cardVermelho("Falta Item de Lâmina Arcana (" + nomeSub + ")", campeaoAtual.nome + " depende de intercalar habilidades e ataques: inclua Força da Trindade, Manopla dos Glacinatas ou Colhedor de Essência."));
+}
+if ((nomeLow === "ezreal" || nomeLow === "smolder") && !temManamune) {
+saida.push(cardAmarelo("Falta Manamune / Muramana para " + campeaoAtual.nome, campeaoAtual.nome + " spamma habilidades continuamente para estacar e escala com mana máxima. Comece com Manamune de 1º item."));
+}
+} else if (sub === "sub_critico" && (qtdCritico < 2 || !temTag("gume"))) {
+erroSubgenero = true;
+saida.push(cardVermelho("Sinergia Crítica Incompleta (" + nomeSub + ")", campeaoAtual.nome + " depende de multiplicador crítico. Garanta Gume do Infinito e pelo menos 2 itens de crítico."));
+} else if (sub === "sub_onhit" && qtdOnHit < 2) {
+erroSubgenero = true;
+saida.push(cardVermelho("Falta Efeito ao Contato (" + nomeSub + ")", campeaoAtual.nome + " escala melhor com Espada do Rei Destruído, Guinsoo e Terminus."));
+} else if (sub === "sub_mago_burst" && (!temTag("rabadon") || qtdDanoAP < 2)) {
+erroSubgenero = true;
+saida.push(cardVermelho("Falta Explosão Mágica (" + nomeSub + ")", "Para explodir alvos com " + campeaoAtual.nome + ", inclua Orbe do Infinito e Capuz da Morte de Rabadon."));
+} else if (sub === "sub_mago_dps" && !temTag("liandry")) {
+erroSubgenero = true;
 saida.push(cardAmarelo("Falta Queimadura Contínua (" + nomeSub + ")", campeaoAtual.nome + " extrai muito mais valor de Tormento de Liandry e Criafendas nas lutas prolongadas."));
 } else if (sub === "sub_bruiser" && (qtdBruiser < 2 || (qtdTanquePuro === 0 && ptsDefInteligente < 2))) {
 erroSubgenero = true;
