@@ -1,12 +1,9 @@
 window.CAMADA_RUNAS = (function() {
   var NOMES_RUNAS_PT = {
-    // Caminhos (Árvores)
     "Precision": "Precisão",
     "Domination": "Dominação",
     "Resolve": "Determinação",
     "Sorcery": "Feitiçaria",
-
-    // Essenciais (Keystones)
     "Empowerment": "Fortalecimento",
     "Lethal Tempo": "Ritmo Fatal",
     "Conqueror": "Conquistador",
@@ -20,8 +17,6 @@ window.CAMADA_RUNAS = (function() {
     "Phase Rush": "Ímpeto Gradual",
     "First Strike": "Primeiro Ataque",
     "Glacial Augment": "Aprimoramento Glacial",
-
-    // Precisão
     "Brutal": "Brutal",
     "Triumph": "Triunfo",
     "Battle Zeal": "Zelo de Batalha",
@@ -33,8 +28,6 @@ window.CAMADA_RUNAS = (function() {
     "Legend: Bloodline": "Lenda: Linhagem",
     "Gathering Storm": "Tempestade Crescente",
     "Giant Slayer": "Mata-Gigantes",
-
-    // Dominação
     "Cheap Shot": "Golpe Desleal",
     "Sudden Impact": "Impacto Repentino",
     "Empowered Attack": "Ataque Fortalecido",
@@ -50,8 +43,6 @@ window.CAMADA_RUNAS = (function() {
     "Mark of the Weak": "Marca do Fraco",
     "Ingenious Hunter": "Caça Ardilosa",
     "Psychic Wave": "Onda Psíquica",
-
-    // Determinação
     "Demolish": "Demolir",
     "Font of Life": "Fonte da Vida",
     "Courage of the Colossus": "Coragem do Colosso",
@@ -64,8 +55,6 @@ window.CAMADA_RUNAS = (function() {
     "Revitalize": "Revitalizar",
     "Perseverance": "Perseverança",
     "Loyalty": "Lealdade",
-
-    // Feitiçaria
     "Axiom Arcanist": "Arcanista do Axioma",
     "Manaflow Band": "Faixa de Fluxo de Mana",
     "Botanist": "Botânico",
@@ -74,12 +63,8 @@ window.CAMADA_RUNAS = (function() {
     "Transcendence": "Transcendência",
     "Celerity": "Celeridade",
     "Absolute Focus": "Foco Absoluto",
-    "Scorch": "Chamuscar",
     "Nimbus Cloak": "Manto de Nimbus",
-    "Gathering Storm": "Tempestade Crescente",
     "Ixtali Seedjar": "Jarro de Sementes Ixtalense",
-
-    // Feitiços de Invocador
     "Flash": "Flash",
     "Ignite": "Incendiar",
     "Barrier": "Barreira",
@@ -105,8 +90,6 @@ window.CAMADA_RUNAS = (function() {
     "Phase Rush": "Acertar 3 ataques ou habilidades distintos em um Campeão concede grande Velocidade de Movimento e resistência a lentidão.",
     "First Strike": "Causar dano antes de ser atingido concede ouro adicional e aumenta todo o dano causado nos próximos segundos.",
     "Glacial Augment": "Imobilizar um Campeão inimigo cria raios congelantes que reduzem a velocidade e o dano dos inimigos atingidos.",
-
-    // Precisão
     "Brutal": "Seus ataques básicos causam dano físico ou mágico adaptativo adicional ao contato contra Campeões.",
     "Triumph": "Abates ou assistências restauram parte da sua Vida perdida e concedem ouro adicional.",
     "Battle Zeal": "Concede Velocidade de Ataque adicional e acelera sua rotação de ataques em combates prolongados.",
@@ -116,8 +99,6 @@ window.CAMADA_RUNAS = (function() {
     "Legend: Alacrity": "Concede Velocidade de Ataque permanente conforme você participa de abates.",
     "Legend: Haste": "Concede Aceleração de Habilidade permanente conforme você participa de abates.",
     "Legend: Bloodline": "Concede Vampirismo Físico e Mágico permanente conforme você participa de abates.",
-
-    // Dominação
     "Cheap Shot": "Causar dano a Campeões inimigos com movimento ou ações debilitadas causa dano verdadeiro adicional.",
     "Sudden Impact": "Após sair de furtividade ou usar um avanço, salto ou teleporte, ganha Penetração de Armadura e Penetração Mágica.",
     "Empowered Attack": "A cada poucos segundos, seu próximo ataque básico contra um Campeão é fortalecido e causa dano adaptativo adicional.",
@@ -127,8 +108,6 @@ window.CAMADA_RUNAS = (function() {
     "Eyeball Collection": "Coleta globos oculares ao participar de abates de Campeões, aumentando permanentemente seu Dano de Ataque ou Poder de Habilidade.",
     "Relentless Hunter": "Concede Velocidade de Movimento fora de combate permanente a cada abate único de Campeão.",
     "Zombie Ward": "Abater sentinelas inimigas faz surgir uma Sentinela Zumbi aliada e concede Força Adaptativa.",
-
-    // Determinação
     "Demolish": "Carrega um ataque poderoso contra torres enquanto estiver perto delas, causando alto dano físico baseado na sua Vida Máxima.",
     "Font of Life": "Debilitar o movimento de um Campeão inimigo marca o alvo, curando você e aliados que o atacarem.",
     "Courage of the Colossus": "Imobilizar um Campeão inimigo concede um Escudo que absorve dano por alguns segundos.",
@@ -139,8 +118,6 @@ window.CAMADA_RUNAS = (function() {
     "Overgrowth": "Absorve essência de tropas e monstros abatidos próximos para aumentar permanentemente sua Vida Máxima.",
     "Revitalize": "Aumenta o poder das curas e escudos que você conjura ou recebe, com bônus extra em alvos com pouca Vida.",
     "Perseverance": "Concede Tenacidade e aumenta Armadura e Resistência Mágica enquanto você estiver sob efeito de Controle de Grupo.",
-
-    // Feitiçaria
     "Axiom Arcanist": "Aumenta o dano, cura ou escudo da sua Ultimate e reduz parte do tempo de recarga restante ao participar de abates.",
     "Manaflow Band": "Atingir um Campeão inimigo com uma habilidade aumenta permanentemente sua Mana Máxima.",
     "Botanist": "Aumenta a cura e o ouro recebidos ao consumir Frutomel, além de conceder Velocidade de Movimento perto de plantas.",
@@ -152,13 +129,11 @@ window.CAMADA_RUNAS = (function() {
     "Nimbus Cloak": "Após usar um Feitiço de Invocador, recebe grande Velocidade de Movimento e ignora colisão com unidades.",
     "Gathering Storm": "A cada 3 minutos de partida, ganha Dano de Ataque ou Poder de Habilidade adaptativo crescente.",
     "Ixtali Seedjar": "Permite coletar sementes de plantas do mapa para replantá-las em qualquer posição tática.",
-
-    // Feitiços de Invocador
     "Flash": "Teletransporta seu Campeão por uma curta distância na direção do cursor.",
     "Ignite": "Incendeia o Campeão inimigo alvo, causando dano verdadeiro ao longo de 5s e aplicando Feridas Dolorosas (Corta-Cura).",
-"Barrier": "Protege seu Campeão com um Escudo temporário que absorve grande quantidade de dano.",
-"Exhaust": "Exaure o Campeão inimigo alvo, reduzindo drasticamente sua Velocidade de Movimento e o dano causado por ele.",
-"Heal": "Restaura Vida e concede Velocidade de Movimento para você e o aliado mais ferido próximo.",
+    "Barrier": "Protege seu Campeão com um Escudo temporário que absorve grande quantidade de dano.",
+    "Exhaust": "Exaure o Campeão inimigo alvo, reduzindo drasticamente sua Velocidade de Movimento e o dano causado por ele.",
+    "Heal": "Restaura Vida e concede Velocidade de Movimento para você e o aliado mais ferido próximo.",
 "Ghost": "Concede grande aumento de Velocidade de Movimento e permite atravessar unidades por vários segundos.",
 "Cleanse": "Remove imediatamente todos os efeitos de Controle de Grupo e penalidades de feitiços, concedendo Tenacidade logo em seguida.",
 "Smite": "Causa dano verdadeiro a monstros da selva ou tropas, restaurando Vida.",
