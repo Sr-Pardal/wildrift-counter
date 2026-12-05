@@ -1,172 +1,173 @@
 window.CAMADA_TAGS = (function() {
   var PERFIS_ESPECIFICOS = {
-    // Execução & Burst
-    "zed": ["burst_assassino", "dano_execucao", "dano_fisico", "mobilidade"],
-    "akali": ["burst_assassino", "dano_execucao", "dano_magico", "mobilidade"],
-    "ekko": ["burst_assassino", "dano_magico", "mobilidade"],
-    "fizz": ["burst_assassino", "dano_magico", "mobilidade"],
-    "talon": ["burst_assassino", "dano_fisico", "mobilidade"],
-    "katarina": ["burst_assassino", "dano_magico", "mobilidade"],
-    "khazix": ["burst_assassino", "dano_fisico", "mobilidade"],
-    "rengar": ["burst_assassino", "dano_fisico", "mobilidade"],
-    "evelynn": ["burst_assassino", "dano_execucao", "dano_por_vida", "dano_magico"],
-    "pyke": ["burst_assassino", "dano_execucao", "dano_fisico", "dano_verdadeiro", "cc_pesado"],
-    "kayn": ["burst_assassino", "dano_fisico", "mobilidade"],
-    "syndra": ["burst_assassino", "dano_execucao", "dano_magico", "cc_pesado"],
-    "veigar": ["burst_assassino", "dano_execucao", "dano_magico", "cc_pesado"],
-    "yone": ["burst_assassino", "dano_fisico", "critico", "mobilidade"],
-    "yasuo": ["lutador_dps", "dano_fisico", "critico", "mobilidade", "escudo_massivo"],
-    "tryndamere": ["lutador_dps", "dano_fisico", "critico", "mobilidade"],
+    // ================= ATIRADORES =================
+    // Crítico / DPS
+    "jinx": ["atirador_dps", "dano_fisico", "critico", "fragil_sem_escape"],
+    "caitlyn": ["atirador_dps", "dano_fisico", "critico"],
+    "tristana": ["atirador_dps", "dano_fisico", "critico", "mobilidade"],
+    "ashe": ["atirador_dps", "dano_fisico", "critico", "cc_pesado", "fragil_sem_escape"],
+    "xayah": ["atirador_dps", "dano_fisico", "critico"],
+    "sivir": ["atirador_dps", "dano_fisico", "critico"],
+    "draven": ["atirador_dps", "dano_fisico", "critico", "fragil_sem_escape"],
+    "nilah": ["atirador_dps", "dano_fisico", "critico", "cura_sustentada", "mobilidade"],
+    "zeri": ["atirador_dps", "dano_fisico", "dano_magico", "critico", "mobilidade"],
+    "senna": ["atirador_dps", "dano_fisico", "critico", "cura_sustentada", "fragil_sem_escape"],
+    "kindred": ["atirador_dps", "dano_fisico", "dano_por_vida", "critico", "mobilidade"],
+    "graves": ["atirador_dps", "dano_fisico", "critico", "mobilidade"],
+    "akshan": ["atirador_dps", "dano_fisico", "critico", "mobilidade"],
 
-    // Dano Baseado em Vida (% HP) & Dano Real
+    // Atiradores Especiais (4 Tiros & All-In)
+    "jhin": ["atirador_burst", "dano_execucao", "dano_fisico", "critico", "fragil_sem_escape"],
+    "samira": ["atirador_allin", "cura_sustentada", "dano_fisico", "critico"],
+
+    // Atiradores On-Hit (Efeito ao Contato)
     "vayne": ["atirador_onhit", "dano_por_vida", "dano_fisico", "dano_verdadeiro", "mobilidade"],
-    "brand": ["dano_magico", "dano_por_vida"],
-    "lillia": ["lutador_dps", "dano_por_vida", "dano_magico", "dano_verdadeiro", "mobilidade"],
-    "gwen": ["lutador_dps", "dano_por_vida", "cura_sustentada", "dano_magico", "dano_verdadeiro"],
+    "kaisa": ["atirador_onhit", "dano_por_vida", "dano_fisico", "dano_magico", "mobilidade"],
     "varus": ["atirador_onhit", "dano_por_vida", "dano_fisico", "dano_magico", "cc_pesado", "fragil_sem_escape"],
-    "amumu": ["tanque_pesado", "dano_por_vida", "cc_pesado", "dano_magico"],
-    "urgot": ["lutador_dps", "dano_execucao", "dano_por_vida", "dano_fisico", "tanque_pesado"],
-    "fiora": ["cura_sustentada", "lutador_dps", "dano_fisico", "dano_verdadeiro", "mobilidade"],
-    "camille": ["lutador_dps", "dano_fisico", "dano_verdadeiro", "mobilidade", "escudo_massivo"],
+    "kalista": ["atirador_onhit", "dano_fisico", "mobilidade"],
+    "twitch": ["atirador_onhit", "dano_fisico", "dano_verdadeiro", "fragil_sem_escape"],
+    "kogmaw": ["atirador_onhit", "dano_por_vida", "dano_magico", "fragil_sem_escape"],
+    "teemo": ["atirador_onhit", "dano_magico", "mobilidade"],
+
+    // Atiradores Caster (Habilidades / Lâmina Arcana)
+    "ezreal": ["atirador_caster", "dano_fisico", "dano_magico", "mobilidade"],
+    "lucian": ["atirador_caster", "dano_fisico", "critico", "mobilidade"],
+    "missfortune": ["atirador_caster", "dano_fisico", "critico", "fragil_sem_escape"],
+    "corki": ["atirador_caster", "dano_magico", "dano_fisico", "critico", "mobilidade"],
+    "smolder": ["atirador_caster", "dano_fisico", "dano_verdadeiro", "dano_execucao", "mobilidade"],
+
+    // ================= ASSASSINOS =================
+    "zed": ["burst_assassino", "dano_execucao", "dano_fisico", "mobilidade"],
+    "talon": ["burst_assassino", "dano_fisico", "mobilidade"],
+    "khazix": ["burst_assassino", "dano_fisico", "mobilidade"],
+    "rengar": ["burst_assassino", "dano_fisico", "cura_sustentada", "mobilidade"],
+    "pyke": ["burst_assassino", "dano_execucao", "dano_fisico", "dano_verdadeiro", "cc_pesado", "mobilidade"],
+    "kayn": ["burst_assassino", "dano_fisico", "dano_por_vida", "cura_sustentada", "mobilidade"],
+    "nocturne": ["burst_assassino", "dano_fisico", "mobilidade"],
+    "naafiri": ["burst_assassino", "dano_fisico", "mobilidade"],
+    "akali": ["burst_assassino", "dano_execucao", "dano_magico", "mobilidade"],
+    "ekko": ["burst_assassino", "dano_execucao", "dano_magico", "mobilidade"],
+    "fizz": ["burst_assassino", "dano_magico", "mobilidade"],
+    "katarina": ["burst_assassino", "dano_magico", "mobilidade"],
+    "evelynn": ["burst_assassino", "dano_execucao", "dano_por_vida", "dano_magico"],
+    "diana": ["burst_assassino", "dano_magico", "escudo_massivo", "mobilidade"],
+    "kassadin": ["burst_assassino", "dano_magico", "mobilidade"],
+    "yone": ["burst_assassino", "dano_fisico", "critico", "mobilidade"],
+
+    // ================= MAGOS =================
+    // Burst / Controle
+    "syndra": ["burst_assassino", "dano_execucao", "dano_magico", "cc_pesado", "fragil_sem_escape"],
+    "veigar": ["burst_assassino", "dano_execucao", "dano_magico", "cc_pesado", "fragil_sem_escape"],
+    "lux": ["burst_assassino", "escudo_massivo", "cc_pesado", "dano_magico", "fragil_sem_escape"],
+    "annie": ["burst_assassino", "cc_pesado", "dano_magico", "escudo_massivo", "fragil_sem_escape"],
+    "ahri": ["burst_assassino", "dano_magico", "dano_verdadeiro", "mobilidade"],
+    "zoe": ["burst_assassino", "dano_magico", "dano_verdadeiro", "fragil_sem_escape"],
+    "orianna": ["burst_assassino", "dano_magico", "escudo_massivo", "cc_pesado", "fragil_sem_escape"],
+    "viktor": ["burst_assassino", "dano_magico", "escudo_massivo", "fragil_sem_escape"],
+    "lissandra": ["burst_assassino", "dano_magico", "cc_pesado"],
+    "twistedfate": ["burst_assassino", "dano_magico", "cc_pesado", "fragil_sem_escape"],
+    "vex": ["burst_assassino", "dano_magico", "cc_pesado", "escudo_massivo"],
+    "aurora": ["burst_assassino", "dano_magico", "dano_por_vida", "mobilidade"],
+    "velkoz": ["dano_magico", "dano_verdadeiro", "fragil_sem_escape"],
+    "xerath": ["dano_magico", "cc_pesado", "fragil_sem_escape"],
+    "ziggs": ["dano_magico", "fragil_sem_escape"],
+    "heimerdinger": ["dano_magico", "cc_pesado", "fragil_sem_escape"],
+
+    // Magos de Batalha / Dano Contínuo
+    "brand": ["dano_magico", "dano_por_vida", "fragil_sem_escape"],
+    "lillia": ["lutador_dps", "dano_por_vida", "dano_magico", "dano_verdadeiro", "mobilidade"],
+    "aurelionsol": ["dano_magico", "dano_por_vida", "dano_execucao", "fragil_sem_escape"],
+    "swain": ["cura_sustentada", "dano_magico", "tanque_pesado", "cc_pesado"],
+    "vladimir": ["cura_sustentada", "burst_assassino", "dano_magico"],
+    "mordekaiser": ["lutador_dps", "dano_por_vida", "dano_magico", "escudo_massivo", "tanque_pesado"],
+    "rumble": ["lutador_dps", "dano_por_vida", "dano_magico", "escudo_massivo"],
+    "zyra": ["dano_magico", "cc_pesado", "fragil_sem_escape"],
+    "morgana": ["escudo_massivo", "cc_pesado", "dano_magico", "fragil_sem_escape"],
+    "gwen": ["lutador_dps", "dano_por_vida", "cura_sustentada", "dano_magico", "dano_verdadeiro"],
+    "kayle": ["atirador_onhit", "dano_magico", "dano_fisico", "cura_sustentada"],
+    "singed": ["tanque_pesado", "dano_por_vida", "dano_magico", "cc_pesado"],
+    "kennen": ["burst_assassino", "dano_magico", "cc_pesado", "mobilidade"],
+
+    // ================= LUTADORES / BRUISERS =================
+    "ambessa": ["lutador_dps", "dano_fisico", "dano_por_vida", "mobilidade", "burst_assassino"],
+    "yasuo": ["lutador_dps", "dano_fisico", "critico", "mobilidade", "escudo_massivo"],
+    "tryndamere": ["lutador_dps", "dano_fisico", "critico", "cura_sustentada", "mobilidade"],
+    "fiora": ["cura_sustentada", "lutador_dps", "dano_fisico", "dano_por_vida", "dano_verdadeiro", "mobilidade"],
+    "camille": ["lutador_dps", "dano_fisico", "dano_por_vida", "dano_verdadeiro", "mobilidade", "escudo_massivo"],
     "darius": ["lutador_dps", "dano_execucao", "cura_sustentada", "dano_fisico", "dano_verdadeiro"],
     "garen": ["lutador_dps", "dano_execucao", "dano_verdadeiro", "tanque_pesado", "dano_fisico"],
     "masteryi": ["lutador_dps", "dano_fisico", "dano_verdadeiro", "mobilidade"],
     "olaf": ["cura_sustentada", "lutador_dps", "dano_fisico", "dano_verdadeiro"],
-    "ahri": ["burst_assassino", "dano_magico", "dano_verdadeiro", "mobilidade"],
-    "velkoz": ["dano_magico", "dano_verdadeiro"],
-    "ambessa": ["lutador_dps", "dano_fisico", "mobilidade", "burst_assassino"],
-
-    // Cura Real / Vampiro
-    "aatrox": ["cura_sustentada", "lutador_dps", "dano_fisico"],
-    "soraka": ["cura_sustentada", "suporte_encantador", "dano_magico"],
-    "drmundo": ["cura_sustentada", "tanque_pesado", "dano_fisico"],
-    "vladimir": ["cura_sustentada", "burst_assassino", "dano_magico"],
-    "warwick": ["cura_sustentada", "lutador_dps", "dano_fisico", "cc_pesado"],
-    "yuumi": ["cura_sustentada", "suporte_encantador", "escudo_massivo"],
-    "swain": ["cura_sustentada", "dano_magico", "tanque_pesado"],
-    "sylas": ["cura_sustentada", "burst_assassino", "dano_magico"],
+    "aatrox": ["cura_sustentada", "lutador_dps", "dano_fisico", "cc_pesado"],
+    "warwick": ["cura_sustentada", "lutador_dps", "dano_por_vida", "dano_fisico", "cc_pesado"],
     "irelia": ["cura_sustentada", "lutador_dps", "dano_fisico", "mobilidade"],
-    "samira": ["atirador_allin", "cura_sustentada", "dano_fisico", "critico"],
-
-    // Escudos Massivos
-    "lulu": ["escudo_massivo", "suporte_encantador", "cc_pesado"],
-    "janna": ["escudo_massivo", "suporte_encantador", "cc_pesado"],
-    "karma": ["escudo_massivo", "suporte_encantador", "dano_magico"],
+    "riven": ["escudo_massivo", "lutador_dps", "dano_execucao", "dano_fisico", "mobilidade"],
     "sett": ["escudo_massivo", "dano_por_vida", "tanque_pesado", "dano_fisico", "dano_verdadeiro", "cc_pesado"],
-    "shen": ["escudo_massivo", "tanque_pesado", "cc_pesado"],
-    "riven": ["escudo_massivo", "lutador_dps", "dano_fisico", "mobilidade"],
-    "seraphine": ["escudo_massivo", "cura_sustentada", "cc_pesado", "dano_magico"],
-    "lux": ["escudo_massivo", "burst_assassino", "cc_pesado", "dano_magico"],
-    "morgana": ["escudo_massivo", "cc_pesado", "dano_magico"],
+    "leesin": ["lutador_dps", "burst_assassino", "dano_execucao", "dano_fisico", "mobilidade"],
+    "vi": ["lutador_dps", "dano_por_vida", "dano_fisico", "escudo_massivo", "cc_pesado"],
+    "jax": ["lutador_dps", "dano_fisico", "dano_magico", "mobilidade"],
+    "renekton": ["lutador_dps", "cura_sustentada", "dano_fisico", "cc_pesado", "mobilidade"],
+    "wukong": ["lutador_dps", "cura_sustentada", "dano_fisico", "cc_pesado", "mobilidade"],
+    "xinzhao": ["lutador_dps", "cura_sustentada", "dano_fisico", "cc_pesado"],
+    "jarvaniv": ["lutador_dps", "dano_por_vida", "dano_fisico", "escudo_massivo", "cc_pesado"],
+    "pantheon": ["lutador_dps", "burst_assassino", "dano_execucao", "dano_fisico", "cc_pesado"],
+    "volibear": ["lutador_dps", "cura_sustentada", "dano_por_vida", "dano_fisico", "dano_magico", "escudo_massivo", "tanque_pesado"],
+    "nasus": ["lutador_dps", "cura_sustentada", "dano_por_vida", "dano_fisico", "tanque_pesado"],
+    "shyvana": ["lutador_dps", "dano_por_vida", "dano_fisico", "dano_magico", "dano_verdadeiro"],
+    "hecarim": ["lutador_dps", "cura_sustentada", "dano_fisico", "cc_pesado", "mobilidade"],
+    "jayce": ["lutador_dps", "burst_assassino", "dano_por_vida", "dano_fisico"],
+    "gnar": ["lutador_dps", "dano_por_vida", "dano_fisico", "tanque_pesado", "cc_pesado"],
+    "kled": ["lutador_dps", "dano_por_vida", "dano_fisico", "mobilidade"],
+    "illaoi": ["lutador_dps", "cura_sustentada", "dano_por_vida", "dano_fisico"],
+    "yorick": ["lutador_dps", "cura_sustentada", "dano_por_vida", "dano_fisico"],
+    "trundle": ["lutador_dps", "cura_sustentada", "dano_por_vida", "dano_fisico"],
+    "udyr": ["lutador_dps", "cura_sustentada", "dano_por_vida", "dano_fisico", "dano_magico", "tanque_pesado"],
+    "viego": ["lutador_dps", "cura_sustentada", "dano_por_vida", "dano_fisico", "critico", "mobilidade"],
+    "briar": ["lutador_dps", "cura_sustentada", "dano_por_vida", "dano_fisico", "cc_pesado"],
 
-    // Tanques Pesados & CC
-    "malphite": ["tanque_pesado", "cc_pesado", "dano_magico"],
-    "ornn": ["tanque_pesado", "cc_pesado", "dano_magico"],
+    // ================= TANQUES =================
+    "malphite": ["tanque_pesado", "cc_pesado", "dano_magico", "escudo_massivo"],
+    "ornn": ["tanque_pesado", "dano_por_vida", "cc_pesado", "dano_magico"],
     "leona": ["tanque_pesado", "cc_pesado"],
     "nautilus": ["tanque_pesado", "cc_pesado", "escudo_massivo"],
-    "alistar": ["tanque_pesado", "cc_pesado"],
-    "braum": ["tanque_pesado", "cc_pesado"],
-    "rammus": ["tanque_pesado", "cc_pesado"],
-    "sion": ["tanque_pesado", "cc_pesado", "escudo_massivo"],
-    "thresh": ["tanque_pesado", "cc_pesado", "escudo_massivo"],
-    "galio": ["tanque_pesado", "cc_pesado", "dano_magico"],
-
-    // Atiradores (Crítico, Burst, Caster e On-Hit)
-    "draven": ["atirador_dps", "dano_fisico", "critico", "fragil_sem_escape"],
-    "jinx": ["atirador_dps", "dano_fisico", "critico", "fragil_sem_escape"],
-    "caitlyn": ["atirador_dps", "dano_fisico", "critico"],
-    "kaisa": ["atirador_onhit", "dano_fisico", "dano_magico", "mobilidade"],
-    "kalista": ["atirador_onhit", "dano_fisico", "mobilidade"],
-    "twitch": ["atirador_onhit", "dano_fisico", "fragil_sem_escape"],
-    "kogmaw": ["atirador_onhit", "dano_por_vida", "dano_magico", "fragil_sem_escape"],
-    "ezreal": ["atirador_caster", "dano_fisico", "mobilidade"],
-    "smolder": ["atirador_caster", "dano_fisico", "dano_verdadeiro", "mobilidade"],
-    "lucian": ["atirador_caster", "dano_fisico", "critico", "mobilidade"],
-    "missfortune": ["atirador_caster", "dano_fisico", "critico", "fragil_sem_escape"],
-    "corki": ["atirador_caster", "dano_magico", "critico", "mobilidade"],
-    "jhin": ["atirador_burst", "dano_execucao", "dano_fisico", "critico", "fragil_sem_escape"],
-    "tristana": ["atirador_dps", "dano_fisico", "critico", "mobilidade"],
-    "senna": ["atirador_dps", "dano_fisico", "cura_sustentada"],
-    "ashe": ["atirador_dps", "dano_fisico", "cc_pesado", "fragil_sem_escape"]
-  };
-
-  var SUBGENEROS = {
-    // Atiradores Crítico
-    "jinx": "sub_critico", "draven": "sub_critico", "caitlyn": "sub_critico",
-    "tristana": "sub_critico", "ashe": "sub_critico", "xayah": "sub_critico",
-    "sivir": "sub_critico", "yasuo": "sub_critico", "yone": "sub_critico", "senna": "sub_critico",
-
-    // Atiradores Especiais (Jhin 4 Tiros & Samira All-In)
-    "jhin": "sub_jhin_burst",
-    "samira": "sub_samira_allin",
-
-    // Atiradores On-Hit
-    "vayne": "sub_onhit", "kaisa": "sub_onhit", "varus": "sub_onhit",
-    "kalista": "sub_onhit", "twitch": "sub_onhit", "kogmaw": "sub_onhit",
-
-    // Atiradores Caster
-    "ezreal": "sub_adc_caster", "lucian": "sub_adc_caster", "missfortune": "sub_adc_caster",
-    "corki": "sub_adc_caster", "smolder": "sub_adc_caster",
-
-    // Magos Burst / Assassinos AP
-    "syndra": "sub_mago_burst", "lux": "sub_mago_burst", "annie": "sub_mago_burst",
-    "veigar": "sub_mago_burst", "ahri": "sub_mago_burst", "zoe": "sub_mago_burst",
-    "ekko": "sub_mago_burst", "fizz": "sub_mago_burst", "akali": "sub_mago_burst",
-    "evelynn": "sub_mago_burst", "katarina": "sub_mago_burst", "orianna": "sub_mago_burst",
-
-    // Magos DPS / Batalha
-    "brand": "sub_mago_dps", "lillia": "sub_mago_dps", "aurelionsol": "sub_mago_dps",
-    "swain": "sub_mago_dps", "vladimir": "sub_mago_dps", "mordekaiser": "sub_mago_dps",
-    "rumble": "sub_mago_dps", "zyra": "sub_mago_dps", "morgana": "sub_mago_dps",
-    "gwen": "sub_mago_dps", "kayle": "sub_mago_dps", "diana": "sub_mago_dps",
-
-    // Assassinos AD
-    "zed": "sub_assassino_ad", "talon": "sub_assassino_ad", "khazix": "sub_assassino_ad",
-    "rengar": "sub_assassino_ad", "pyke": "sub_assassino_ad", "kayn": "sub_assassino_ad",
-
-    // Bruisers / Lutadores Híbridos
-    "ambessa": "sub_bruiser", "darius": "sub_bruiser", "sett": "sub_bruiser",
-    "camille": "sub_bruiser", "vi": "sub_bruiser", "jax": "sub_bruiser",
-    "irelia": "sub_bruiser", "riven": "sub_bruiser", "renekton": "sub_bruiser",
-    "leesin": "sub_bruiser", "wukong": "sub_bruiser", "xinzhao": "sub_bruiser",
-    "aatrox": "sub_bruiser", "fiora": "sub_bruiser", "urgot": "sub_bruiser",
-    "olaf": "sub_bruiser", "warwick": "sub_bruiser", "garen": "sub_bruiser",
-    "jarvaniv": "sub_bruiser", "pantheon": "sub_bruiser", "volibear": "sub_bruiser",
-
-    // Suportes Peel / Encantadores
-    "lulu": "sub_peel", "janna": "sub_peel", "soraka": "sub_peel",
-    "nami": "sub_peel", "yuumi": "sub_peel", "karma": "sub_peel",
-    "sona": "sub_peel", "milio": "sub_peel", "seraphine": "sub_peel",
-
-    // Tanques Vanguarda
-    "leona": "sub_tanque", "nautilus": "sub_tanque", "ornn": "sub_tanque",
-    "malphite": "sub_tanque", "alistar": "sub_tanque", "braum": "sub_tanque",
-    "thresh": "sub_tanque", "sion": "sub_tanque", "amumu": "sub_tanque",
-    "rammus": "sub_tanque", "shen": "sub_tanque", "galio": "sub_tanque",
-    "drmundo": "sub_tanque", "maokai": "sub_tanque", "nunu": "sub_tanque", "nunuewillump": "sub_tanque"
-  };
-
-  function norm(s) {
-    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
-  }
-
-  function subgenero(campeaoObj) {
-    var nome = typeof campeaoObj === "string" ? campeaoObj : (campeaoObj && campeaoObj.nome) || "";
-    var chave = norm(nome);
-    if (SUBGENEROS[chave]) return SUBGENEROS[chave];
-
-    var classe = ((campeaoObj && campeaoObj.classe) || "").toLowerCase();
-    if (classe.indexOf("atirador") !== -1) return "sub_critico";
-    if (classe.indexOf("assassino") !== -1) return "sub_assassino_ad";
-    if (classe.indexOf("mago") !== -1) return "sub_mago_burst";
-    if (classe.indexOf("suporte") !== -1) return "sub_peel";
-    if (classe.indexOf("tanque") !== -1) return "sub_tanque";
-    return "sub_bruiser";
-  }
-
-  function analisar(campeaoObj) {
-    var nome = typeof campeaoObj === "string" ? campeaoObj : (campeaoObj && campeaoObj.nome) || "";
-    var chave = norm(nome);
+"alistar": ["tanque_pesado", "cc_pesado", "cura_sustentada"],
+"braum": ["tanque_pesado", "cc_pesado"],
+"rammus": ["tanque_pesado", "cc_pesado", "dano_magico"],
+"sion": ["tanque_pesado", "dano_por_vida", "cc_pesado", "escudo_massivo"],
+"thresh": ["tanque_pesado", "cc_pesado", "escudo_massivo"],
+"galio": ["tanque_pesado", "dano_por_vida", "cc_pesado", "dano_magico", "escudo_massivo"],
+"shen": ["escudo_massivo", "dano_por_vida", "tanque_pesado", "cc_pesado"],
+"amumu": ["tanque_pesado", "dano_por_vida", "cc_pesado", "dano_magico"],
+"drmundo": ["cura_sustentada", "dano_por_vida", "tanque_pesado", "dano_fisico"],
+"maokai": ["tanque_pesado", "cura_sustentada", "dano_por_vida", "cc_pesado", "dano_magico"],
+"nunu": ["tanque_pesado", "cura_sustentada", "dano_magico", "cc_pesado"],
+"nunuewillump": ["tanque_pesado", "cura_sustentada", "dano_magico", "cc_pesado"],
+"blitzcrank": ["tanque_pesado", "cc_pesado", "escudo_massivo", "dano_magico"],
+"poppy": ["tanque_pesado", "dano_por_vida", "cc_pesado", "escudo_massivo"],
+"zac": ["tanque_pesado", "cura_sustentada", "dano_por_vida", "cc_pesado", "dano_magico"],
+"chogath": ["tanque_pesado", "dano_por_vida", "dano_verdadeiro", "cc_pesado", "dano_magico"],
+"tahmkench": ["tanque_pesado", "cura_sustentada", "dano_por_vida", "escudo_massivo", "cc_pesado"],
+"rell": ["tanque_pesado", "cc_pesado", "escudo_massivo"],
+// ================= SUPORTES PEEL / ENCANTADORES =================
+"lulu": ["escudo_massivo", "suporte_encantador", "cc_pesado"],
+"janna": ["escudo_massivo", "cura_sustentada", "suporte_encantador", "cc_pesado"],
+"soraka": ["cura_sustentada", "suporte_encantador", "dano_magico"],
+"nami": ["cura_sustentada", "suporte_encantador", "cc_pesado", "dano_magico"],
+"yuumi": ["cura_sustentada", "suporte_encantador", "escudo_massivo"],
+"karma": ["escudo_massivo", "suporte_encantador", "dano_magico", "cc_pesado"],
+"sona": ["cura_sustentada", "escudo_massivo", "suporte_encantador", "cc_pesado"],
+"milio": ["cura_sustentada", "escudo_massivo", "suporte_encantador"],
+"seraphine": ["escudo_massivo", "cura_sustentada", "suporte_encantador", "cc_pesado", "dano_magico"],
+"rakan": ["escudo_massivo", "cura_sustentada", "suporte_encantador", "cc_pesado", "mobilidade"],
+"bard": ["cura_sustentada", "suporte_encantador", "cc_pesado", "dano_magico"],
+"renataglasc": ["escudo_massivo", "suporte_encantador", "cc_pesado"]
+};
+function norm(s) {
+return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+}
+function analisar(campeaoObj) {
+var nome = typeof campeaoObj === "string" ? campeaoObj : (campeaoObj && campeaoObj.nome) || "";
+var chave = norm(nome);
 var tags = (PERFIS_ESPECIFICOS[chave] || []).slice();
 var classe = ((campeaoObj && campeaoObj.classe) || "").toLowerCase();
 var texto = ((campeaoObj && (campeaoObj.textoCompleto || campeaoObj.desc)) || "").toLowerCase();
@@ -176,6 +177,7 @@ if (classe.indexOf("tanque") !== -1 && tags.indexOf("tanque_pesado") === -1) tag
 if (classe.indexOf("atirador") !== -1 && !jaTemSubAdc) tags.push("atirador_dps", "critico");
 if (classe.indexOf("mago") !== -1 && tags.indexOf("dano_magico") === -1) tags.push("dano_magico");
 if (classe.indexOf("lutador") !== -1 && tags.indexOf("lutador_dps") === -1) tags.push("lutador_dps");
+if (classe.indexOf("suporte") !== -1 && tags.indexOf("suporte_encantador") === -1 && tags.indexOf("tanque_pesado") === -1) tags.push("suporte_encantador");
 if (texto.indexOf("dano verdadeiro") !== -1 || texto.indexOf("dano real") !== -1 || texto.indexOf("true damage") !== -1) {
 if (tags.indexOf("dano_verdadeiro") === -1) tags.push("dano_verdadeiro");
 }
@@ -192,6 +194,28 @@ if (tags.indexOf("dano_fisico") === -1 && tags.indexOf("dano_magico") === -1) {
 tags.push(classe.indexOf("mago") !== -1 || classe.indexOf("suporte") !== -1 ? "dano_magico" : "dano_fisico");
 }
 return tags;
+}
+function subgenero(campeaoObj) {
+var tags = analisar(campeaoObj);
+var nome = typeof campeaoObj === "string" ? campeaoObj : (campeaoObj && campeaoObj.nome) || "";
+var chave = norm(nome);
+var classe = ((campeaoObj && campeaoObj.classe) || "").toLowerCase();
+if (tags.indexOf("atirador_burst") !== -1) return "sub_jhin_burst";
+if (tags.indexOf("atirador_allin") !== -1) return "sub_samira_allin";
+if (tags.indexOf("atirador_onhit") !== -1) return "sub_onhit";
+if (tags.indexOf("atirador_caster") !== -1) return "sub_adc_caster";
+if (tags.indexOf("atirador_dps") !== -1 || classe.indexOf("atirador") !== -1) return "sub_critico";
+if (tags.indexOf("suporte_encantador") !== -1) return "sub_peel";
+if (tags.indexOf("tanque_pesado") !== -1 && tags.indexOf("lutador_dps") === -1) return "sub_tanque";
+if (["brand", "lillia", "aurelionsol", "swain", "vladimir", "mordekaiser", "rumble", "zyra", "morgana", "gwen", "kayle", "diana", "singed", "heimerdinger"].indexOf(chave) !== -1) {
+return "sub_mago_dps";
+}
+if (classe.indexOf("mago") !== -1) return "sub_mago_burst";
+if (classe.indexOf("assassino") !== -1 && tags.indexOf("dano_magico") !== -1 && tags.indexOf("dano_fisico") === -1) {
+return "sub_mago_burst";
+}
+if (classe.indexOf("assassino") !== -1) return "sub_assassino_ad";
+return "sub_bruiser";
 }
 return { analisar: analisar, subgenero: subgenero, perfis: PERFIS_ESPECIFICOS };
 })();
