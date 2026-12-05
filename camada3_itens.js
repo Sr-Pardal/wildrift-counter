@@ -4,6 +4,24 @@ window.CAMADA_ITENS = (function() {
 
   var NOMES_PT = {
     // --- ITENS DE ATIRADOR / CRÍTICO / VELOCIDADE DE ATAQUE ---
+    "Statikk Shiv": "Faca de Statikk",
+    "Bloodletter's Curse": "Maldição da Sanguessuga",
+    "Diadem of Songs": "Diadema das Canções",
+    "Whispering Circlet": "Diadema Sussurrante",
+    "Dusk and Dawn": "Crepúsculo e Aurora",
+    "Radiant Virtue": "Virtude Radiante",
+    "Mejai's Soulstealer": "Ladrão de Almas de Mejai",
+    "Awakened Soulstealer": "Ladrão de Almas Desperto",
+    "Psychic Projector": "Projetor Psíquico",
+    "Dawncore": "Núcleo da Alvorada",
+    "Goredrinker": "Hemodrenário",
+    "Stridebreaker": "Quebrapassos",
+    "Mercurial Scimitar": "Cimitarra Mercurial",
+    "Axiom Arc": "Arco do Axioma",
+    "Hellfire Hatchet": "Machado Infernal",
+    "Spectral Cutlass": "Alfanje Espectral",
+    "Atma's Reckoning": "Acerto de Contas de Atma",
+    "Mogul's Mail": "Cota de Magnata",
     "Galeforce": "Força do Vendaval",
     "Yun Tal Wildarrows": "Flechas Selvagens de Yun Tal",
     "Infinity Edge": "Gume do Infinito",
@@ -231,16 +249,28 @@ window.CAMADA_ITENS = (function() {
     return mapa;
   }
 
-  function inferirCategoriaNovo(nomeEn, tierSec) {
+    function inferirCategoriaNovo(nomeEn, tierSec) {
     if (tierSec === "Boots") return "Botas";
     var n = nomeEn.toLowerCase();
-    if (/(rookern|despair|radiance|aegis|mail|heartsteel|visage|nature|warmog|plate|gauntlet|mask|winter|fimbulwinter|twinguard|crown|dawnshroud|mantle|vest|cowl|cloak|belt|armor|shroud|bracer)/.test(n)) return "Defesa";
-    if (/(torch|malignance|cryptbloom|stormsurge|rabadon|orb|trident|liandry|riftmaker|nashor|lich|luden|rocketbelt|horizon|rylai|morello|void|cosmic|queen|ages|archangel|seraph|rod|wand|codex|wisp|guise|alternator|chapter|ashes|amethyst|barrier|armguard|tome)/.test(n)) return "Mágico";
-    if (/(echo|censer|flowing|mandate|zeke|vow|redemption|circlet|helia|virtue|shurelya|mikael|locket|sickle|shield|scythe|bulwark|idol|mirror|chalice|tear)/.test(n)) return "Suporte";
-    if (/(wildarrows|collector|infinity|ruined|bloodthirster|reaver|navori|firecannon|phantom|runaan|shieldbow|hexoptics|fiendhunter|terminus|wit|kraken|dominik|stormrazor|guinsoo|galeforce|bow|quiver|zeal|shard|gloves|dagger)/.test(n)) return "Atirador";
-    if (/(duskblade|youmuu|edge of night|serpent|dirk|eclipse)/.test(n)) return "Assassino";
+
+    if (/(diadem|circlet|dawncore|echo|censer|flowing|mandate|zeke|vow|redemption|helia|virtue|shurelya|mikael|locket|sickle|shield|scythe|bulwark|idol|mirror|chalice)/.test(n)) {
+      return "Suporte";
+    }
+    if (/(bloodletter|dusk and dawn|mejai|soulstealer|projector|actualizer|perplexity|torch|malignance|cryptbloom|stormsurge|shadowflame|rabadon|orb|trident|liandry|riftmaker|nashor|lich|luden|rocketbelt|horizon|rylai|morello|void|cosmic|queen|ages|archangel|seraph|rod|wand|codex|wisp|guise|alternator|chapter|ashes|amethyst|barrier|armguard|tome|banshee|zhonya)/.test(n)) {
+      return "Mágico";
+    }
+    if (/(rookern|despair|radiance|aegis|mail|heartsteel|visage|nature|warmog|plate|gauntlet|mask|winter|fimbulwinter|twinguard|crown|dawnshroud|mantle|vest|cowl|cloak|belt|armor|shroud|bracer)/.test(n)) {
+      return "Defesa";
+    }
+    if (/(statikk|wildarrows|collector|infinity|ruined|bloodthirster|reaver|navori|firecannon|phantom|runaan|shieldbow|hexoptics|fiendhunter|terminus|wit|kraken|dominik|stormrazor|guinsoo|galeforce|mercurial|bow|quiver|zeal|shard|gloves|dagger)/.test(n)) {
+      return "Atirador";
+    }
+    if (/(duskblade|youmuu|edge of night|serpent|dirk|eclipse|axiom|opportunity|hubris|profane|hellfire|cutlass)/.test(n)) {
+      return "Assassino";
+    }
     return "Lutador";
   }
+
 
   function construirLista(txt, jsonItens) {
     var mapaTxt = mapearTxt(txt);
