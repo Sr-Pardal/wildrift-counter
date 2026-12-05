@@ -41,7 +41,6 @@ window.CAMADA_JULGAMENTO = (function() {
     var nomeLow = String(campeaoAtual.nome || "").toLowerCase();
     var ehFragil = ["sub_critico", "sub_jhin_burst", "sub_samira_allin", "sub_onhit", "sub_adc_caster", "sub_mago_burst", "sub_assassino_ad", "sub_peel"].indexOf(sub) !== -1;
 
-    // 1. Separa Bota dos Itens Fechados na Ordem Exata da Previa
     var tagsItens = [];
     var itensSemBota = [];
     var ptsDefInteligente = 0;
@@ -98,7 +97,6 @@ window.CAMADA_JULGAMENTO = (function() {
       if (/(warmog|heartsteel|coracao de aco)/.test(n)) tagsItens.push("vida_pura");
     });
 
-    // 2. VALIDACAO ESTRITA DA ORDEM DE COMPRA (TIMING / CAUSA E EFEITO)
     var erroOrdem = false;
     var criticosAntesDoGume = 0;
 
@@ -163,7 +161,6 @@ window.CAMADA_JULGAMENTO = (function() {
       }
     });
 
-    // Regra exclusiva: Manamune + Colhedor de Essencia juntos = dinheiro desperdicado
     var temManamune = (build || []).some(function(it) { return /manamune|muramana/i.test((it && (it.nomeEn || it.nome)) || ""); });
     var temColhedor = (build || []).some(function(it) { return /essence reaver|colhedor de essencia/i.test((it && (it.nomeEn || it.nome)) || ""); });
     if (temManamune && temColhedor) {
@@ -176,10 +173,9 @@ window.CAMADA_JULGAMENTO = (function() {
 
     if (itensSemBota.length >= 1) {
       var primeiro = (itensSemBota[0].nomeEn || itensSemBota[0].nome || "").toLowerCase();
-if (sub === "sub_assassino_ad" && !/(duskblade|crepusculo|youmuu|serpent|serpente|eclipse|opportunity|hubris)/.test(primeiro)) {
-saida.push(cardAmarelo(
-"Pico de Poder do Assassino Físico (1º Item)",
-"Assassinos AD precisam de Letalidade imediata no 1º item (Crepúsculo de Draktharr, Lâmina Fantasma de Youmuu ou Presa da Serpente contra escudos)."
+      if (sub === "sub_assassino_ad" && !/(duskblade|crepusculo|youmuu|serpent|serpente|eclipse|opportunity|hubris)/.test(primeiro)) {
+        saida.push(cardAmarelo(
+          "Pico de Poder do Assassino Físico (1º Item)", "Assassinos AD precisam de Letalidade imediata no 1º item (Crepúsculo de Draktharr, Lâmina Fantasma de Youmuu ou Presa da Serpente contra escudos)."
 ));
 }
 if ((sub === "sub_mago_burst" && /(ekko|fizz|akali|evelynn|katarina|diana)/.test(nomeLow)) && !/(infinity orb|orbe do infinito|lich|luden|malignance|trident)/.test(primeiro)) {
@@ -189,7 +185,6 @@ saida.push(cardAmarelo(
 ));
 }
 }
-// 3. Runas e Feiticos (Nomes exatos em Ingles do camada_runas.js)
 var st = estadoR || (window.CAMADA_RUNAS && window.CAMADA_RUNAS.estado ? window.CAMADA_RUNAS.estado() : {});
 var key = st.essencial || "";
 var menores = [st.slot1, st.slot2, st.slot3, st.secundaria].filter(Boolean);
@@ -206,7 +201,6 @@ if (t === "anti_cc" && (st.spell1 === "Cleanse" || st.spell2 === "Cleanse" || te
 if (t === "anti_tanque" && temCutDown) return true;
 return tagsItens.indexOf(t) !== -1;
 };
-// 4. Analise do Time Inimigo e Cruzamento com Aliados
 var peso = {
 burst_assassino: 0, cura_sustentada: 0, escudo_massivo: 0,
 tanque_pesado: 0, cc_pesado: 0, dano_fisico: 0, dano_magico: 0,
@@ -238,7 +232,6 @@ if (subAl === "sub_peel" || subAl === "sub_tanque") aliadoTemPeel = true;
 var tAl = (window.CAMADA_TAGS && window.CAMADA_TAGS.analisar) ? window.CAMADA_TAGS.analisar(cAl) : [];
 if (tAl.indexOf("dano_fisico") !== -1) aliadoExcessoAD++;
 });
-// 5. DIAGNOSTICO DA BOTA
 if (botaEquip && qtdInimigos >= 3) {
 if (botaTipo === "mr" && peso.dano_fisico >= peso.dano_magico * 1.8) {
 saida.push(cardVermelho("Bota Inadequada (" + botaEquip + ")", "O time inimigo é majoritariamente Físico (" + nomesAD.join(", ") + "). Troque para Botas Galvanizadas de Aço (Avanço Blindado)."));
@@ -246,7 +239,6 @@ saida.push(cardVermelho("Bota Inadequada (" + botaEquip + ")", "O time inimigo �
 saida.push(cardVermelho("Bota Inadequada (" + botaEquip + ")", "O time inimigo é majoritariamente Mágico (" + nomesAP.join(", ") + "). Troque para Passos de Mercúrio (Esmagadores Acorrentados)."));
 }
 }
-// 6. SEQUENCIA DE BUILD RECOMENDADA (0 a 2 itens fechados)
 if (qtdInimigos >= 2 && itensSemBota.length < 3) {
 var plano = [];
 if (sub === "sub_critico") plano.push("Ordem ideal: Bota → 1º Yun Tal ou Colhedor → 2º Gume do Infinito → 3º Lembrete Mortal / Arco-Escudo");
@@ -266,7 +258,6 @@ plano.push("Encaixe Quebra-Escudo contra " + nomesEscudo.join(", ") + " (" + (eh
 }
 saida.push(cardAmarelo("Sequência de Build — " + campeaoAtual.nome + " (" + nomeSub + ")", plano.join(" • ") + "."));
 }
-// 7. RUNAS POR CLASSE & COMPOSICAO
 var penalidadeRuna = 0;
 if (sub === "sub_jhin_burst") {
 if (["Fleet Footwork", "First Strike", "Dark Harvest", "Electrocute"].indexOf(key) === -1) {
@@ -295,7 +286,6 @@ saida.push(cardAmarelo("Eletrocutar Perde Força Contra Tanques/Lutadores", "Tro
 if (peso.tanque_pesado >= 2 && !temCutDown && ehFragil && sub !== "sub_peel") {
 saida.push(cardAmarelo("Runa Anti-Tanque Recomendada (Dilacerar)", "Equipe Dilacerar (Cut Down) para aumentar seu dano contra alvos com mais vida máxima."));
 }
-// 8. VALIDACAO DE SINERGIA DO SUBGENERO (3+ itens)
 var erroSubgenero = false;
 if (itensSemBota.length >= 3) {
 if (sub === "sub_jhin_burst") {
@@ -349,7 +339,6 @@ erroSubgenero = true;
 saida.push(cardVermelho("Linha de Frente Frágil", campeaoAtual.nome + " precisa de itens puros de tanque (Coração de Aço, Égide, Amaranto, Randuin, Rookern)."));
 }
 }
-// 9. CONFORTO DE LUTA & TETO REALISTA CONTRA DIVE/BURST
 var bonusAliadoPeel = aliadoTemPeel ? 1 : 0;
 var ptsSobrevivencia = (temFlash ? 2 : 0) + (temSpellDef ? 1.5 : 0) + (temOssoRevestido ? 1 : 0) + ptsDefInteligente + bonusAliadoPeel - penalidadeRuna;
 var pressaoAlta = peso.burst_assassino >= 2.5 || qtdAssassinos >= 2 || peso.dano_execucao >= 2.5;
@@ -378,7 +367,6 @@ saida.push(cardVerde(
 campeaoAtual.nome + " está com os picos de poder na ordem certa e escolhas coerentes contra essa composição."
 ));
 }
-// 10. Contra-medidas Especificas (Incluindo excesso de AD/AP no proprio time)
 if ((peso.tanque_pesado >= 2 || aliadoExcessoAD >= 3) && sub !== "sub_peel" && sub !== "sub_tanque") {
 if (temTag("penetracao_armadura") || temTag("penetracao_magica") || temTag("dano_vida_max") || temTag("anti_tanque")) {
 saida.push(cardVerde("Penetração / Anti-Tanque Pronta", "Sua build já atravessa armadura/resistência mágica para manter o dano alto."));
